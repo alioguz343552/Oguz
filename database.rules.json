@@ -1,0 +1,12 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "couples": {
+      "$code": {
+        ".read": "$code.length >= 4",
+        ".write": "$code.length >= 4"
+      }
+    }
+  }
+}

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Yan Yana</title>
+<meta name="theme-color" content="#1b1020">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Yan Yana">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon.svg">
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- Kurulum -->
+<section id="setup" class="screen" hidden>
+  <div class="setup-card">
+    <div class="logo"><span></span><span></span></div>
+    <h1>Yan Yana</h1>
+    <p class="muted">Aynı kodu ikiniz de girin. Bu kod sadece ikinizin arasında kalsın.</p>
+    <label>Adın<input id="inName" maxlength="20" placeholder="Örn. Oğuz" autocomplete="off"></label>
+    <label>Ortak kodunuz<input id="inCode" maxlength="40" placeholder="Örn. ay-isigi-1407" autocomplete="off" autocapitalize="none"></label>
+    <button id="btnJoin" class="primary">Bağlan</button>
+    <p id="demoNote" class="tiny" hidden>Demo modu: Firebase ayarı girilmedi, sadece bu cihazdaki sekmeler arasında çalışır.</p>
+  </div>
+</section>
+
+<!-- Uygulama -->
+<main id="app" hidden>
+  <!-- Biz -->
+  <section id="tab-home" class="tab active">
+    <header class="top">
+      <div class="pair">
+        <div class="person" id="pMe">
+          <div class="avatar"><span class="initial"></span><i class="dot"></i></div>
+          <div class="pname"></div>
+          <div class="pmood"></div>
+        </div>
+        <div class="link" id="linkLine"></div>
+        <div class="person" id="pYou">
+          <div class="avatar"><span class="initial">?</span><i class="dot"></i></div>
+          <div class="pname">Bekleniyor…</div>
+          <div class="pmood"></div>
+        </div>
+      </div>
+      <div class="status" id="partnerStatus">Sevgilinin bağlanması bekleniyor</div>
+    </header>
+
+    <div class="heart-wrap">
+      <button id="heart" class="heart" aria-label="Dokun">
+        <svg viewBox="0 0 100 90"><path d="M50 86 C20 64 4 48 4 28 C4 14 15 4 28 4 C38 4 46 10 50 18 C54 10 62 4 72 4 C85 4 96 14 96 28 C96 48 80 64 50 86Z"/></svg>
+      </button>
+      <div class="ring" id="ringMine"></div>
+      <div class="ring partner" id="ringPartner"></div>
+      <p class="hint" id="heartHint">Dokun: "seni düşünüyorum" gönder<br>Basılı tut: ikiniz aynı anda tutarsanız el ele olursunuz</p>
+    </div>
+
+    <div class="cards">
+      <div class="card"><div class="k">Bugün seni düşündü</div><div class="v" id="pulsesIn">0</div></div>
+      <div class="card"><div class="k">Onun saati</div><div class="v" id="partnerTime">--:--</div></div>
+      <div class="card"><div class="k">Birlikte</div><div class="v" id="daysTogether">–</div></div>
+      <div class="card"><div class="k">Görüşmeye</div><div class="v" id="countdown">–</div></div>
+    </div>
+
+    <div class="mood-row">
+      <button class="mood" data-m="🥰">🥰</button>
+      <button class="mood" data-m="😴">😴</button>
+      <button class="mood" data-m="💼">💼</button>
+      <button class="mood" data-m="🥺">🥺</button>
+      <button class="mood" data-m="😂">😂</button>
+      <button class="mood" data-m="🍽️">🍽️</button>
+      <button class="mood" id="moodText">✏️</button>
+    </div>
+  </section>
+
+  <!-- Mesajlar -->
+  <section id="tab-chat" class="tab">
+    <div id="messages"></div>
+    <div id="typing" class="typing" hidden>yazıyor…</div>
+    <form id="chatForm">
+      <input id="chatIn" placeholder="Bir şey yaz…" autocomplete="off" enterkeyhint="send">
+      <button class="primary" aria-label="Gönder">➤</button>
+    </form>
+  </section>
+
+  <!-- Biz / ayarlar -->
+  <section id="tab-us" class="tab">
+    <h2>Bizim tarihlerimiz</h2>
+    <label>Birlikte olduğumuz gün<input type="date" id="inStart"></label>
+    <label>Bir sonraki buluşmamız<input type="datetime-local" id="inMeet"></label>
+    <h2>Ortak notlar</h2>
+    <p class="muted">Birlikte yapmak istediklerimiz, gitmek istediğimiz yerler…</p>
+    <form id="noteForm"><input id="noteIn" placeholder="Ekle…" autocomplete="off"><button class="primary">+</button></form>
+    <ul id="notes"></ul>
+    <h2>Hesap</h2>
+    <p class="muted">Kod: <b id="codeShow"></b></p>
+    <button id="btnLeave" class="ghost">Çıkış yap</button>
+  </section>
+
+  <nav class="tabs">
+    <button data-tab="home" class="active">💞<span>Biz</span></button>
+    <button data-tab="chat">💬<span>Mesaj</span><i id="unread" hidden></i></button>
+    <button data-tab="us">🗓️<span>Anılar</span></button>
+  </nav>
+</main>
+
+<div id="overlay" hidden>
+  <div class="big-heart">💗</div>
+  <div class="overlay-text" id="overlayText"></div>
+</div>
+
+<script src="config.js"></script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
