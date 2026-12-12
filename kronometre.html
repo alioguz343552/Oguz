@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kronometre</title>
+<meta name="claude:search" content="Sayfa açılır açılmaz kendiliğinden saymaya başlayan büyük bir kronometre. Her dakika dolduğunda altında yeni bir sevgi mesajı belirir: seni seviyorum, seni çok seviyorum, seni çok ama çok seviyorum. Koyu gül rengi zemin, iri beyaz rakamlar ve atan bir kalp. Durdur, devam et ve sıfırla düğmeleri var.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#4a0d24;--deep:#2e0616;--ink:#fff5f7;--rose:#ff6b8b;--soft:#f6b9c7}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:radial-gradient(120% 80% at 50% 0%,#7a1838 0%,var(--bg) 45%,var(--deep) 100%);color:var(--ink);font:17px/1.5 Inter,system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;padding:28px 16px 40px;overflow-x:clip}
+h1{font:500 22px/1.1 Fraunces,Georgia,serif;margin:0 0 8px;color:var(--soft)}
+.heart{width:min(150px,34vw);margin:12px 0 4px;animation:beat 1s ease-in-out infinite;filter:drop-shadow(0 8px 30px rgba(255,107,139,.5))}
+.paused .heart{animation-play-state:paused;opacity:.6}
+@keyframes beat{0%,100%{transform:scale(1)}15%{transform:scale(1.14)}30%{transform:scale(1)}45%{transform:scale(1.08)}}
+#t{font:700 clamp(64px,19vw,150px)/1 Fraunces,Georgia,serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em;margin:8px 0 6px}
+#ms{color:var(--soft);font-size:15px;margin-bottom:22px}
+.btns{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+button{font:600 16px Inter,sans-serif;min-height:48px;padding:0 26px;border-radius:999px;border:2px solid var(--rose);background:transparent;color:var(--ink);cursor:pointer}
+button.main{background:var(--rose);color:#3a0718}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#msgs{list-style:none;padding:0;margin:34px 0 0;width:100%;max-width:640px;display:flex;flex-direction:column;gap:12px;text-align:center}
+#msgs li{font:500 clamp(22px,5.5vw,34px)/1.15 Fraunces,Georgia,serif;color:var(--soft);opacity:.55;animation:rise .9s ease-out both}
+#msgs li:first-child{color:#fff;opacity:1;font-size:clamp(28px,7vw,44px);text-shadow:0 0 24px rgba(255,107,139,.7)}
+#msgs small{display:block;font:400 13px Inter,sans-serif;color:var(--soft);opacity:.8;margin-top:2px}
+#wait{color:var(--soft);font-size:15px;margin-top:34px;text-align:center}
+@keyframes rise{from{opacity:0;transform:translateY(16px) scale(.96)}}
+@media(prefers-reduced-motion:reduce){.heart,#msgs li{animation:none}}
+</style>
+</head>
+<body>
+<h1>Senin için sayıyorum</h1>
+<svg class="heart" viewBox="0 0 100 90" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8fa8"/><stop offset="1" stop-color="#e0294f"/></linearGradient></defs><path fill="url(#g)" d="M50 88S4 60 4 28C4 13 15 3 28 3c9 0 17 5 22 13C55 8 63 3 72 3c13 0 24 10 24 25 0 32-46 60-46 60z"/><ellipse cx="28" cy="22" rx="9" ry="6" fill="#fff" opacity=".35" transform="rotate(-30 28 22)"/></svg>
+<div id="t">00:00</div>
+<div id="ms">saat 0 · salise 00</div>
+<div class="btns">
+  <button id="pp" class="main">Durdur</button>
+  <button id="rs">Sıfırla</button>
+</div>
+<p id="wait">İlk dakika dolunca burada bir şey belirecek…</p>
+<ul id="msgs" aria-live="polite"></ul>
+<script>
+{
+const $=id=>document.getElementById(id);
+let start=performance.now(),acc=0,run=true,shown=0;
+const msg=n=>n===1?'Seni seviyorum':n===2?'Seni çok seviyorum':'Seni çok'+' ama çok'.repeat(n-2)+' seviyorum';
+const p2=x=>String(x).padStart(2,'0');
+function elapsed(){return acc+(run?performance.now()-start:0)}
+function tick(){
+  const e=elapsed(),s=Math.floor(e/1000),m=Math.floor(s/60),h=Math.floor(m/60);
+  $('t').textContent=(h?h+':'+p2(m%60):p2(m))+':'+p2(s%60);
+  $('ms').textContent='saat '+h+' · salise '+p2(Math.floor(e%1000/10));
+  while(shown<m){shown++;add(shown)}
+  requestAnimationFrame(tick);
+}
+function add(n){
+  $('wait').hidden=true;
+  const li=document.createElement('li');
+  li.textContent=msg(n);
+  const sm=document.createElement('small');sm.textContent=n+'. dakika';li.append(sm);
+  $('msgs').prepend(li);
+}
+$('pp').onclick=()=>{
+  if(run){acc+=performance.now()-start;run=false;$('pp').textContent='Devam et';document.body.classList.add('paused')}
+  else{start=performance.now();run=true;$('pp').textContent='Durdur';document.body.classList.remove('paused')}
+};
+$('rs').onclick=()=>{acc=0;start=performance.now();shown=0;$('msgs').innerHTML='';$('wait').hidden=false};
+requestAnimationFrame(tick);
+}
+</script>
+</body>
+</html>
