@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yorum Simülasyon Laboratuvarı</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<aside class="side">
+  <div class="brand"><span class="logo">◆</span><div><b>YSL</b><small>Yorum Simülasyon Lab.</small></div></div>
+  <nav id="nav">
+    <a data-view="dashboard" class="on">Genel Bakış</a>
+    <a data-view="tasks">Görevler</a>
+    <a data-view="profiles">Profiller</a>
+    <a data-view="businesses">Test İşletmeleri</a>
+    <a data-view="reviews">Yorumlar</a>
+    <a data-view="analysis">Analiz</a>
+    <a data-view="logs">İşlem Kayıtları</a>
+  </nav>
+  <div class="sandbox">
+    <span class="dot ok"></span> Yerel test ortamı
+    <small>Dış ağa bağlantı yok. Tüm veriler sentetiktir ve yalnızca bu makinedeki SQLite veritabanında tutulur.</small>
+  </div>
+</aside>
+
+<main>
+  <header class="top">
+    <h1 id="title">Genel Bakış</h1>
+    <div class="live"><span id="liveDot" class="dot"></span><span id="liveText">Bağlanıyor…</span>
+      <span class="sep"></span><span id="engineInfo"></span></div>
+  </header>
+
+  <!-- GENEL BAKIŞ -->
+  <section id="v-dashboard" class="view on">
+    <div class="kpis" id="kpis"></div>
+    <div class="grid2">
+      <div class="card"><h3>Yıldız Dağılımı</h3><div id="chRatings" class="chart"></div></div>
+      <div class="card"><h3>Dakika Başına Üretim</h3><div id="chTimeline" class="chart"></div></div>
+      <div class="card"><h3>İşletme Başına Yorum</h3><div id="chBusiness" class="chart"></div></div>
+      <div class="card"><h3>Duygu &amp; Uzunluk</h3><div id="chSent" class="chart"></div></div>
+    </div>
+    <div class="grid2">
+      <div class="card"><h3>Çalışan Görevler</h3><div id="activeTasks"></div></div>
+      <div class="card"><h3>Canlı Akış</h3><div id="feed" class="feed"></div></div>
+    </div>
+  </section>
+
+  <!-- GÖREVLER -->
+  <section id="v-tasks" class="view">
+    <div class="card">
+      <h3>Yeni Simülasyon Görevi</h3>
+      <form id="taskForm" class="form">
+        <label>Görev adı<input name="name" required value="Simülasyon"></label>
+        <label>Yorum sayısı<input name="total" type="number" min="1" max="5000" value="20" required></label>
+        <label>Duygu senaryosu<select name="sentiment" data-meta="sentiments"></select></label>
+        <label>Uzunluk<select name="length" data-meta="lengths"></select></label>
+        <label>Aralık (ms)<input name="interval_ms" type="number" min="0" max="60000" value="300"></label>
+        <label>Zamanla (opsiyonel)<input name="scheduled_at" type="datetime-local"></label>
+        <label class="wide">İşletmeler<div id="bizPick" class="chips"></div></label>
+        <label class="wide">Profiller <small>(seçilmezse tüm aktif profiller)</small><div id="profPick" class="chips"></div></label>
+        <div class="wide actions"><button class="btn primary">Görevi Başlat</button></div>
+      </form>
+    </div>
+    <div class="card"><h3>Görev Kuyruğu</h3><table class="tbl" id="taskTbl"></table></div>
+  </section>
+
+  <!-- PROFİLLER -->
+  <section id="v-profiles" class="view">
+    <div class="card">
+      <h3>Sanal Profil Oluştur</h3>
+      <form id="profForm" class="form">
+        <input type="hidden" name="id">
+        <label>Ad<input name="name" required minlength="2" placeholder="Sim-Profil"></label>
+        <label>Kişilik<select name="persona" data-meta="personas"></select></label>
+        <label>Puan eğilimi<select name="bias"><option value="-2">−2 Sert</option><option value="-1">−1</option>
+          <option value="0" selected>0 Nötr</option><option value="1">+1</option><option value="2">+2 Cömert</option></select></label>
+        <label>Yazım uzunluğu<select name="verbosity"><option value="kisa">Kısa</option><option value="orta" selected>Orta</option><option value="uzun">Uzun</option></select></label>
+        <label class="check"><input type="checkbox" name="active" checked> Aktif</label>
+        <div class="actions"><button class="btn primary" id="profSubmit">Kaydet</button>
+          <button type="button" class="btn ghost" id="profCancel" hidden>İptal</button></div>
+      </form>
+      <div class="row"><input id="bulkN" type="number" min="1" max="200" value="10" class="sm">
+        <button class="btn" id="bulkBtn">Toplu sentetik profil üret</button></div>
+    </div>
+    <div class="card"><h3>Profiller</h3><table class="tbl" id="profTbl"></table></div>
+    <div class="card" id="profHistory" hidden><h3 id="profHistTitle"></h3><div id="profHistList" class="list"></div></div>
+  </section>
+
+  <!-- İŞLETMELER -->
+  <section id="v-businesses" class="view">
+    <div class="card">
+      <h3>Yerel Test İşletmesi Ekle</h3>
+      <form id="bizForm" class="form">
+        <label>Ad<input name="name" required minlength="2" placeholder="Test İşletmesi"></label>
+        <label>Kategori<select name="category" data-meta="categories"></select></label>
+        <label>Şehir<input name="city" placeholder="İstanbul"></label>
+        <div class="actions"><button class="btn primary">Ekle</button></div>
+      </form>
+    </div>
+    <div class="card"><h3>Test İşletmeleri</h3><table class="tbl" id="bizTbl"></table></div>
+  </section>
+
+  <!-- YORUMLAR -->
+  <section id="v-reviews" class="view">
+    <div class="card">
+      <div class="row filters">
+        <select id="fBiz"><option value="">Tüm işletmeler</option></select>
+        <select id="fRating"><option value="">Tüm puanlar</option><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select>
+        <select id="fDup"><option value="">Tümü</option><option value="true">Yalnız tekrarlar</option><option value="false">Tekrar olmayanlar</option></select>
+        <input id="fQ" placeholder="Metinde ara…">
+        <span class="grow"></span>
+        <span id="revCount" class="muted"></span>
+        <button class="btn danger ghost" id="clearRev">Tümünü sil</button>
+      </div>
+      <div id="revList" class="list"></div>
+      <div class="row center"><button class="btn ghost" id="moreRev">Daha fazla</button></div>
+    </div>
+  </section>
+
+  <!-- ANALİZ -->
+  <section id="v-analysis" class="view">
+    <div class="grid2">
+      <div class="card">
+        <h3>Üretim Önizleme</h3>
+        <form id="prevForm" class="form">
+          <label>Kategori<select name="category" data-meta="categories"></select></label>
+          <label>Kişilik<select name="persona" data-meta="personas"></select></label>
+          <label>Duygu<select name="sentiment" data-meta="sentiments"></select></label>
+          <label>Uzunluk<select name="length" data-meta="lengths"></select></label>
+          <label>Yıldız<select name="rating"><option value="">Otomatik</option><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select></label>
+          <label>Adet<input name="count" type="number" min="1" max="20" value="3"></label>
+          <div class="wide actions"><button class="btn primary">Üret (kaydetmeden)</button></div>
+        </form>
+        <div id="prevOut" class="list"></div>
+      </div>
+      <div class="card">
+        <h3>Metin Benzerliği</h3>
+        <textarea id="simA" rows="4" placeholder="Metin A"></textarea>
+        <textarea id="simB" rows="4" placeholder="Metin B"></textarea>
+        <div class="row"><button class="btn" id="simBtn">Karşılaştır</button><span id="simOut" class="big"></span></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="row"><h3 class="grow">Tekrar Taraması</h3>
+        <label class="inline">Eşik <input id="dupTh" type="number" step="0.05" min="0.1" max="1" class="sm"></label>
+        <button class="btn primary" id="dupBtn">Tara</button></div>
+      <div id="dupOut" class="list"></div>
+    </div>
+  </section>
+
+  <!-- KAYITLAR -->
+  <section id="v-logs" class="view">
+    <div class="card"><div class="row"><h3 class="grow">İşlem Kayıtları</h3><button class="btn ghost" id="logRefresh">Yenile</button></div>
+      <div id="logList" class="logs"></div></div>
+  </section>
+</main>
+
+<div id="toast"></div>
+<script src="/static/app.js"></script>
+</body>
+</html>
