@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>ÖLÜ HAT</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="vignette"></div>
+<div id="lowhp"></div>
+
+<div id="hud" class="hidden">
+  <div id="topLeft">
+    <div class="lbl">BARİKAT</div>
+    <div id="hpbar"><div id="hpfill"></div><span id="hptext">500</span></div>
+  </div>
+  <div id="topCenter">
+    <div id="waveTxt">DALGA 1</div>
+    <div id="leftTxt">Kalan: 0</div>
+    <div id="bossWrap" class="hidden"><div class="lbl">KASAP</div><div id="bossbar"><div id="bossfill"></div></div></div>
+  </div>
+  <div id="topRight">
+    <div id="moneyTxt">$ 0</div>
+    <div id="killTxt">0 leş</div>
+  </div>
+  <div id="cross"><i></i><i></i><i></i><i></i><b></b></div>
+  <div id="popup"></div>
+  <div id="banner"></div>
+  <div id="ammoBox"><div id="weaponName">TABANCA</div><div id="ammoTxt">12 / ∞</div><div id="reloadBar"><div id="reloadFill"></div></div></div>
+  <div id="lookPad"></div>
+  <button id="pauseBtn" class="btn round small">II</button>
+  <button id="swapBtn" class="btn round">⇄</button>
+  <button id="grenBtn" class="btn round">💣<span id="grenCount">3</span></button>
+  <button id="reloadBtn" class="btn round">↻</button>
+  <button id="fireBtn" class="btn round big">ATEŞ</button>
+</div>
+
+<div id="menu" class="overlay">
+  <div class="title">ÖLÜ HAT</div>
+  <div class="subtitle">SON BARİKAT</div>
+  <div class="menuBtns">
+    <button id="contBtn" class="mbtn hidden">DEVAM ET</button>
+    <button id="newBtn" class="mbtn">YENİ OYUN</button>
+  </div>
+  <div id="bestTxt" class="small"></div>
+  <div class="help">Ekranı kaydırarak nişan al · ATEŞ tuşuna basılı tutarken de kaydırabilirsin<br>Kafadan vuruş ekstra hasar ve para verir</div>
+</div>
+
+<div id="pause" class="overlay hidden">
+  <div class="title smallT">DURAKLATILDI</div>
+  <div class="menuBtns">
+    <button id="resumeBtn" class="mbtn">DEVAM</button>
+    <button id="soundBtn" class="mbtn">SES: AÇIK</button>
+    <button id="quitBtn" class="mbtn">ANA MENÜ</button>
+  </div>
+</div>
+
+<div id="shop" class="overlay hidden">
+  <div class="shopHead">
+    <div><div class="title smallT" id="shopTitle">DALGA TEMİZLENDİ</div><div class="small" id="shopSub"></div></div>
+    <div id="shopMoney">$ 0</div>
+  </div>
+  <div id="shopList"></div>
+  <button id="nextBtn" class="mbtn wide">SONRAKİ DALGA ▶</button>
+</div>
+
+<div id="over" class="overlay hidden">
+  <div class="title">BARİKAT DÜŞTÜ</div>
+  <div id="overStats" class="subtitle"></div>
+  <div class="menuBtns">
+    <button id="retryBtn" class="mbtn">DALGAYI TEKRARLA</button>
+    <button id="restartBtn" class="mbtn">YENİ OYUN</button>
+  </div>
+</div>
+
+<script src="three.min.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
