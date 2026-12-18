@@ -429,9 +429,8 @@ function renderSteps(c){
     if(!NA.available())info='Bu telefonda adım sensörü yok. Yürüyüşleri aşağıdan kaydet.';
     else if(!NA.permitted()){info='Adımları saymak için "Fiziksel aktivite" izni gerekiyor.';btn='İzin ver'}
     else info='Telefonun adım sensörü sayıyor, uygulama kapalıyken de.';
-  }else if(motion.on)info=motion.seen?'Adımlar sayılıyor. Uygulama açık kalmalı.':'Sensör bekleniyor…';
-  else{info=motion.fail||'Uygulama açıkken telefonun hareketinden adım sayar.';btn=motion.fail?'':'Adım saymayı başlat'}
-  if(cur!==today()&&!NA)btn='';
+  }else if(motion.on)info=motion.seen?'Adımlar kendiliğinden sayılıyor. Uygulama açık kalmalı.':'Adım sensörü bekleniyor…';
+  else info=motion.fail||'Adım sensörü açılıyor…';
   $('stInfo').textContent=info;
   $('stBtn').hidden=!btn;$('stBtn').textContent=btn;
 }
@@ -455,18 +454,27 @@ function onMotion(e){
     const d=day(today());d.steps=(d.steps||0)+1;motion.dirty=true;
   }else if(motion.peak&&motion.f<9.6)motion.peak=false;
 }
+function listenMotion(){
+  addEventListener('devicemotion',onMotion);motion.on=true;motion.fail='';render();
+  return new Promise(res=>setTimeout(()=>res(motion.seen),2000));
+}
 async function startMotion(){
-  try{
-    if(typeof DeviceMotionEvent!=='undefined'&&typeof DeviceMotionEvent.requestPermission==='function'){
-      if(await DeviceMotionEvent.requestPermission()!=='granted'){motion.fail='Hareket sensörü izni verilmedi.';render();return}
-    }
-    if(typeof DeviceMotionEvent==='undefined'){motion.fail='Bu cihazda hareket sensörü yok.';render();return}
-    addEventListener('devicemotion',onMotion);motion.on=true;render();
-    setTimeout(()=>{if(!motion.seen){removeEventListener('devicemotion',onMotion);motion.on=false;motion.fail='Bu ekranda adım sensörüne erişilemiyor. Telefon uygulamasında adımlar otomatik sayılır.';render()}},4000);
-  }catch(e){motion.fail='Hareket sensörü açılamadı.';render()}
+  if(motion.on)return;
+  if(typeof DeviceMotionEvent==='undefined'){motion.fail='Bu cihazda hareket sensörü yok.';render();return}
+  // çoğu Android telefonda izin gerekmez: doğrudan dinlemeye başla
+  if(await listenMotion())return;
+  removeEventListener('devicemotion',onMotion);motion.on=false;
+  if(typeof DeviceMotionEvent.requestPermission==='function'){
+    // iPhone izni ancak bir dokunuşla sorabilir: ilk dokunuşta kendiliğinden sorulur
+    let ok;try{ok=await DeviceMotionEvent.requestPermission()}catch(e){ok=null}
+    if(ok==='granted'&&await listenMotion())return;
+    removeEventListener('devicemotion',onMotion);motion.on=false;
+    if(ok==null){motion.fail='Ekrana ilk dokunuşta adım sayacı açılır.';render();addEventListener('pointerdown',()=>startMotion(),{once:true});return}
+  }
+  motion.fail='Bu ekranda adım sensörüne erişilemiyor. Telefon uygulamasında adımlar kendiliğinden sayılır.';render();
 }
 setInterval(()=>{if(motion.dirty){motion.dirty=false;persist(today());if(cur===today())render()}},1500);
-$('stBtn').addEventListener('click',()=>{if(NA){NA.requestPermission();setTimeout(render,1500);setTimeout(render,6000)}else startMotion()});
+$('stBtn').addEventListener('click',()=>{if(NA){NA.requestPermission();setTimeout(render,1500);setTimeout(render,6000)}});
 if(NA){setInterval(syncNative,3000);document.addEventListener('visibilitychange',syncNative)}
 
 /* --- avatar: a man whose build follows BMI, height and today's estimate --- */
@@ -569,6 +577,7 @@ loadLocal();fillProfile();render();
 try{const w=JSON.parse(localStorage.getItem(TK)||'null');if(w?.start)startWalk({...w,last:null})}catch(e){}
 connect();
 avKick();
+if(!NA)startMotion();
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&!window.claude&&!NA)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
