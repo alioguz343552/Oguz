@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kilo takibi</title>
+<meta name="claude:search" content="Kişisel kilo takip uygulaması. Kilo ve boy girilir, günlük yenen yemekler kalorisiyle elle yazılır, yürüyüşler süreli kronometreyle ya da elle kaydedilir. Uygulama günün kalori dengesinden tahmini alınan ya da verilen kiloyu anlık gösterir. Kalori sayacı, diyet günlüğü, adım ve yürüyüş kaydı.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#d5dbe0,#16191c);--panel:light-dark(#fff,#21262b);--ink:light-dark(#0d0f11,#f1f3f5);--mut:light-dark(#4d5660,#a3adb7);--line:light-dark(#c2c9cf,#343b42);--red:#e8251a;--go:light-dark(#0f7a3d,#4cd486);--hi:light-dark(#0d0f11,#f1f3f5)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Inter Tight",Inter,sans-serif;font-weight:700;line-height:1.05;margin:0}
+h1{font-size:clamp(26px,5vw,34px)}h2{font-size:20px;margin-bottom:12px}
+main{max-width:1100px;margin:0 auto;padding:16px}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:16px}
+.day{display:flex;gap:6px;align-items:center}
+.day b{min-width:9em;text-align:center;font-weight:600}
+button{font:inherit;font-weight:600;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button.pri{background:var(--hi);color:var(--bg);border-color:var(--hi)}
+button.rec{background:var(--red);color:#fff;border-color:var(--red)}
+button.x{min-height:36px;padding:0 10px;border:0;background:none;color:var(--mut);font-size:20px}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+input,select{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+label{display:block;font-size:13px;color:var(--mut);font-weight:500}
+label input,label select{margin-top:4px}
+.grid{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:820px){.grid{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}}
+.card{background:var(--panel);border-radius:16px;padding:18px}
+.hero{background:var(--hi);color:var(--bg);border-radius:16px;padding:22px}
+.hero .lab{font-size:14px;opacity:.75}
+.hero .big{font-size:clamp(54px,13vw,88px);letter-spacing:-.02em}
+.hero .big.gain{color:var(--red)}
+.hero .sub{font-size:15px;opacity:.85;margin-top:6px}
+.bars{margin-top:18px;display:grid;gap:10px}
+.bar{display:grid;grid-template-columns:7.5em minmax(0,1fr) 5.5em;gap:10px;align-items:center;font-size:14px}
+.bar i{display:block;height:12px;border-radius:6px;background:currentColor;opacity:.9}
+.bar .t{background:color-mix(in srgb,currentColor 18%,transparent);border-radius:6px}
+.bar span:last-child{text-align:end;font-variant-numeric:tabular-nums}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:18px}
+.stats div{border-top:1px solid color-mix(in srgb,currentColor 30%,transparent);padding-top:8px}
+.stats b{display:block;font-family:"Inter Tight",sans-serif;font-size:22px}
+.stats small{font-size:13px;opacity:.75}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.row>label{flex:1 1 8em}
+.row>button{flex:none}
+ul{list-style:none;margin:12px 0 0;padding:0}
+li{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
+li .n{flex:1}
+li .k{font-variant-numeric:tabular-nums;font-weight:600}
+.mut{color:var(--mut);font-size:14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chips button{min-height:36px;font-size:14px;font-weight:500;padding:0 10px}
+.timer{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:4px 0 14px;padding:14px;border-radius:12px;background:var(--bg)}
+.timer .big{font-size:36px;font-variant-numeric:tabular-nums}
+.stack{display:grid;gap:16px}
+svg{display:block;width:100%;height:170px}
+.tot{display:flex;justify-content:space-between;margin-top:8px;font-weight:600}
+.note{font-size:13px;color:var(--mut);margin-top:16px}
+@media(prefers-reduced-motion:no-preference){.bar i{transition:width .3s}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <h1>Kilo takibi</h1>
+  <div class="day">
+    <button id="prev" aria-label="Önceki gün">‹</button>
+    <b id="dlabel">Bugün</b>
+    <button id="next" aria-label="Sonraki gün">›</button>
+  </div>
+</header>
+
+<div class="grid">
+  <div class="stack">
+    <section class="hero" aria-live="polite">
+      <div class="lab" id="hlab">Bugünkü tahmini değişim</div>
+      <div class="big" id="hbig">0 g</div>
+      <div class="sub" id="hsub">Profilini doldur, hesap başlasın.</div>
+      <div class="bars" id="bars"></div>
+      <div class="stats">
+        <div><b id="sW">–</b><small>Şu anki kilo</small></div>
+        <div><b id="sT">–</b><small>Başlangıçtan beri</small></div>
+        <div><b id="sB">–</b><small>Vücut kitle indeksi</small></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Profil</h2>
+      <div class="row">
+        <label>Kilo (kg)<input id="pw" type="number" inputmode="decimal" step="0.1" min="20" max="400"></label>
+        <label>Boy (cm)<input id="ph" type="number" inputmode="numeric" min="100" max="250"></label>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <label>Yaş<input id="pa" type="number" inputmode="numeric" min="10" max="110"></label>
+        <label>Cinsiyet<select id="ps"><option value="e">Erkek</option><option value="k">Kadın</option></select></label>
+        <label>Gün içi hareket<select id="pl">
+          <option value="1.2">Masa başı</option><option value="1.375">Az hareketli</option><option value="1.55">Hareketli</option>
+        </select></label>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <button class="pri" id="psave">Kiloyu kaydet</button>
+        <span class="mut" id="pmsg">Tartıldığın her gün yeni kilonu kaydet.</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Kilo geçmişi</h2>
+      <svg id="chart" role="img" aria-label="Kilo geçmişi grafiği"></svg>
+      <p class="mut" id="chartNote"></p>
+    </section>
+  </div>
+
+  <div class="stack">
+    <section class="card">
+      <h2>Bugün yediklerim</h2>
+      <form id="fform" class="row">
+        <label>Ne yedin?<input id="fn" type="text" placeholder="Örn. 2 dilim ekmek" autocomplete="off"></label>
+        <label style="flex:0 1 7em">Kalori<input id="fk" type="number" inputmode="numeric" min="0" max="5000" placeholder="kcal"></label>
+        <button class="pri" type="submit">Ekle</button>
+      </form>
+      <div class="chips" id="chips"></div>
+      <ul id="flist"></ul>
+      <div class="tot"><span>Toplam alınan</span><span id="ftot">0 kcal</span></div>
+    </section>
+
+    <section class="card">
+      <h2>Yürüyüşler</h2>
+      <div class="timer">
+        <div>
+          <div class="big" id="tclock">00:00</div>
+          <div class="mut" id="tinfo">Yürüyüşe çıkınca başlat.</div>
+        </div>
+        <button class="rec" id="tbtn">Yürüyüşü başlat</button>
+      </div>
+      <form id="wform" class="row">
+        <label>Dakika<input id="wm" type="number" inputmode="numeric" min="1" max="600" placeholder="30"></label>
+        <label>Mesafe (km, isteğe bağlı)<input id="wk" type="number" inputmode="decimal" step="0.1" min="0" max="100"></label>
+        <label>Tempo<select id="wp">
+          <option value="3">Yavaş</option><option value="3.8" selected>Normal</option><option value="5">Hızlı</option>
+        </select></label>
+        <button type="submit">Elle ekle</button>
+      </form>
+      <ul id="wlist"></ul>
+      <div class="tot"><span>Yürüyüşle yakılan</span><span id="wtot">0 kcal</span></div>
+    </section>
+    <p class="note">Hesap tahminidir: Mifflin-St Jeor formülüyle günlük harcama bulunur, yürüyüşler eklenir, yaklaşık 7700 kcal = 1 kg kabul edilir. Gerçek kilo değişimi tartıyla görülür.</p>
+  </div>
+</div>
+</main>
+
+<script>
+{
+const KEY='kilo-takibi-v1';
+const KCAL_KG=7700;
+const QUICK=[['Simit',280],['1 dilim ekmek',75],['Yumurta',75],['Beyaz peynir (30 g)',95],['Çay (şekersiz)',2],['Türk kahvesi',60],['Mercimek çorbası',180],['Pilav (1 tabak)',350],['Tavuk göğsü (150 g)',250],['Kuru fasulye',300],['Ayran',75],['Elma',80],['Muz',105],['Döner dürüm',600],['Baklava (1 dilim)',165]];
+
+let S={profile:{},weights:[],days:{}};
+let db=null,uid=null;
+let cur=today();
+let timer=null;
+
+function today(){const d=new Date();return ymd(d)}
+function ymd(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function parse(s){const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)}
+function shift(s,n){const d=parse(s);d.setDate(d.getDate()+n);return ymd(d)}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=(n,d=0)=>n.toLocaleString('tr-TR',{maximumFractionDigits:d,minimumFractionDigits:d});
+const day=k=>S.days[k]||(S.days[k]={foods:[],walks:[]});
+
+/* --- storage: claude db when available, else localStorage --- */
+function loadLocal(){try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}}
+function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+const pending={};
+function persist(what){
+  saveLocal();
+  if(!db||!uid)return;
+  clearTimeout(pending[what]);
+  pending[what]=setTimeout(()=>{
+    const base='data/users/'+uid+'/';
+    const p=what==='meta'?db.doc(base+'meta').set({profile:S.profile,weights:S.weights})
+      :db.doc(base+'d'+what).set(S.days[what]||{foods:[],walks:[]});
+    p.catch(()=>{});
+  },400);
+}
+async function connect(){
+  try{
+    if(!window.claude?.use)return;
+    const [d,u]=await Promise.all([claude.use('db'),claude.use('user')]);
+    if(!d||!u)return;
+    const id=await u.id();if(!id)return;
+    db=d;uid=id;
+    const snap=await db.collection('data/users/'+uid).get();
+    if(snap.metadata?.fromCache&&!snap.docs.length)return;
+    if(!snap.docs.length){persist('meta');Object.keys(S.days).forEach(persist);return}
+    for(const s of snap.docs){
+      const v=s.data();
+      if(s.id==='meta'){S.profile=Object.assign({},v.profile);S.weights=[...(v.weights||[])]}
+      else if(s.id[0]==='d')S.days[s.id.slice(1)]={foods:[...(v.foods||[])],walks:[...(v.walks||[])]};
+    }
+    saveLocal();fillProfile();render();
+  }catch(e){}
+}
+
+/* --- calculations --- */
+function weightOn(k){let w=null;for(const x of S.weights){if(x.d<=k)w=x.kg}return w??S.weights[0]?.kg??S.profile.kg??null}
+function bmr(kg){const p=S.profile;if(!kg||!p.cm||!p.age)return null;return 10*kg+6.25*p.cm-5*p.age+(p.sex==='k'?-161:5)}
+function walkKcal(w,kg){
+  // net calories above resting: by distance if known, else MET by pace
+  if(w.km>0)return 0.5*kg*w.km;
+  return Math.max(0,(w.met||3.8)-1)*kg*(w.min/60);
+}
+function calc(k){
+  const kg=weightOn(k);const b=bmr(kg);const d=day(k);
+  const eat=d.foods.reduce((a,f)=>a+f.kcal,0);
+  const walk=kg?d.walks.reduce((a,w)=>a+walkKcal(w,kg),0):0;
+  if(b==null)return{eat,walk,ok:false};
+  const tdee=b*(+S.profile.act||1.2);
+  // for today, scale baseline burn by how far the day has gone so the number is "anlık"
+  let frac=1;if(k===today()){const n=new Date();frac=(n.getHours()*60+n.getMinutes())/1440}
+  const base=tdee*frac;
+  const net=eat-base-walk;
+  return{eat,walk,base,tdee,net,g:net/KCAL_KG*1000,ok:true,frac};
+}
+
+/* --- render --- */
+function render(){
+  const isToday=cur===today();
+  $('dlabel').textContent=isToday?'Bugün':parse(cur).toLocaleDateString('tr-TR',{day:'numeric',month:'long',weekday:'short'});
+  $('next').disabled=isToday;
+  const d=day(cur),c=calc(cur);
+  $('hlab').textContent=isToday?'Bugün şu ana kadar tahmini değişim':'O gün tahmini değişim';
+  if(c.ok){
+    const g=Math.round(c.g);
+    $('hbig').textContent=(g>0?'+':g<0?'−':'')+(Math.abs(g)>=1000?fmt(Math.abs(g)/1000,2)+' kg':fmt(Math.abs(g))+' g');
+    $('hbig').className='big'+(g>0?' gain':'');
+    $('hsub').textContent=g>0?`Aldın: harcadığından ${fmt(c.net)} kcal fazla yedin.`:g<0?`Verdin: yediğinden ${fmt(-c.net)} kcal fazla harcadın.`:'Dengedesin.';
+    if(isToday){
+      const left=c.tdee+c.walk-c.eat;
+      $('hsub').textContent+=left>0?` Gün sonunda dengede kalmak için ${fmt(left)} kcal daha yiyebilirsin.`:` Gün sonu tahmini: +${fmt(-left/KCAL_KG*1000)} g.`;
+    }
+    const max=Math.max(c.eat,c.base+c.walk,1);
+    const rows=[['Yediğin',c.eat],['Vücut harcaması',c.base],['Yürüyüş',c.walk]];
+    $('bars').innerHTML=rows.map(([n,v])=>`<div class="bar"><span>${n}</span><span class="t"><i style="width:${v/max*100}%"></i></span><span>${fmt(v)} kcal</span></div>`).join('');
+  }else{
+    $('hbig').textContent='–';$('hbig').className='big';
+    $('hsub').textContent='Kilo, boy ve yaşını gir; hesap başlasın.';
+    $('bars').innerHTML='';
+  }
+  const w=weightOn(today());
+  $('sW').textContent=w?fmt(w,1)+' kg':'–';
+  if(S.weights.length>1){const t=S.weights.at(-1).kg-S.weights[0].kg;$('sT').textContent=(t>0?'+':t<0?'−':'')+fmt(Math.abs(t),1)+' kg'}else $('sT').textContent='–';
+  $('sB').textContent=w&&S.profile.cm?fmt(w/((S.profile.cm/100)**2),1):'–';
+
+  $('flist').innerHTML=d.foods.length?d.foods.map((f,i)=>`<li><span class="n">${esc(f.name)}</span><span class="mut">${esc(f.t||'')}</span><span class="k">${fmt(f.kcal)} kcal</span><button class="x" data-f="${i}" aria-label="Sil">×</button></li>`).join(''):'<li class="mut">Henüz bir şey eklenmedi.</li>';
+  $('ftot').textContent=fmt(c.eat)+' kcal';
+  const kg=weightOn(cur)||70;
+  $('wlist').innerHTML=d.walks.length?d.walks.map((x,i)=>`<li><span class="n">${fmt(x.min)} dk${x.km?' · '+fmt(x.km,1)+' km':''}</span><span class="mut">${esc(x.t||'')}</span><span class="k">${fmt(walkKcal(x,kg))} kcal</span><button class="x" data-w="${i}" aria-label="Sil">×</button></li>`).join(''):'<li class="mut">Henüz yürüyüş yok.</li>';
+  $('wtot').textContent=fmt(c.walk)+' kcal';
+  draw();
+}
+
+function draw(){
+  const svg=$('chart'),W=svg.clientWidth||300,H=170,P=28;
+  const pts=S.weights.slice(-60);
+  if(pts.length<2){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="currentColor" opacity=".6" font-size="14">İki farklı günde kilo kaydedince grafik çıkar.</text>`;$('chartNote').textContent='';return}
+  const t0=parse(pts[0].d).getTime(),t1=parse(pts.at(-1).d).getTime()||t0+1;
+  const ks=pts.map(p=>p.kg),lo=Math.min(...ks)-0.5,hi=Math.max(...ks)+0.5;
+  const X=p=>P+(parse(p.d).getTime()-t0)/Math.max(t1-t0,1)*(W-P*2);
+  const Y=v=>12+(hi-v)/(hi-lo)*(H-40);
+  const line=pts.map((p,i)=>(i?'L':'M')+X(p).toFixed(1)+','+Y(p.kg).toFixed(1)).join('');
+  const last=pts.at(-1);
+  svg.innerHTML=`<path d="${line}" fill="none" stroke="currentColor" stroke-width="2.5"/>`+
+    pts.map(p=>`<circle cx="${X(p)}" cy="${Y(p.kg)}" r="3.5" fill="currentColor"/>`).join('')+
+    `<circle cx="${X(last)}" cy="${Y(last.kg)}" r="6" fill="#e8251a"/>`+
+    `<text x="${P}" y="${H-6}" font-size="13" fill="currentColor" opacity=".7">${parse(pts[0].d).toLocaleDateString('tr-TR',{day:'numeric',month:'short'})}</text>`+
+    `<text x="${W-P}" y="${H-6}" font-size="13" text-anchor="end" fill="currentColor" opacity=".7">${parse(last.d).toLocaleDateString('tr-TR',{day:'numeric',month:'short'})} · ${fmt(last.kg,1)} kg</text>`;
+  const ch=last.kg-pts[0].kg;
+  $('chartNote').textContent=`${pts.length} tartı kaydı. Toplam ${ch>0?'+':ch<0?'−':''}${fmt(Math.abs(ch),1)} kg.`;
+}
+
+function fillProfile(){
+  const p=S.profile;
+  $('pw').value=weightOn(today())??'';$('ph').value=p.cm??'';$('pa').value=p.age??'';
+  $('ps').value=p.sex||'e';$('pl').value=p.act||'1.2';
+}
+
+/* --- events --- */
+function readProfile(){
+  const p=S.profile;
+  p.cm=+$('ph').value||null;p.age=+$('pa').value||null;p.sex=$('ps').value;p.act=$('pl').value;
+}
+['ph','pa','ps','pl'].forEach(id=>$(id).addEventListener('change',()=>{readProfile();persist('meta');render()}));
+$('psave').addEventListener('click',()=>{
+  readProfile();
+  const kg=+$('pw').value;
+  if(!(kg>20&&kg<400)){$('pmsg').textContent='Geçerli bir kilo gir.';return}
+  const k=today();
+  S.weights=S.weights.filter(x=>x.d!==k);S.weights.push({d:k,kg});S.weights.sort((a,b)=>a.d<b.d?-1:1);
+  S.profile.kg=S.weights[0].kg;
+  $('pmsg').textContent=`${fmt(kg,1)} kg bugüne kaydedildi.`;
+  persist('meta');render();
+});
+
+const now=()=>new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});
+function addFood(name,kcal){day(cur).foods.push({name,kcal,t:cur===today()?now():''});persist(cur);render()}
+$('fform').addEventListener('submit',e=>{
+  e.preventDefault();
+  const n=$('fn').value.trim(),k=+$('fk').value;
+  if(!n||!(k>=0)||$('fk').value===''){($('fn').value?$('fk'):$('fn')).focus();return}
+  addFood(n,k);$('fn').value='';$('fk').value='';$('fn').focus();
+});
+$('chips').innerHTML=QUICK.map(([n,k],i)=>`<button type="button" data-q="${i}">${esc(n)} · ${k}</button>`).join('');
+$('chips').addEventListener('click',e=>{const b=e.target.closest('[data-q]');if(b){const [n,k]=QUICK[b.dataset.q];addFood(n,k)}});
+$('flist').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){day(cur).foods.splice(+b.dataset.f,1);persist(cur);render()}});
+$('wlist').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(b){day(cur).walks.splice(+b.dataset.w,1);persist(cur);render()}});
+
+$('wform').addEventListener('submit',e=>{
+  e.preventDefault();
+  const m=+$('wm').value,km=+$('wk').value||0;
+  if(!(m>0)){$('wm').focus();return}
+  day(cur).walks.push({min:m,km,met:+$('wp').value,t:cur===today()?now():''});
+  $('wm').value='';$('wk').value='';persist(cur);render();
+});
+
+/* --- live walk: stopwatch, plus GPS distance where the browser allows it --- */
+const TK=KEY+'-walk';
+function haversine(a,b){const R=6371,r=x=>x*Math.PI/180,dl=r(b.lat-a.lat),dn=r(b.lon-a.lon);const h=Math.sin(dl/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+function startWalk(saved){
+  timer=saved||{start:Date.now(),km:0,last:null,gps:false};
+  try{localStorage.setItem(TK,JSON.stringify(timer))}catch(e){}
+  if(navigator.geolocation){
+    try{
+      timer.watch=navigator.geolocation.watchPosition(p=>{
+        if(!timer)return;
+        const pt={lat:p.coords.latitude,lon:p.coords.longitude};
+        if(p.coords.accuracy>40)return;
+        if(timer.last){const d=haversine(timer.last,pt);if(d>0.005&&d<0.5)timer.km+=d}
+        timer.last=pt;timer.gps=true;
+        try{localStorage.setItem(TK,JSON.stringify({...timer,watch:undefined}))}catch(e){}
+      },()=>{},{enableHighAccuracy:true,maximumAge:5000});
+    }catch(e){}
+  }
+  $('tbtn').textContent='Bitir ve kaydet';$('tbtn').className='pri';
+  timer.iv=setInterval(tick,1000);tick();
+}
+function tick(){
+  if(!timer)return;
+  const s=Math.floor((Date.now()-timer.start)/1000);
+  $('tclock').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+  const kg=weightOn(today())||70;
+  const live=timer.gps&&timer.km>0?0.5*kg*timer.km:2.8*kg*s/3600;
+  $('tinfo').textContent=(timer.gps?fmt(timer.km,2)+' km · ':'')+'~'+fmt(live)+' kcal yakıldı';
+}
+function stopWalk(){
+  clearInterval(timer.iv);
+  if(timer.watch!=null)try{navigator.geolocation.clearWatch(timer.watch)}catch(e){}
+  const min=Math.max(1,Math.round((Date.now()-timer.start)/60000));
+  const k=today();
+  day(k).walks.push({min,km:timer.gps?+timer.km.toFixed(2):0,met:3.8,t:new Date(timer.start).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})});
+  timer=null;try{localStorage.removeItem(TK)}catch(e){}
+  $('tbtn').textContent='Yürüyüşü başlat';$('tbtn').className='rec';
+  $('tclock').textContent='00:00';$('tinfo').textContent=`${min} dakikalık yürüyüş kaydedildi.`;
+  cur=k;persist(k);render();
+}
+$('tbtn').addEventListener('click',()=>timer?stopWalk():startWalk());
+
+$('prev').addEventListener('click',()=>{cur=shift(cur,-1);render()});
+$('next').addEventListener('click',()=>{if(cur<today()){cur=shift(cur,1);render()}});
+
+const ro=new ResizeObserver(draw);ro.observe($('chart'));
+setInterval(()=>{if(cur===today())render()},60000);
+
+loadLocal();fillProfile();render();
+try{const w=JSON.parse(localStorage.getItem(TK)||'null');if(w?.start)startWalk({...w,last:null})}catch(e){}
+connect();
+}
+</script>
+</body>
+</html>
