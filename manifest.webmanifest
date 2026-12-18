@@ -1,0 +1,16 @@
+{
+  "name": "Kilo takibi",
+  "short_name": "Kilo",
+  "description": "Kilo, yemek ve yürüyüş takibi; tahmini kilo değişimini anlık gösterir.",
+  "lang": "tr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#d5dbe0",
+  "theme_color": "#0d0f11",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}

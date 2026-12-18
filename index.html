@@ -4,7 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kilo takibi</title>
-<meta name="claude:search" content="Kişisel kilo takip uygulaması. Kilo ve boy girilir, günlük yenen yemekler kalorisiyle elle yazılır, yürüyüşler süreli kronometreyle ya da elle kaydedilir. Uygulama günün kalori dengesinden tahmini alınan ya da verilen kiloyu anlık gösterir. Kalori sayacı, diyet günlüğü, adım ve yürüyüş kaydı.">
+<meta name="claude:search" content="Kişisel kilo takip uygulaması, kilo ve boya göre şekli değişen animasyonlu bir erkek karakterle. Kilo ve boy girilir, günlük yenen yemekler kalorisiyle elle yazılır, yürüyüşler süreli kronometreyle ya da elle kaydedilir. Uygulama günün kalori dengesinden tahmini alınan ya da verilen kiloyu anlık gösterir. Kalori sayacı, diyet günlüğü, adım ve yürüyüş kaydı.">
+<meta name="theme-color" content="#0d0f11">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Kilo takibi">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -31,7 +38,12 @@ label input,label select{margin-top:4px}
 .card{background:var(--panel);border-radius:16px;padding:18px}
 .hero{background:var(--hi);color:var(--bg);border-radius:16px;padding:22px}
 .hero .lab{font-size:14px;opacity:.75}
-.hero .big{font-size:clamp(54px,13vw,88px);letter-spacing:-.02em}
+.hero .big{font-size:clamp(40px,10vw,76px);letter-spacing:-.02em}
+.hgrid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:18px;align-items:center}
+.av{background:color-mix(in srgb,currentColor 9%,transparent);border-radius:14px;padding:8px 4px 6px;text-align:center}
+.av svg{height:auto;max-height:340px;aspect-ratio:240/420}
+.avl{font-size:13px;opacity:.8;line-height:1.35}
+.avl b{font-size:16px;opacity:1;display:block}
 .hero .big.gain{color:var(--red)}
 .hero .sub{font-size:15px;opacity:.85;margin-top:6px}
 .bars{margin-top:18px;display:grid;gap:10px}
@@ -56,7 +68,8 @@ li .k{font-variant-numeric:tabular-nums;font-weight:600}
 .timer{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:4px 0 14px;padding:14px;border-radius:12px;background:var(--bg)}
 .timer .big{font-size:36px;font-variant-numeric:tabular-nums}
 .stack{display:grid;gap:16px}
-svg{display:block;width:100%;height:170px}
+svg{display:block;width:100%}#chart{height:170px}
+@media(max-width:819px){.stack{display:contents}.grid>.stack>*{order:9}#oHero{order:1}#oFood{order:2}#oWalk{order:3}#oProf{order:4}#oChart{order:5}}
 .tot{display:flex;justify-content:space-between;margin-top:8px;font-weight:600}
 .note{font-size:13px;color:var(--mut);margin-top:16px}
 @media(prefers-reduced-motion:no-preference){.bar i{transition:width .3s}}
@@ -75,10 +88,18 @@ svg{display:block;width:100%;height:170px}
 
 <div class="grid">
   <div class="stack">
-    <section class="hero" aria-live="polite">
-      <div class="lab" id="hlab">Bugünkü tahmini değişim</div>
-      <div class="big" id="hbig">0 g</div>
-      <div class="sub" id="hsub">Profilini doldur, hesap başlasın.</div>
+    <section class="hero" id="oHero">
+      <div class="hgrid">
+        <div class="av">
+          <svg id="av" viewBox="0 0 240 420" role="img" aria-label="Kilona göre şekli değişen erkek karakter"></svg>
+          <div class="avl" id="avl"></div>
+        </div>
+        <div aria-live="polite">
+          <div class="lab" id="hlab">Bugünkü tahmini değişim</div>
+          <div class="big" id="hbig">0 g</div>
+          <div class="sub" id="hsub">Profilini doldur, hesap başlasın.</div>
+        </div>
+      </div>
       <div class="bars" id="bars"></div>
       <div class="stats">
         <div><b id="sW">–</b><small>Şu anki kilo</small></div>
@@ -87,7 +108,7 @@ svg{display:block;width:100%;height:170px}
       </div>
     </section>
 
-    <section class="card">
+    <section class="card" id="oProf">
       <h2>Profil</h2>
       <div class="row">
         <label>Kilo (kg)<input id="pw" type="number" inputmode="decimal" step="0.1" min="20" max="400"></label>
@@ -106,7 +127,7 @@ svg{display:block;width:100%;height:170px}
       </div>
     </section>
 
-    <section class="card">
+    <section class="card" id="oChart">
       <h2>Kilo geçmişi</h2>
       <svg id="chart" role="img" aria-label="Kilo geçmişi grafiği"></svg>
       <p class="mut" id="chartNote"></p>
@@ -114,7 +135,7 @@ svg{display:block;width:100%;height:170px}
   </div>
 
   <div class="stack">
-    <section class="card">
+    <section class="card" id="oFood">
       <h2>Bugün yediklerim</h2>
       <form id="fform" class="row">
         <label>Ne yedin?<input id="fn" type="text" placeholder="Örn. 2 dilim ekmek" autocomplete="off"></label>
@@ -126,7 +147,7 @@ svg{display:block;width:100%;height:170px}
       <div class="tot"><span>Toplam alınan</span><span id="ftot">0 kcal</span></div>
     </section>
 
-    <section class="card">
+    <section class="card" id="oWalk">
       <h2>Yürüyüşler</h2>
       <div class="timer">
         <div>
@@ -261,6 +282,7 @@ function render(){
   $('wlist').innerHTML=d.walks.length?d.walks.map((x,i)=>`<li><span class="n">${fmt(x.min)} dk${x.km?' · '+fmt(x.km,1)+' km':''}</span><span class="mut">${esc(x.t||'')}</span><span class="k">${fmt(walkKcal(x,kg))} kcal</span><button class="x" data-w="${i}" aria-label="Sil">×</button></li>`).join(''):'<li class="mut">Henüz yürüyüş yok.</li>';
   $('wtot').textContent=fmt(c.walk)+' kcal';
   draw();
+  avatarTarget(c);
 }
 
 function draw(){
@@ -371,12 +393,99 @@ $('tbtn').addEventListener('click',()=>timer?stopWalk():startWalk());
 $('prev').addEventListener('click',()=>{cur=shift(cur,-1);render()});
 $('next').addEventListener('click',()=>{if(cur<today()){cur=shift(cur,1);render()}});
 
+/* --- avatar: a man whose build follows BMI, height and today's estimate --- */
+const AV={f:null,tf:.3,hs:1,ths:1,f0:null,mood:0,walk:0,ph:0};
+const still=matchMedia('(prefers-reduced-motion: reduce)');
+const bf=bmi=>Math.min(1,Math.max(0,(bmi-19)/(38-19)));
+function avatarTarget(c){
+  const base=weightOn(cur),cm=S.profile.cm;
+  if(!base||!cm){AV.tf=.3;AV.ths=1;AV.f0=null;AV.mood=0;$('avl').innerHTML='<b>Sen</b>Kilo ve boyunu gir';return}
+  const est=base+(c.ok?c.g/1000:0);
+  const m=(cm/100)**2;
+  AV.tf=bf(est/m);
+  AV.ths=Math.min(1.06,Math.max(.84,cm/185));
+  const first=S.weights[0]?.kg;
+  AV.f0=S.weights.length>1&&Math.abs(first-est)>=.3?bf(first/m):null;
+  AV.mood=c.ok?(c.g<0?1:c.g>150?-1:0):0;
+  const diff=first?est-first:0;
+  $('avl').innerHTML=`<b>${fmt(est,1)} kg</b>${c.ok&&Math.abs(c.g)>=1?'tahmini, ':''}${fmt(cm)} cm`+(S.weights.length>1&&Math.abs(diff)>=.05?`<br>başlangıca göre ${diff>0?'+':'−'}${fmt(Math.abs(diff),1)} kg`:'');
+}
+function torso(f){
+  const sw=40+12*f,cw=39+17*f,bw=33+44*f,hw=37+22*f,n=16+6*f;
+  const P=(s)=>[[120+s*sw,108],[120+s*(cw+2),140],[120+s*(bw+2),178],[120+s*bw,205],[120+s*(bw-3),232],[120+s*hw,236],[120+s*hw,254]];
+  const r=P(1),l=P(-1);
+  return `M ${120-n},97 L ${120+n},97 Q ${r[0][0]-4},97 ${r[0][0]},${r[0][1]} C ${r[1][0]},${r[1][1]} ${r[2][0]},${r[2][1]} ${r[3][0]},${r[3][1]} C ${r[4][0]},${r[4][1]} ${r[5][0]},${r[5][1]} ${r[6][0]},${r[6][1]} L ${l[6][0]},${l[6][1]} C ${l[5][0]},${l[5][1]} ${l[4][0]},${l[4][1]} ${l[3][0]},${l[3][1]} C ${l[2][0]},${l[2][1]} ${l[1][0]},${l[1][1]} ${l[0][0]},${l[0][1]} Q ${l[0][0]+4},97 ${120-n},97 Z`;
+}
+function limb(w0,w1,len){return `M ${-w0},0 L ${w0},0 Q ${w0+1},${len*.5} ${w1},${len} L ${-w1},${len} Q ${-w0-1},${len*.5} ${-w0},0 Z`}
+const SKIN='#e7b08a',SHADE='#c98e68',HAIR='#2b1d14',SHIRT='#e8251a',SHORT='#1f2b3b';
+function avatarFrame(t){
+  if(AV.f==null){AV.f=AV.tf;}
+  AV.f+=(AV.tf-AV.f)*.08;AV.hs+=(AV.ths-AV.hs)*.08;
+  const f=AV.f,walking=!!timer,mv=!still.matches;
+  AV.walk+=((walking?1:0)-AV.walk)*.1;
+  const sw=Math.sin(t/1000*7)*AV.walk*(mv?1:0);
+  const br=mv?Math.sin(t/1000*1.8)*.012:0;
+  const bob=mv?Math.abs(Math.sin(t/1000*7))*-4*AV.walk:0;
+  const hw=37+22*f,tw=14+13*f,sh=40+12*f,aw=11+9*f,cw=39+17*f;
+  const legX=Math.max(tw-2,hw-tw-1);
+  const armOut=(5+12*f)*Math.PI/180;
+  const legLen=150,armLen=112;
+  const blink=mv&&(t%4200)<130;
+  const hr=29+3*f,fx=30+8*f;
+  const smile=AV.mood>0?10:AV.mood<0?-3:5;
+  const sx=1,sy=AV.hs;
+  const g=(x,y,a,inner)=>`<g transform="translate(${x.toFixed(1)},${y}) rotate(${a.toFixed(1)})">${inner}</g>`;
+  const deg=r=>r*180/Math.PI;
+  const leg=s=>g(120+s*legX,248,s*sw*20,
+    `<path d="${limb(tw*.82,tw*.5,legLen)}" fill="${SKIN}"/>`+
+    `<path d="${limb(tw+1,tw*.9,58)}" fill="${SHORT}"/>`+
+    `<ellipse cx="${s*5}" cy="${legLen+4}" rx="${tw*.6+9}" ry="9" fill="#f4f4f2" stroke="#1c1c1c" stroke-width="2"/>`);
+  const arm=s=>g(120+s*(sh-aw*.15),110,-s*deg(armOut)-s*sw*24,
+    `<path d="${limb(aw,aw*.7,armLen)}" fill="${SKIN}"/>`+
+    `<path d="${limb(aw+2,aw+1,34)}" fill="${SHIRT}"/>`+
+    `<circle cx="0" cy="${armLen}" r="${aw*.85+2}" fill="${SKIN}"/>`);
+  const ghost=AV.f0!=null?`<path d="${torso(AV.f0)}" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="5 5" opacity=".45"/>`:'';
+  const svg=`<ellipse cx="120" cy="${414}" rx="${60+30*f}" ry="7" fill="currentColor" opacity=".18"/>`+
+  `<g transform="translate(120,416) scale(${sx},${sy.toFixed(3)}) translate(-120,${-416+bob})">`+
+   ghost+leg(-1)+leg(1)+
+   `<g transform="translate(120,175) scale(${1+br},${1+br*.6}) translate(-120,-175)">`+
+    `<path d="${torso(f)}" fill="${SHIRT}"/>`+
+    `<path d="M ${120-hw},236 L ${120+hw},236 L ${120+hw+1},258 L ${120-hw-1},258 Z" fill="${SHORT}"/>`+
+    `<rect x="${120-hw}" y="231" width="${hw*2}" height="7" rx="3" fill="#121821"/>`+
+    (f>.35?`<path d="M ${120-cw*.55},${200+f*8} Q 120,${214+f*14} ${120+cw*.55},${200+f*8}" fill="none" stroke="#b81c12" stroke-width="2" opacity="${Math.min(.8,(f-.35)*2)}"/>`:'')+
+    `<path d="M 104,99 L 120,118 L 136,99" fill="none" stroke="#b81c12" stroke-width="3" stroke-linejoin="round"/>`+
+   `</g>`+arm(-1)+arm(1)+
+   `<rect x="${120-(11+7*f)}" y="80" width="${(11+7*f)*2}" height="24" rx="8" fill="${SHADE}"/>`+
+   `<g transform="translate(120,58)">`+
+    `<ellipse cx="${-fx+1}" cy="4" rx="6" ry="9" fill="${SHADE}"/><ellipse cx="${fx-1}" cy="4" rx="6" ry="9" fill="${SHADE}"/>`+
+    `<path d="M ${-fx},-2 Q ${-fx},${-hr-6} 0,${-hr-4} Q ${fx},${-hr-6} ${fx},-2 Q ${fx+2*f},${hr+6*f} 0,${hr+2+5*f} Q ${-fx-2*f},${hr+6*f} ${-fx},-2 Z" fill="${SKIN}"/>`+
+    `<path d="M ${-fx-1},-4 Q ${-fx+2},${-hr-12} 0,${-hr-9} Q ${fx-2},${-hr-12} ${fx+1},-4 Q ${fx-6},${-hr+2} ${fx*.3},${-hr+6} Q 0,${-hr+2} ${-fx*.4},${-hr+8} Q ${-fx+4},${-hr+6} ${-fx-1},-4 Z" fill="${HAIR}"/>`+
+    `<path d="M -16,-9 l 10,-1 M 6,-10 l 10,1" stroke="${HAIR}" stroke-width="3" stroke-linecap="round"/>`+
+    (blink?`<path d="M -16,0 h 9 M 7,0 h 9" stroke="#1c1c1c" stroke-width="2.5" stroke-linecap="round"/>`:`<ellipse cx="-11" cy="0" rx="3.6" ry="4.4" fill="#1c1c1c"/><ellipse cx="11" cy="0" rx="3.6" ry="4.4" fill="#1c1c1c"/>`)+
+    `<path d="M -2,6 Q 0,13 3,11" fill="none" stroke="${SHADE}" stroke-width="2.5" stroke-linecap="round"/>`+
+    `<path d="M -10,${18+f*3} Q 0,${18+f*3+smile} 10,${18+f*3}" fill="none" stroke="#7a2e1e" stroke-width="3" stroke-linecap="round"/>`+
+    (f>.25?`<ellipse cx="-19" cy="13" rx="${4+5*f}" ry="${3+3*f}" fill="#e88d7a" opacity=".55"/><ellipse cx="19" cy="13" rx="${4+5*f}" ry="${3+3*f}" fill="#e88d7a" opacity=".55"/>`:'')+
+    (f>.5?`<path d="M -14,${hr+2*f} Q 0,${hr+10*f} 14,${hr+2*f}" fill="none" stroke="${SHADE}" stroke-width="2.5" stroke-linecap="round"/>`:'')+
+   `</g>`+
+  `</g>`;
+  $('av').innerHTML=svg;
+  const settled=Math.abs(AV.tf-AV.f)<.001&&Math.abs(AV.ths-AV.hs)<.001&&AV.walk<.005;
+  if(settled&&still.matches){avRaf=0;return}
+  avRaf=requestAnimationFrame(avatarFrame);
+}
+let avRaf=0;
+function avKick(){if(!avRaf)avRaf=requestAnimationFrame(avatarFrame)}
+still.addEventListener?.('change',avKick);
+setInterval(avKick,500);
+
 const ro=new ResizeObserver(draw);ro.observe($('chart'));
 setInterval(()=>{if(cur===today())render()},60000);
 
 loadLocal();fillProfile();render();
 try{const w=JSON.parse(localStorage.getItem(TK)||'null');if(w?.start)startWalk({...w,last:null})}catch(e){}
 connect();
+avKick();
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&!window.claude)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
 </body>
