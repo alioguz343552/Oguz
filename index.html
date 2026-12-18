@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Kilo takibi</title>
-<meta name="claude:search" content="Kişisel kilo takip uygulaması, kilo ve boya göre şekli değişen animasyonlu bir erkek karakterle. Kilo ve boy girilir, günlük yenen yemekler kalorisiyle elle yazılır, yürüyüşler süreli kronometreyle ya da elle kaydedilir. Uygulama günün kalori dengesinden tahmini alınan ya da verilen kiloyu anlık gösterir. Kalori sayacı, diyet günlüğü, adım ve yürüyüş kaydı.">
+<meta name="claude:search" content="Kişisel kilo takip uygulaması, kilo ve boya göre şekli değişen animasyonlu bir erkek karakterle. Kilo ve boy girilir, adımlar sayılır, günlük yenen yemekler kalorisiyle elle yazılır, yürüyüşler süreli kronometreyle ya da elle kaydedilir. Uygulama günün kalori dengesinden tahmini alınan ya da verilen kiloyu anlık gösterir. Kalori sayacı, diyet günlüğü, adım ve yürüyüş kaydı.">
 <meta name="theme-color" content="#0d0f11">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -65,6 +65,12 @@ li .k{font-variant-numeric:tabular-nums;font-weight:600}
 .mut{color:var(--mut);font-size:14px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .chips button{min-height:36px;font-size:14px;font-weight:500;padding:0 10px}
+.steps{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:end;margin-bottom:8px}
+.steps .big{font-size:48px;font-variant-numeric:tabular-nums}
+.prog{height:14px;border-radius:7px;background:var(--bg);overflow:hidden;margin:6px 0 8px}
+.prog i{display:block;height:100%;width:0;background:var(--red);border-radius:7px}
+.prog i.done{background:var(--go)}
+.av{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .timer{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:4px 0 14px;padding:14px;border-radius:12px;background:var(--bg)}
 .timer .big{font-size:36px;font-variant-numeric:tabular-nums}
 .stack{display:grid;gap:16px}
@@ -93,6 +99,7 @@ svg{display:block;width:100%}#chart{height:170px}
         <div class="av">
           <svg id="av" viewBox="0 0 240 420" role="img" aria-label="Kilona göre şekli değişen erkek karakter"></svg>
           <div class="avl" id="avl"></div>
+          <div class="avl" id="avHint" style="opacity:.6;margin-top:2px">Dokun: durdur</div>
         </div>
         <div aria-live="polite">
           <div class="lab" id="hlab">Bugünkü tahmini değişim</div>
@@ -148,7 +155,16 @@ svg{display:block;width:100%}#chart{height:170px}
     </section>
 
     <section class="card" id="oWalk">
-      <h2>Yürüyüşler</h2>
+      <h2>Adımlar ve yürüyüşler</h2>
+      <div class="steps">
+        <div class="big" id="stN">0</div>
+        <div class="mut" id="stSub">adım · hedef 10.000</div>
+      </div>
+      <div class="prog" role="progressbar" aria-label="Günlük adım hedefi" aria-valuemin="0" aria-valuemax="100" id="stP"><i id="stBar"></i></div>
+      <div class="row" style="align-items:center;margin-bottom:14px">
+        <span class="mut" id="stInfo" style="flex:1 1 12em"></span>
+        <button id="stBtn" hidden></button>
+      </div>
       <div class="timer">
         <div>
           <div class="big" id="tclock">00:00</div>
@@ -165,7 +181,7 @@ svg{display:block;width:100%}#chart{height:170px}
         <button type="submit">Elle ekle</button>
       </form>
       <ul id="wlist"></ul>
-      <div class="tot"><span>Yürüyüşle yakılan</span><span id="wtot">0 kcal</span></div>
+      <div class="tot"><span>Hareketle yakılan</span><span id="wtot">0 kcal</span></div>
     </section>
     <p class="note">Hesap tahminidir: Mifflin-St Jeor formülüyle günlük harcama bulunur, yürüyüşler eklenir, yaklaşık 7700 kcal = 1 kg kabul edilir. Gerçek kilo değişimi tartıyla görülür.</p>
   </div>
@@ -234,17 +250,20 @@ function walkKcal(w,kg){
   if(w.km>0)return 0.5*kg*w.km;
   return Math.max(0,(w.met||3.8)-1)*kg*(w.min/60);
 }
+function stepKcal(n,kg){return n*kg*0.00057}
 function calc(k){
   const kg=weightOn(k);const b=bmr(kg);const d=day(k);
   const eat=d.foods.reduce((a,f)=>a+f.kcal,0);
-  const walk=kg?d.walks.reduce((a,w)=>a+walkKcal(w,kg),0):0;
-  if(b==null)return{eat,walk,ok:false};
+  const steps=d.steps||0;
+  // adımlar ve kayıtlı yürüyüşler aynı hareketi sayabilir: büyük olan alınır
+  const walk=kg?Math.max(d.walks.reduce((a,w)=>a+walkKcal(w,kg),0),stepKcal(steps,kg)):0;
+  if(b==null)return{eat,walk,steps,ok:false};
   const tdee=b*(+S.profile.act||1.2);
   // for today, scale baseline burn by how far the day has gone so the number is "anlık"
   let frac=1;if(k===today()){const n=new Date();frac=(n.getHours()*60+n.getMinutes())/1440}
   const base=tdee*frac;
   const net=eat-base-walk;
-  return{eat,walk,base,tdee,net,g:net/KCAL_KG*1000,ok:true,frac};
+  return{eat,walk,steps,base,tdee,net,g:net/KCAL_KG*1000,ok:true,frac};
 }
 
 /* --- render --- */
@@ -264,7 +283,7 @@ function render(){
       $('hsub').textContent+=left>0?` Gün sonunda dengede kalmak için ${fmt(left)} kcal daha yiyebilirsin.`:` Gün sonu tahmini: +${fmt(-left/KCAL_KG*1000)} g.`;
     }
     const max=Math.max(c.eat,c.base+c.walk,1);
-    const rows=[['Yediğin',c.eat],['Vücut harcaması',c.base],['Yürüyüş',c.walk]];
+    const rows=[['Yediğin',c.eat],['Vücut harcaması',c.base],['Hareket',c.walk]];
     $('bars').innerHTML=rows.map(([n,v])=>`<div class="bar"><span>${n}</span><span class="t"><i style="width:${v/max*100}%"></i></span><span>${fmt(v)} kcal</span></div>`).join('');
   }else{
     $('hbig').textContent='–';$('hbig').className='big';
@@ -281,6 +300,7 @@ function render(){
   const kg=weightOn(cur)||70;
   $('wlist').innerHTML=d.walks.length?d.walks.map((x,i)=>`<li><span class="n">${fmt(x.min)} dk${x.km?' · '+fmt(x.km,1)+' km':''}</span><span class="mut">${esc(x.t||'')}</span><span class="k">${fmt(walkKcal(x,kg))} kcal</span><button class="x" data-w="${i}" aria-label="Sil">×</button></li>`).join(''):'<li class="mut">Henüz yürüyüş yok.</li>';
   $('wtot').textContent=fmt(c.walk)+' kcal';
+  renderSteps(c);
   draw();
   avatarTarget(c);
 }
@@ -393,8 +413,64 @@ $('tbtn').addEventListener('click',()=>timer?stopWalk():startWalk());
 $('prev').addEventListener('click',()=>{cur=shift(cur,-1);render()});
 $('next').addEventListener('click',()=>{if(cur<today()){cur=shift(cur,1);render()}});
 
+/* --- step counter: phone sensor in the Android app, motion sensor elsewhere --- */
+const STEP_GOAL=10000;
+const NA=window.AndroidSteps||null;
+function renderSteps(c){
+  const n=c.steps||0,kg=weightOn(cur)||70,cm=S.profile.cm||175;
+  $('stN').textContent=fmt(n);
+  const km=n*cm*0.415/100000;
+  $('stSub').textContent=`adım · ${fmt(km,1)} km · ${fmt(stepKcal(n,kg))} kcal · hedef ${fmt(STEP_GOAL)}`;
+  const pc=Math.min(100,n/STEP_GOAL*100);
+  $('stBar').style.width=pc+'%';$('stBar').className=pc>=100?'done':'';
+  $('stP').setAttribute('aria-valuenow',Math.round(pc));
+  let info,btn='';
+  if(NA){
+    if(!NA.available())info='Bu telefonda adım sensörü yok. Yürüyüşleri aşağıdan kaydet.';
+    else if(!NA.permitted()){info='Adımları saymak için "Fiziksel aktivite" izni gerekiyor.';btn='İzin ver'}
+    else info='Telefonun adım sensörü sayıyor, uygulama kapalıyken de.';
+  }else if(motion.on)info=motion.seen?'Adımlar sayılıyor. Uygulama açık kalmalı.':'Sensör bekleniyor…';
+  else{info=motion.fail||'Uygulama açıkken telefonun hareketinden adım sayar.';btn=motion.fail?'':'Adım saymayı başlat'}
+  if(cur!==today()&&!NA)btn='';
+  $('stInfo').textContent=info;
+  $('stBtn').hidden=!btn;$('stBtn').textContent=btn;
+}
+function syncNative(){
+  if(!NA)return;
+  try{
+    const h=JSON.parse(NA.history()||'{}');let ch=false;
+    for(const [k,v] of Object.entries(h)){const d=day(k);if(d.steps!==v){d.steps=v;ch=true;persist(k)}}
+    if(ch)render();else if(document.visibilityState==='visible')renderSteps(calc(cur));
+  }catch(e){}
+}
+const motion={on:false,seen:false,fail:'',f:9.8,peak:false,lastT:0,dirty:false};
+function onMotion(e){
+  const a=e.accelerationIncludingGravity;if(!a||a.x==null)return;
+  motion.seen=true;
+  const m=Math.hypot(a.x,a.y,a.z);
+  motion.f+=(m-motion.f)*.25;
+  const now=e.timeStamp||performance.now();
+  if(!motion.peak&&motion.f>11.2&&now-motion.lastT>280){
+    motion.peak=true;motion.lastT=now;
+    const d=day(today());d.steps=(d.steps||0)+1;motion.dirty=true;
+  }else if(motion.peak&&motion.f<9.6)motion.peak=false;
+}
+async function startMotion(){
+  try{
+    if(typeof DeviceMotionEvent!=='undefined'&&typeof DeviceMotionEvent.requestPermission==='function'){
+      if(await DeviceMotionEvent.requestPermission()!=='granted'){motion.fail='Hareket sensörü izni verilmedi.';render();return}
+    }
+    if(typeof DeviceMotionEvent==='undefined'){motion.fail='Bu cihazda hareket sensörü yok.';render();return}
+    addEventListener('devicemotion',onMotion);motion.on=true;render();
+    setTimeout(()=>{if(!motion.seen){removeEventListener('devicemotion',onMotion);motion.on=false;motion.fail='Bu ekranda adım sensörüne erişilemiyor. Telefon uygulamasında adımlar otomatik sayılır.';render()}},4000);
+  }catch(e){motion.fail='Hareket sensörü açılamadı.';render()}
+}
+setInterval(()=>{if(motion.dirty){motion.dirty=false;persist(today());if(cur===today())render()}},1500);
+$('stBtn').addEventListener('click',()=>{if(NA){NA.requestPermission();setTimeout(render,1500);setTimeout(render,6000)}else startMotion()});
+if(NA){setInterval(syncNative,3000);document.addEventListener('visibilitychange',syncNative)}
+
 /* --- avatar: a man whose build follows BMI, height and today's estimate --- */
-const AV={f:null,tf:.3,hs:1,ths:1,f0:null,mood:0,walk:0,ph:0};
+const AV={spin:0,paused:false,lt:0,f:null,tf:.3,hs:1,ths:1,f0:null,mood:0,walk:0,ph:0};
 const still=matchMedia('(prefers-reduced-motion: reduce)');
 const bf=bmi=>Math.min(1,Math.max(0,(bmi-19)/(38-19)));
 function avatarTarget(c){
@@ -422,6 +498,11 @@ function avatarFrame(t){
   if(AV.f==null){AV.f=AV.tf;}
   AV.f+=(AV.tf-AV.f)*.08;AV.hs+=(AV.ths-AV.hs)*.08;
   const f=AV.f,walking=!!timer,mv=!still.matches;
+  // yerinde 360 derece dönüş: 9 saniyede bir tur
+  const dt=AV.lt?Math.min(100,t-AV.lt):0;AV.lt=t;
+  if(mv&&!AV.paused)AV.spin=(AV.spin+dt/9000*Math.PI*2)%(Math.PI*2);
+  const cs=Math.cos(AV.spin),back=cs<0;
+  const turn=Math.max(Math.abs(cs),.32+.22*f);
   AV.walk+=((walking?1:0)-AV.walk)*.1;
   const sw=Math.sin(t/1000*7)*AV.walk*(mv?1:0);
   const br=mv?Math.sin(t/1000*1.8)*.012:0;
@@ -433,7 +514,7 @@ function avatarFrame(t){
   const blink=mv&&(t%4200)<130;
   const hr=29+3*f,fx=30+8*f;
   const smile=AV.mood>0?10:AV.mood<0?-3:5;
-  const sx=1,sy=AV.hs;
+  const sx=turn,sy=AV.hs;
   const g=(x,y,a,inner)=>`<g transform="translate(${x.toFixed(1)},${y}) rotate(${a.toFixed(1)})">${inner}</g>`;
   const deg=r=>r*180/Math.PI;
   const leg=s=>g(120+s*legX,248,s*sw*20,
@@ -445,35 +526,38 @@ function avatarFrame(t){
     `<path d="${limb(aw+2,aw+1,34)}" fill="${SHIRT}"/>`+
     `<circle cx="0" cy="${armLen}" r="${aw*.85+2}" fill="${SKIN}"/>`);
   const ghost=AV.f0!=null?`<path d="${torso(AV.f0)}" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="5 5" opacity=".45"/>`:'';
-  const svg=`<ellipse cx="120" cy="${414}" rx="${60+30*f}" ry="7" fill="currentColor" opacity=".18"/>`+
+  const svg=`<ellipse cx="120" cy="${414}" rx="${(60+30*f)*(.55+.45*turn)}" ry="7" fill="currentColor" opacity=".18"/>`+
   `<g transform="translate(120,416) scale(${sx},${sy.toFixed(3)}) translate(-120,${-416+bob})">`+
    ghost+leg(-1)+leg(1)+
    `<g transform="translate(120,175) scale(${1+br},${1+br*.6}) translate(-120,-175)">`+
     `<path d="${torso(f)}" fill="${SHIRT}"/>`+
     `<path d="M ${120-hw},236 L ${120+hw},236 L ${120+hw+1},258 L ${120-hw-1},258 Z" fill="${SHORT}"/>`+
     `<rect x="${120-hw}" y="231" width="${hw*2}" height="7" rx="3" fill="#121821"/>`+
-    (f>.35?`<path d="M ${120-cw*.55},${200+f*8} Q 120,${214+f*14} ${120+cw*.55},${200+f*8}" fill="none" stroke="#b81c12" stroke-width="2" opacity="${Math.min(.8,(f-.35)*2)}"/>`:'')+
-    `<path d="M 104,99 L 120,118 L 136,99" fill="none" stroke="#b81c12" stroke-width="3" stroke-linejoin="round"/>`+
+    (f>.35&&!back?`<path d="M ${120-cw*.55},${200+f*8} Q 120,${214+f*14} ${120+cw*.55},${200+f*8}" fill="none" stroke="#b81c12" stroke-width="2" opacity="${Math.min(.8,(f-.35)*2)}"/>`:'')+
+    (back?`<path d="M 106,100 Q 120,106 134,100" fill="none" stroke="#b81c12" stroke-width="3"/>`:`<path d="M 104,99 L 120,118 L 136,99" fill="none" stroke="#b81c12" stroke-width="3" stroke-linejoin="round"/>`)+
    `</g>`+arm(-1)+arm(1)+
    `<rect x="${120-(11+7*f)}" y="80" width="${(11+7*f)*2}" height="24" rx="8" fill="${SHADE}"/>`+
    `<g transform="translate(120,58)">`+
     `<ellipse cx="${-fx+1}" cy="4" rx="6" ry="9" fill="${SHADE}"/><ellipse cx="${fx-1}" cy="4" rx="6" ry="9" fill="${SHADE}"/>`+
     `<path d="M ${-fx},-2 Q ${-fx},${-hr-6} 0,${-hr-4} Q ${fx},${-hr-6} ${fx},-2 Q ${fx+2*f},${hr+6*f} 0,${hr+2+5*f} Q ${-fx-2*f},${hr+6*f} ${-fx},-2 Z" fill="${SKIN}"/>`+
+    (back?`<path d="M ${-fx-1},-2 Q ${-fx},${-hr-12} 0,${-hr-9} Q ${fx},${-hr-12} ${fx+1},-2 Q ${fx},${hr-6} 0,${hr-2+3*f} Q ${-fx},${hr-6} ${-fx-1},-2 Z" fill="${HAIR}"/>`:``+
     `<path d="M ${-fx-1},-4 Q ${-fx+2},${-hr-12} 0,${-hr-9} Q ${fx-2},${-hr-12} ${fx+1},-4 Q ${fx-6},${-hr+2} ${fx*.3},${-hr+6} Q 0,${-hr+2} ${-fx*.4},${-hr+8} Q ${-fx+4},${-hr+6} ${-fx-1},-4 Z" fill="${HAIR}"/>`+
     `<path d="M -16,-9 l 10,-1 M 6,-10 l 10,1" stroke="${HAIR}" stroke-width="3" stroke-linecap="round"/>`+
     (blink?`<path d="M -16,0 h 9 M 7,0 h 9" stroke="#1c1c1c" stroke-width="2.5" stroke-linecap="round"/>`:`<ellipse cx="-11" cy="0" rx="3.6" ry="4.4" fill="#1c1c1c"/><ellipse cx="11" cy="0" rx="3.6" ry="4.4" fill="#1c1c1c"/>`)+
     `<path d="M -2,6 Q 0,13 3,11" fill="none" stroke="${SHADE}" stroke-width="2.5" stroke-linecap="round"/>`+
     `<path d="M -10,${18+f*3} Q 0,${18+f*3+smile} 10,${18+f*3}" fill="none" stroke="#7a2e1e" stroke-width="3" stroke-linecap="round"/>`+
     (f>.25?`<ellipse cx="-19" cy="13" rx="${4+5*f}" ry="${3+3*f}" fill="#e88d7a" opacity=".55"/><ellipse cx="19" cy="13" rx="${4+5*f}" ry="${3+3*f}" fill="#e88d7a" opacity=".55"/>`:'')+
-    (f>.5?`<path d="M -14,${hr+2*f} Q 0,${hr+10*f} 14,${hr+2*f}" fill="none" stroke="${SHADE}" stroke-width="2.5" stroke-linecap="round"/>`:'')+
+    (f>.5?`<path d="M -14,${hr+2*f} Q 0,${hr+10*f} 14,${hr+2*f}" fill="none" stroke="${SHADE}" stroke-width="2.5" stroke-linecap="round"/>`:'')
+    )+
    `</g>`+
   `</g>`;
   $('av').innerHTML=svg;
-  const settled=Math.abs(AV.tf-AV.f)<.001&&Math.abs(AV.ths-AV.hs)<.001&&AV.walk<.005;
-  if(settled&&still.matches){avRaf=0;return}
+  const settled=(AV.paused||!mv)&&Math.abs(AV.tf-AV.f)<.001&&Math.abs(AV.ths-AV.hs)<.001&&AV.walk<.005;
+  if(settled){avRaf=0;AV.lt=0;return}
   avRaf=requestAnimationFrame(avatarFrame);
 }
 let avRaf=0;
+$('oHero').querySelector('.av').addEventListener('click',()=>{AV.paused=!AV.paused;$('avHint').textContent=AV.paused?'Dokun: döndür':'Dokun: durdur';avKick()});
 function avKick(){if(!avRaf)avRaf=requestAnimationFrame(avatarFrame)}
 still.addEventListener?.('change',avKick);
 setInterval(avKick,500);
@@ -485,7 +569,7 @@ loadLocal();fillProfile();render();
 try{const w=JSON.parse(localStorage.getItem(TK)||'null');if(w?.start)startWalk({...w,last:null})}catch(e){}
 connect();
 avKick();
-if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&!window.claude)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&!window.claude&&!NA)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
 </body>
