@@ -205,7 +205,9 @@ const H={};
 const BASE=(document.currentScript&&document.currentScript.src)||location.href;
 function loadHuman(){
   const u=n=>new URL('../models/'+n,BASE).href;
-  Promise.all([fetch(u('man.json')).then(r=>{if(!r.ok)throw 0;return r.json()}),fetch(u('man.bin')).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()})])
+  Promise.all([fetch(u('man.json')).then(r=>{if(!r.ok)throw 0;return r.json()}),fetch(u('man.bin')).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()})
+      // some hosts do not serve .bin files: the same bytes as base64 text
+      .catch(()=>fetch(u('man.b64.txt')).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>Uint8Array.from(atob(t.trim()),c=>c.charCodeAt(0)).buffer))])
     .then(([meta,buf])=>{buildHuman(meta,buf,u);kick()}).catch(()=>{});
 }
 function geoFrom(meta,m,buf){
