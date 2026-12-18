@@ -51,6 +51,8 @@ function setLook(l){
   if(!M.skin)return;
   M.skin.color.set(st.look.skin);M.hair.color.set(st.look.hair);M.shirt.color.set(st.look.shirt);
   if(parts.beard)parts.beard.visible=!!st.look.beard;
+  if(H.mSkin){H.mSkin.color.set(st.look.skin);H.mHair.color.set(st.look.hair);H.mShirt.color.set(st.look.shirt)}
+  if(H.beard)H.beard.visible=!!st.look.beard;
 }
 
 /* ----- build the man ----- */
@@ -196,6 +198,115 @@ function motion(t,dt){
   p.mouth.scale.set(m>0?1.25:m<0?.8:.95,m>0?1.1:m<0?.6:.55,1);
 }
 
+
+/* ----- realistic man (MakeHuman CC0 model in models/man.*) ----- */
+// Loaded after the simple figure is on screen; the simple figure stays if loading fails.
+const H={};
+const BASE=(document.currentScript&&document.currentScript.src)||location.href;
+function loadHuman(){
+  const u=n=>new URL('../models/'+n,BASE).href;
+  Promise.all([fetch(u('man.json')).then(r=>{if(!r.ok)throw 0;return r.json()}),fetch(u('man.bin')).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()})])
+    .then(([meta,buf])=>{buildHuman(meta,buf,u);kick()}).catch(()=>{});
+}
+function geoFrom(meta,m,buf){
+  const g=new T.BufferGeometry(),n=m.count;
+  const pos=new Float32Array(buf,m.pos,n*3);
+  g.setAttribute('position',new T.BufferAttribute(pos,3));
+  if(m.rgba!=null)g.setAttribute('color',new T.BufferAttribute(new Uint8Array(buf,m.rgba,n*4),4,true));
+  if(m.uv!=null)g.setAttribute('uv',new T.BufferAttribute(new Float32Array(buf,m.uv,n*2),2));
+  g.setAttribute('skinIndex',new T.Uint16BufferAttribute(new Uint8Array(buf,m.skinIndex,n*4),4));
+  g.setAttribute('skinWeight',new T.BufferAttribute(new Uint8Array(buf,m.skinWeight,n*4),4,true));
+  g.setIndex(new T.BufferAttribute(m.index32?new Uint32Array(buf,m.index,m.indexCount):new Uint16Array(buf,m.index,m.indexCount),1));
+  m.groups.forEach((gr,i)=>g.addGroup(gr.start,gr.count,i));
+  g.computeVertexNormals();
+  const baseN=g.attributes.normal.array;
+  g.morphAttributes.position=[];g.morphAttributes.normal=[];
+  for(const k of meta.morphs){
+    const q=new Int16Array(buf,m[k],n*3),d=new Float32Array(n*3);
+    for(let i=0;i<d.length;i++)d[i]=q[i]*meta.deltaScale;
+    // normals of the morphed shape, stored as a difference too
+    const t=new T.BufferGeometry(),abs=new Float32Array(n*3);
+    for(let i=0;i<abs.length;i++)abs[i]=pos[i]+d[i];
+    t.setAttribute('position',new T.BufferAttribute(abs,3));t.setIndex(g.index);t.computeVertexNormals();
+    const tn=t.attributes.normal.array,dn=new Float32Array(n*3);
+    for(let i=0;i<dn.length;i++)dn[i]=tn[i]-baseN[i];
+    g.morphAttributes.position.push(new T.BufferAttribute(d,3));
+    g.morphAttributes.normal.push(new T.BufferAttribute(dn,3));
+  }
+  g.morphTargetsRelative=true;
+  return g;
+}
+function buildHuman(meta,buf,u){
+  const root=new T.Group();
+  const bones=meta.bones.map(b=>{const o=new T.Bone();o.name=b.name;return o});
+  meta.bones.forEach((b,i)=>{
+    const p=b.parent>=0?meta.bones[b.parent].head:[0,0,0];
+    bones[i].position.set(b.head[0]-p[0],b.head[1]-p[1],b.head[2]-p[2]);
+    if(b.parent>=0)bones[b.parent].add(bones[i]);
+  });
+  const skel=new T.Skeleton(bones);
+  root.add(bones[0]);
+  root.position.y=meta.footY!=null?-meta.footY:.85;
+  root.updateMatrixWorld(true);
+  const B=n=>bones[meta.bones.findIndex(b=>b.name===n)];
+  H.b={head:B('head'),neck:B('neck01'),spine:B('spine03'),chest:B('spine01'),root:B('root')};
+  H.arms=[1,-1].map(s=>{const k=s>0?'L':'R';return{s,up:B('upperarm01.'+k),low:B('lowerarm01.'+k),clav:B('clavicle.'+k)}});
+  H.legs=[1,-1].map(s=>{const k=s>0?'L':'R';return{s,up:B('upperleg01.'+k),low:B('lowerleg01.'+k),foot:B('foot.'+k)}});
+  const phys=(c,r,sh)=>new T.MeshPhysicalMaterial({color:c,roughness:r,metalness:0,sheen:sh||0,sheenRoughness:.8,sheenColor:new T.Color('#ffffff')});
+  H.mSkin=new T.MeshPhysicalMaterial({color:st.look.skin,roughness:.58,metalness:0,clearcoat:.08,clearcoatRoughness:.6,sheen:.35,sheenRoughness:.5,sheenColor:new T.Color('#ffd9c4')});
+  H.mShirt=phys(st.look.shirt,.9,.2);H.mShorts=phys('#1f2b3b',.85,.25);H.mShoe=phys('#f2f2ef',.55);
+  H.mHair=new T.MeshStandardMaterial({color:st.look.hair,roughness:.9,metalness:0,vertexColors:true,transparent:true,depthWrite:false});
+  H.mShoe.vertexColors=true;
+  H.mGhost=M.ghost;
+  const tex=new T.TextureLoader().load(u('eye.jpg'),kick);tex.colorSpace=T.SRGBColorSpace;
+  H.mEye=new T.MeshPhysicalMaterial({map:tex,roughness:.15,clearcoat:1,clearcoatRoughness:.05});
+  const mk=(name,mats)=>{
+    const g=geoFrom(meta,meta.meshes[name],buf);
+    const m=new T.SkinnedMesh(g,mats);m.frustumCulled=false;root.add(m);m.updateMatrixWorld(true);m.bind(skel);return m;
+  };
+  H.body=mk('body',H.mSkin);H.shirt=mk('shirt',H.mShirt);H.shorts=mk('shorts',H.mShorts);H.shoes=mk('shoes',H.mShoe);
+  H.ghost=new T.SkinnedMesh(H.shirt.geometry,M.ghost);H.ghost.frustumCulled=false;root.add(H.ghost);H.ghost.updateMatrixWorld(true);H.ghost.bind(skel);H.ghost.visible=false;
+  H.hair=mk('hair',H.mHair);H.hair.renderOrder=2;H.brows=mk('brows',H.mHair);H.beard=mk('beard',H.mHair);H.beard.renderOrder=1;H.eyes=mk('eyes',H.mEye);
+  H.beard.visible=!!st.look.beard;
+  H.meshes=[H.body,H.shirt,H.shorts,H.shoes,H.hair,H.brows,H.beard,H.eyes];
+  H.root=root;
+  parts.man.visible=false;
+  parts.man.parent.add(root);
+  H.ready=true;
+  setLook({});resize();
+}
+function mix(f){const bmi=19+19*f;return[Math.min(1,Math.max(0,(23.5-bmi)/5)),Math.min(1,Math.max(0,(bmi-23.5)/15))]}
+function humanShape(f,t){
+  // f 0..1 is BMI 19…38. The model's average shape is about BMI 23.5.
+  const [thin,heavy]=mix(f);
+  const sm=st.mood>0?.9:0,fr=st.mood<0?.8:0;
+  for(const m of H.meshes){const i=m.morphTargetInfluences;i[0]=thin;i[1]=heavy;i[2]=sm;i[3]=fr}
+  H.ghost.visible=st.f0!=null;
+  if(st.f0!=null){const i=H.ghost.morphTargetInfluences;[i[0],i[1]]=mix(st.f0);i[2]=i[3]=0}
+  parts.shadow.scale.set(.7+.35*f,.45+.25*f,1);
+}
+function humanMotion(t,dt){
+  const mv=!still.matches,w=st.walk,ph=st.ph,f=st.f;
+  const br=mv?Math.sin(t*1.8):0;
+  H.b.chest.rotation.x=br*.012;H.b.chest.scale.set(1+br*.006,1,1+br*.01);
+  for(const a of H.arms){
+    const ph2=ph+(a.s>0?0:Math.PI);
+    // from the A-pose down to the sides; a heavier body keeps them a bit out
+    a.up.rotation.set(Math.sin(ph2)*.45*w,0,-a.s*(.68-.2*f));
+    a.low.rotation.set(.32-.35*w*(.5+.5*Math.sin(ph2)),0,a.s*.22);
+  }
+  for(const l of H.legs){
+    const ph2=ph+(l.s>0?Math.PI:0);
+    l.up.rotation.set(-Math.sin(ph2)*.42*w,0,-l.s*.05*(1-f));
+    l.low.rotation.x=Math.max(0,Math.sin(ph2+1.4))*.8*w;
+    l.foot.rotation.x=Math.sin(ph2)*.15*w;
+  }
+  H.root.position.y=.85+Math.abs(Math.sin(ph))*.02*w;
+  H.b.head.rotation.y=mv?Math.sin(t*.5)*.1:0;
+  H.b.head.rotation.x=mv?Math.sin(t*.37)*.03:0;
+  H.b.spine.rotation.y=Math.sin(ph)*.08*w;
+}
+
 function frame(now){
   raf=0;
   if(!el||!el.isConnected)return;
@@ -203,9 +314,9 @@ function frame(now){
   st.f+=(st.tf-st.f)*Math.min(1,dt*3);st.hs+=(st.ths-st.hs)*Math.min(1,dt*3);
   // turn: on its own 360° every 9 s, or follow the finger
   if(!st.drag&&!still.matches&&t-st.lastDrag>2)st.spin+=dt*Math.PI*2/9;
-  parts.man.rotation.y=st.spin;
-  parts.man.scale.setScalar(st.hs);
-  shape(st.f,t);motion(t,dt);
+  const top=H.ready?H.root:parts.man;
+  top.rotation.y=st.spin;top.scale.setScalar(st.hs);
+  if(H.ready){motion(t,dt);humanShape(st.f,t);humanMotion(t,dt)}else{shape(st.f,t);motion(t,dt)}
   R.render(scene,cam);
   const busy=!still.matches||Math.abs(st.tf-st.f)>.001||Math.abs(st.ths-st.hs)>.001||st.drag;
   if(busy&&!document.hidden&&el.offsetParent!==null)raf=requestAnimationFrame(frame);
@@ -216,7 +327,7 @@ function resize(){
   const w=el.clientWidth,h=el.clientHeight;if(!w||!h)return;
   R.setSize(w,h,false);cam.aspect=w/h;
   // keep the whole man in view on narrow and wide screens
-  const need=2.25,fov=30*Math.PI/180;
+  const need=H.ready?2.02:2.25,fov=30*Math.PI/180;
   let dist=need/2/Math.tan(fov/2);
   if(cam.aspect<.62)dist*=.62/cam.aspect;
   cam.position.set(0,1.0,dist);cam.lookAt(0,.9,0);cam.updateProjectionMatrix();
@@ -251,6 +362,7 @@ window.Avatar3D={
     addEventListener('hashchange',()=>setTimeout(kick,50));
     still.addEventListener?.('change',kick);
     resize();
+    loadHuman();
     return true;
   },
   set(o){

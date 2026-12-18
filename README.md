@@ -19,6 +19,9 @@ Kayıtlar telefonda saklanır. **Profil → Yedekleme**'den yedek dosyası al; u
 - `index.html`, `css/`, `js/`: uygulama (web). Tarayıcıda da çalışır.
   - `js/foods.js`: yemek kalori listesi ve miktar çözümleyici
   - `js/avatar3d.js`: 3D karakter (`vendor/three.min.js`, three.js 0.158, MIT lisansı); WebGL yoksa `js/avatar2d.js`
+  - `models/`: gerçekçi insan modeli. [MakeHuman](https://github.com/makehumancommunity/makehuman) temel modeli, kilo şekilleri, iskeleti ve gözlerinden üretildi (CC0, serbest kullanım).
+    Yeniden üretmek için: `python3 tools/build_human.py <makehuman>/makehuman/data` (Pillow gerekir).
+    Model yüklenemezse basit 3D karakter gösterilir.
 - `android/`: `index.html`'i içine alan Android uygulaması ve adım sensörü köprüsü.
 - APK derlemek: `cd android && ./gradlew assembleRelease` (Android SDK gerekir).
   İmza için `android/keystore.properties` dosyası gerekir (depoda tutulmaz). Yoksa geçici bir test imzası kullanılır.
