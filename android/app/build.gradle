@@ -8,8 +8,8 @@ android {
         applicationId 'com.oguz.kilotakibi'
         minSdk 26
         targetSdk 35
-        versionCode 3
-        versionName '1.2'
+        versionCode 4
+        versionName '2.0'
     }
 
     // İmza bilgileri depoda tutulmaz: android/keystore.properties dosyasından okunur.
@@ -42,7 +42,7 @@ android {
 // Web uygulamasını (depo kökündeki index.html ve simgeler) APK'nın içine kopyalar.
 def syncWeb = tasks.register('syncWeb', Copy) {
     from(rootProject.projectDir.parentFile) {
-        include 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'
+        include 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'css/**', 'js/**', 'vendor/**'
     }
     into "$buildDir/webassets/web"
 }
@@ -50,6 +50,7 @@ preBuild.dependsOn syncWeb
 
 dependencies {
     implementation 'androidx.appcompat:appcompat:1.7.0'
+    implementation 'androidx.activity:activity:1.9.3'
     implementation 'androidx.webkit:webkit:1.12.1'
     implementation 'androidx.work:work-runtime:2.10.0'
 }

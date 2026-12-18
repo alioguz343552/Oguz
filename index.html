@@ -2,9 +2,9 @@
 <html lang="tr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Kilo takibi</title>
-<meta name="claude:search" content="Kişisel kilo takip uygulaması, kilo ve boya göre şekli değişen animasyonlu bir erkek karakterle. Kilo ve boy girilir, adımlar sayılır, günlük yenen yemekler yazılır ve kalorisi otomatik bulunur, yürüyüşler süreli kronometreyle ya da elle kaydedilir. Uygulama günün kalori dengesinden tahmini alınan ya da verilen kiloyu anlık gösterir. Kalori sayacı, diyet günlüğü, adım ve yürüyüş kaydı.">
+<meta name="claude:search" content="Kişisel kilo takip uygulaması, kilo ve boya göre şekli değişen, yerinde dönen 3D bir erkek karakterle. Alt menüde Bugün, Yemek, Hareket, Geçmiş ve Profil sekmeleri var: yenen yemeklerin kalorisi otomatik bulunur, adımlar ve yürüyüşler sayılır, su içimi işaretlenir, hedef kiloya göre günlük kalori hedefi hesaplanır. Tahmini alınan ya da verilen kiloyu anlık gösterir; kayıtlar yedeklenip geri yüklenebilir. Kalori sayacı, diyet günlüğü, adımsayar.">
 <meta name="theme-color" content="#0d0f11">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -14,894 +14,255 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<style>
-:root{color-scheme:light dark;--bg:light-dark(#d5dbe0,#16191c);--panel:light-dark(#fff,#21262b);--ink:light-dark(#0d0f11,#f1f3f5);--mut:light-dark(#4d5660,#a3adb7);--line:light-dark(#c2c9cf,#343b42);--red:#e8251a;--go:light-dark(#0f7a3d,#4cd486);--hi:light-dark(#0d0f11,#f1f3f5)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,.big{font-family:"Inter Tight",Inter,sans-serif;font-weight:700;line-height:1.05;margin:0}
-h1{font-size:clamp(26px,5vw,34px)}h2{font-size:20px;margin-bottom:12px}
-main{max-width:1100px;margin:0 auto;padding:16px}
-header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:16px}
-.day{display:flex;gap:6px;align-items:center}
-.day b{min-width:9em;text-align:center;font-weight:600}
-button{font:inherit;font-weight:600;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
-button.pri{background:var(--hi);color:var(--bg);border-color:var(--hi)}
-button.rec{background:var(--red);color:#fff;border-color:var(--red)}
-button.x{min-height:36px;padding:0 10px;border:0;background:none;color:var(--mut);font-size:20px}
-button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--red);outline-offset:2px}
-input,select{font:inherit;font-size:16px;min-height:44px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
-label{display:block;font-size:13px;color:var(--mut);font-weight:500}
-label input,label select{margin-top:4px}
-.grid{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
-@media(min-width:820px){.grid{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}}
-.card{background:var(--panel);border-radius:16px;padding:18px}
-.hero{background:var(--hi);color:var(--bg);border-radius:16px;padding:22px}
-.hero .lab{font-size:14px;opacity:.75}
-.hero .big{font-size:clamp(40px,10vw,76px);letter-spacing:-.02em}
-.hgrid{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:18px;align-items:center}
-.av{background:color-mix(in srgb,currentColor 9%,transparent);border-radius:14px;padding:8px 4px 6px;text-align:center}
-.av svg{height:auto;max-height:340px;aspect-ratio:240/420}
-.avl{font-size:13px;opacity:.8;line-height:1.35}
-.avl b{font-size:16px;opacity:1;display:block}
-.hero .big.gain{color:var(--red)}
-.hero .sub{font-size:15px;opacity:.85;margin-top:6px}
-.bars{margin-top:18px;display:grid;gap:10px}
-.bar{display:grid;grid-template-columns:7.5em minmax(0,1fr) 5.5em;gap:10px;align-items:center;font-size:14px}
-.bar i{display:block;height:12px;border-radius:6px;background:currentColor;opacity:.9}
-.bar .t{background:color-mix(in srgb,currentColor 18%,transparent);border-radius:6px}
-.bar span:last-child{text-align:end;font-variant-numeric:tabular-nums}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:18px}
-.stats div{border-top:1px solid color-mix(in srgb,currentColor 30%,transparent);padding-top:8px}
-.stats b{display:block;font-family:"Inter Tight",sans-serif;font-size:22px}
-.stats small{font-size:13px;opacity:.75}
-.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
-.row>label{flex:1 1 8em}
-.row>button{flex:none}
-ul{list-style:none;margin:12px 0 0;padding:0}
-li{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
-li .n{flex:1}
-li .k{font-variant-numeric:tabular-nums;font-weight:600}
-.mut{color:var(--mut);font-size:14px}
-.prev{margin-top:8px;font-size:14px}
-.prev div{display:flex;gap:8px;justify-content:space-between;padding:3px 0}
-.prev .no{color:var(--red)}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.chips button{min-height:36px;font-size:14px;font-weight:500;padding:0 10px}
-.steps{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:end;margin-bottom:8px}
-.steps .big{font-size:48px;font-variant-numeric:tabular-nums}
-.prog{height:14px;border-radius:7px;background:var(--bg);overflow:hidden;margin:6px 0 8px}
-.prog i{display:block;height:100%;width:0;background:var(--red);border-radius:7px}
-.prog i.done{background:var(--go)}
-.av{cursor:pointer;-webkit-tap-highlight-color:transparent}
-.timer{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:4px 0 14px;padding:14px;border-radius:12px;background:var(--bg)}
-.timer .big{font-size:36px;font-variant-numeric:tabular-nums}
-.stack{display:grid;gap:16px}
-svg{display:block;width:100%}#chart{height:170px}
-@media(max-width:819px){.stack{display:contents}.grid>.stack>*{order:9}#oHero{order:1}#oFood{order:2}#oWalk{order:3}#oProf{order:4}#oChart{order:5}}
-.tot{display:flex;justify-content:space-between;margin-top:8px;font-weight:600}
-.note{font-size:13px;color:var(--mut);margin-top:16px}
-@media(prefers-reduced-motion:no-preference){.bar i{transition:width .3s}}
-</style>
+<link rel="stylesheet" href="css/app.css">
 </head>
 <body>
-<main>
-<header>
-  <h1>Kilo takibi</h1>
-  <div class="day">
-    <button id="prev" aria-label="Önceki gün">‹</button>
+<header class="top">
+  <h1 id="vtitle">Bugün</h1>
+  <div class="day" id="daynav">
+    <button id="prev" class="icon" aria-label="Önceki gün">‹</button>
     <b id="dlabel">Bugün</b>
-    <button id="next" aria-label="Sonraki gün">›</button>
+    <button id="next" class="icon" aria-label="Sonraki gün">›</button>
   </div>
 </header>
 
-<div class="grid">
-  <div class="stack">
-    <section class="hero" id="oHero">
-      <div class="hgrid">
-        <div class="av">
-          <svg id="av" viewBox="0 0 240 420" role="img" aria-label="Kilona göre şekli değişen erkek karakter"></svg>
-          <div class="avl" id="avl"></div>
-          <div class="avl" id="avHint" style="opacity:.6;margin-top:2px">Dokun: durdur</div>
-        </div>
-        <div aria-live="polite">
-          <div class="lab" id="hlab">Bugünkü tahmini değişim</div>
-          <div class="big" id="hbig">0 g</div>
-          <div class="sub" id="hsub">Profilini doldur, hesap başlasın.</div>
-        </div>
-      </div>
-      <div class="bars" id="bars"></div>
-      <div class="stats">
-        <div><b id="sW">–</b><small>Şu anki kilo</small></div>
-        <div><b id="sT">–</b><small>Başlangıçtan beri</small></div>
-        <div><b id="sB">–</b><small>Vücut kitle indeksi</small></div>
-      </div>
-    </section>
-
-    <section class="card" id="oProf">
-      <h2>Profil</h2>
-      <div class="row">
-        <label>Kilo (kg)<input id="pw" type="number" inputmode="decimal" step="0.1" min="20" max="400"></label>
-        <label>Boy (cm)<input id="ph" type="number" inputmode="numeric" min="100" max="250"></label>
-      </div>
-      <div class="row" style="margin-top:10px">
-        <label>Yaş<input id="pa" type="number" inputmode="numeric" min="10" max="110"></label>
-        <label>Cinsiyet<select id="ps"><option value="e">Erkek</option><option value="k">Kadın</option></select></label>
-        <label>Gün içi hareket<select id="pl">
-          <option value="1.2">Masa başı</option><option value="1.375">Az hareketli</option><option value="1.55">Hareketli</option>
-        </select></label>
-      </div>
-      <div class="row" style="margin-top:10px">
-        <button class="pri" id="psave">Kiloyu kaydet</button>
-        <span class="mut" id="pmsg">Tartıldığın her gün yeni kilonu kaydet.</span>
-      </div>
-    </section>
-
-    <section class="card" id="oChart">
-      <h2>Kilo geçmişi</h2>
-      <svg id="chart" role="img" aria-label="Kilo geçmişi grafiği"></svg>
-      <p class="mut" id="chartNote"></p>
-    </section>
+<main>
+<!-- BUGÜN -->
+<section class="view" id="v-bugun" data-title="Bugün">
+  <div class="hero">
+    <div class="stage" id="stage"></div>
+    <div class="hint">Parmağınla çevirebilirsin</div>
+    <div class="seg" id="avmode" role="group" aria-label="Karakterin hangi hali">
+      <button data-m="start">Başlangıç</button><button data-m="now" aria-pressed="true">Bugün</button><button data-m="future">30 gün sonra</button>
+    </div>
+    <div class="avl" id="avl"></div>
+    <div class="change" aria-live="polite">
+      <div class="lab" id="hlab">Bugün şu ana kadar tahmini değişim</div>
+      <div class="big" id="hbig">–</div>
+      <div class="sub" id="hsub"></div>
+    </div>
   </div>
 
-  <div class="stack">
-    <section class="card" id="oFood">
-      <h2>Bugün yediklerim</h2>
-      <form id="fform" class="row">
-        <label>Ne yedin?<input id="fn" type="text" placeholder="Örn. 2 dilim ekmek, 1 kase çorba" autocomplete="off" enterkeyhint="done"></label>
-        <label style="flex:0 1 7em">Kalori<input id="fk" type="number" inputmode="numeric" min="0" max="9999" placeholder="otomatik"></label>
-        <button class="pri" type="submit">Ekle</button>
-      </form>
-      <div id="fprev" class="prev" aria-live="polite"></div>
-      <div class="chips" id="chips"></div>
-      <ul id="flist"></ul>
-      <div class="tot"><span>Toplam alınan</span><span id="ftot">0 kcal</span></div>
-    </section>
-
-    <section class="card" id="oWalk">
-      <h2>Adımlar ve yürüyüşler</h2>
-      <div class="steps">
-        <div class="big" id="stN">0</div>
-        <div class="mut" id="stSub">adım · hedef 10.000</div>
-      </div>
-      <div class="prog" role="progressbar" aria-label="Günlük adım hedefi" aria-valuemin="0" aria-valuemax="100" id="stP"><i id="stBar"></i></div>
-      <div class="row" style="align-items:center;margin-bottom:14px">
-        <span class="mut" id="stInfo" style="flex:1 1 12em"></span>
-        <button id="stBtn" hidden></button>
-      </div>
-      <div class="timer">
-        <div>
-          <div class="big" id="tclock">00:00</div>
-          <div class="mut" id="tinfo">Yürüyüşe çıkınca başlat.</div>
-        </div>
-        <button class="rec" id="tbtn">Yürüyüşü başlat</button>
-      </div>
-      <form id="wform" class="row">
-        <label>Dakika<input id="wm" type="number" inputmode="numeric" min="1" max="600" placeholder="30"></label>
-        <label>Mesafe (km, isteğe bağlı)<input id="wk" type="number" inputmode="decimal" step="0.1" min="0" max="100"></label>
-        <label>Tempo<select id="wp">
-          <option value="3">Yavaş</option><option value="3.8" selected>Normal</option><option value="5">Hızlı</option>
-        </select></label>
-        <button type="submit">Elle ekle</button>
-      </form>
-      <ul id="wlist"></ul>
-      <div class="tot"><span>Hareketle yakılan</span><span id="wtot">0 kcal</span></div>
-    </section>
-    <p class="note">Yemek kalorileri ortalama değerlerdir; farklıysa kalori kutusuna kendin yazabilirsin. Hesap tahminidir: Mifflin-St Jeor formülüyle günlük harcama bulunur, yürüyüşler eklenir, yaklaşık 7700 kcal = 1 kg kabul edilir. Gerçek kilo değişimi tartıyla görülür.</p>
+  <div class="card">
+    <div class="kcalhead"><h2>Günlük kalori</h2><span class="mut" id="tgtInfo"></span></div>
+    <div class="meter"><i id="mEat"></i></div>
+    <div class="trio">
+      <div><b id="tEat">0</b><small>yediğin</small></div>
+      <div><b id="tMove">0</b><small>hareketle kazandın</small></div>
+      <div><b id="tLeft">0</b><small id="tLeftL">kalan</small></div>
+    </div>
+    <button class="pri wide" data-go="yemek">Yemek ekle</button>
   </div>
-</div>
+
+  <div class="tiles">
+    <button class="card tile" data-go="hareket">
+      <span class="mut">Adım</span><b id="qSteps">0</b>
+      <span class="prog"><i id="qStepBar"></i></span>
+      <span class="mut" id="qStepSub">hedef 10.000</span>
+    </button>
+    <div class="card tile">
+      <span class="mut">Su</span><b id="qWater">0</b>
+      <span class="glasses" id="glasses" role="group" aria-label="İçtiğin bardaklar"></span>
+      <span class="row2"><button id="wMinus" class="icon" aria-label="Bir bardak çıkar">−</button><button id="wPlus" class="pri" aria-label="Bir bardak su ekle">+ Su</button></span>
+    </div>
+  </div>
+
+  <div class="card" id="weighCard">
+    <h2>Bugün tartıldın mı?</h2>
+    <form class="row" id="qwForm">
+      <label>Kilo (kg)<input id="qw" type="number" inputmode="decimal" step="0.1" min="20" max="400"></label>
+      <button class="pri" type="submit">Kaydet</button>
+    </form>
+    <p class="mut" id="qwMsg"></p>
+  </div>
+</section>
+
+<!-- YEMEK -->
+<section class="view" id="v-yemek" data-title="Yemek" hidden>
+  <div class="card">
+    <div class="seg" id="meal" role="group" aria-label="Öğün">
+      <button data-meal="kahvalti">Kahvaltı</button><button data-meal="ogle">Öğle</button><button data-meal="aksam">Akşam</button><button data-meal="ara">Ara öğün</button>
+    </div>
+    <form id="fform" class="row">
+      <label>Ne yedin?<input id="fn" type="text" placeholder="Örn. 2 dilim ekmek, 1 kase çorba" autocomplete="off" enterkeyhint="done"></label>
+      <label class="kc">Kalori<input id="fk" type="number" inputmode="numeric" min="0" max="9999" placeholder="otomatik"></label>
+      <button class="pri" type="submit">Ekle</button>
+    </form>
+    <div id="fprev" class="prev" aria-live="polite"></div>
+    <div class="chips" id="chips"></div>
+  </div>
+  <div id="meals"></div>
+  <div class="card tot"><span>Toplam</span><span id="ftot">0 kcal</span></div>
+  <p class="note">Kaloriler ortalama değerlerdir. Farklıysa kalori kutusuna kendin yaz; listede olmayan yemeği bir kez yazınca öğrenir.</p>
+</section>
+
+<!-- HAREKET -->
+<section class="view" id="v-hareket" data-title="Hareket" hidden>
+  <div class="card">
+    <h2>Adımlar</h2>
+    <div class="steps"><div class="big" id="stN">0</div><div class="mut" id="stSub"></div></div>
+    <div class="prog" role="progressbar" aria-label="Günlük adım hedefi" aria-valuemin="0" aria-valuemax="100" id="stP"><i id="stBar"></i></div>
+    <div class="row" style="align-items:center">
+      <span class="mut" id="stInfo" style="flex:1 1 12em"></span>
+      <button id="stBtn" hidden></button>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Yürüyüş</h2>
+    <div class="timer">
+      <div><div class="big" id="tclock">00:00</div><div class="mut" id="tinfo">Yürüyüşe çıkınca başlat.</div></div>
+      <button class="rec" id="tbtn">Yürüyüşü başlat</button>
+    </div>
+    <form id="wform" class="row">
+      <label>Dakika<input id="wm" type="number" inputmode="numeric" min="1" max="600" placeholder="30"></label>
+      <label>Mesafe (km)<input id="wk" type="number" inputmode="decimal" step="0.1" min="0" max="100" placeholder="isteğe bağlı"></label>
+      <label>Tempo<select id="wp"><option value="3">Yavaş</option><option value="3.8" selected>Normal</option><option value="5">Hızlı</option></select></label>
+      <button type="submit">Elle ekle</button>
+    </form>
+    <ul id="wlist"></ul>
+    <div class="tot"><span>Hareketle yakılan</span><span id="wtot">0 kcal</span></div>
+    <p class="note">Adımlar ve kayıtlı yürüyüşler aynı hareketi sayabileceği için ikisinden büyük olan hesaba katılır.</p>
+  </div>
+</section>
+
+<!-- GEÇMİŞ -->
+<section class="view" id="v-gecmis" data-title="Geçmiş" hidden>
+  <div class="card">
+    <h2 id="trendTitle">Kilo</h2>
+    <div class="trio">
+      <div><b id="sW">–</b><small>şu anki</small></div>
+      <div><b id="sT">–</b><small>başlangıçtan beri</small></div>
+      <div><b id="sG">–</b><small>hedefe kalan</small></div>
+    </div>
+    <svg id="chart" role="img" aria-label="Kilo geçmişi grafiği"></svg>
+    <p class="mut" id="chartNote"></p>
+  </div>
+  <div class="card">
+    <h2>Son 7 gün</h2>
+    <div class="week" id="week"></div>
+    <p class="mut" id="weekNote"></p>
+  </div>
+</section>
+
+<!-- PROFİL -->
+<section class="view" id="v-profil" data-title="Profil" hidden>
+  <div class="card">
+    <h2>Bilgilerin</h2>
+    <div class="row">
+      <label>Boy (cm)<input id="ph" type="number" inputmode="numeric" min="100" max="250"></label>
+      <label>Yaş<input id="pa" type="number" inputmode="numeric" min="10" max="110"></label>
+      <label>Cinsiyet<select id="ps"><option value="e">Erkek</option><option value="k">Kadın</option></select></label>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <label>Gün içi hareket<select id="pl"><option value="1.2">Masa başı</option><option value="1.375">Az hareketli</option><option value="1.55">Hareketli</option></select></label>
+    </div>
+  </div>
+  <div class="card">
+    <h2>Hedef</h2>
+    <div class="row">
+      <label>Hedef kilo (kg)<input id="pg" type="number" inputmode="decimal" step="0.5" min="30" max="300"></label>
+      <label>Hız<select id="pr"><option value="0.25">Haftada 0,25 kg</option><option value="0.5" selected>Haftada 0,5 kg</option><option value="0.75">Haftada 0,75 kg</option></select></label>
+    </div>
+    <p class="mut" id="goalInfo"></p>
+  </div>
+  <div class="card">
+    <h2>Karakterin</h2>
+    <div class="pick"><span>Ten</span><div class="sw" id="lkSkin"></div></div>
+    <div class="pick"><span>Saç</span><div class="sw" id="lkHair"></div></div>
+    <div class="pick"><span>Tişört</span><div class="sw" id="lkShirt"></div></div>
+    <label class="chk"><input type="checkbox" id="lkBeard"> Sakal</label>
+  </div>
+  <div class="card" id="remCard" hidden>
+    <h2>Hatırlatmalar</h2>
+    <label class="chk"><input type="checkbox" id="remW"> Her sabah tartılmayı hatırlat</label>
+    <div class="row" style="margin:6px 0 12px"><label style="flex:0 1 9em">Saat<input id="remWt" type="time" value="08:00"></label></div>
+    <label class="chk"><input type="checkbox" id="remSu"> Gün içinde su içmeyi hatırlat (10:00–20:00, 2 saatte bir)</label>
+    <p class="mut" id="remMsg"></p>
+  </div>
+  <div class="card">
+    <h2>Yedekleme</h2>
+    <p class="mut">Kayıtların sadece bu telefonda duruyor. Yedek dosyası al, uygulamayı silsen ya da telefon değiştirsen bile geri yükleyebilirsin.</p>
+    <div class="row">
+      <button class="pri" id="bkSave">Yedek dosyası kaydet</button>
+      <button id="bkCopy">Yedeği kopyala</button>
+      <button id="bkLoad">Yedekten geri yükle</button>
+    </div>
+    <input type="file" id="bkFile" accept=".json,application/json,text/plain" hidden>
+    <p class="mut" id="bkMsg"></p>
+    <details id="bkPaste"><summary>Kopyaladığın yedeği yapıştır</summary>
+      <textarea id="bkText" rows="4" placeholder="Yedek metnini buraya yapıştır"></textarea>
+      <button id="bkPasteGo">Bu yedeği yükle</button>
+    </details>
+  </div>
+  <p class="note">Hesap tahminidir: günlük harcama Mifflin-St Jeor formülüyle bulunur, hareket eklenir, yaklaşık 7700 kcal = 1 kg kabul edilir. Gerçek değişimi tartı gösterir.</p>
+</section>
 </main>
 
-<script>
-{
-const KEY='kilo-takibi-v1';
-const KCAL_KG=7700;
-/* --- food calories: built-in list (kcal per 100 g), default unit and its grams --- */
-// name|other names|kcal per 100 g|default unit|grams of default unit|other units
-const FOOD_DB=`
-ekmek|beyaz ekmek,francala,somun ekmek|265|dilim|25|adet:250,somun:250
-tam buğday ekmeği|tam buğday,kepekli ekmek,esmer ekmek|247|dilim|25|adet:250
-çavdar ekmeği|çavdar|259|dilim|25|
-lavaş|lavas,tortilla,yufka ekmeği|290|adet|60|
-bazlama|bazlama ekmeği|260|adet|120|
-pide ekmeği|ramazan pidesi|270|dilim|50|adet:350
-simit|gevrek|290|adet|110|
-poğaça|pogaca,peynirli poğaça|380|adet|70|
-açma|acma|400|adet|80|
-su böreği|börek,borek|280|dilim|150|porsiyon:150
-kol böreği|ıspanaklı börek,patatesli börek|300|dilim|120|
-sigara böreği|sigara boregi|300|adet|30|
-gözleme|gozleme|250|adet|220|
-lahmacun|lahmacun|230|adet|150|
-kıymalı pide|pide,kaşarlı pide,karışık pide|240|adet|300|dilim:60
-yumurta|haşlanmış yumurta,rafadan yumurta,haşlama yumurta|155|adet|50|
-sahanda yumurta|yağda yumurta,yumurta kızartması,tavada yumurta|200|adet|55|porsiyon:110
-omlet|peynirli omlet|170|porsiyon|120|
-menemen|menemen|110|porsiyon|250|tabak:250
-beyaz peynir|peynir,ezine peyniri,feta|300|dilim|30|
-kaşar peyniri|kaşar,kasar|370|dilim|25|
-lor peyniri|lor|100|kaşık|20|
-tulum peyniri|tulum|350|dilim|30|
-labne|krem peynir|230|kaşık|20|
-siyah zeytin|zeytin,gemlik zeytini|290|adet|4|
-yeşil zeytin|yesil zeytin,çizik zeytin|145|adet|5|
-bal|süzme bal,petek bal|304|kaşık|20|
-reçel|recel,marmelat|270|kaşık|20|
-tereyağı|tereyagi,tereyağ|717|kaşık|10|
-margarin|margarin|720|kaşık|10|
-tahin|tahin|595|kaşık|15|
-pekmez|üzüm pekmezi,keçiboynuzu pekmezi|290|kaşık|20|
-tahin pekmez|tahinli pekmez|450|kaşık|30|
-fındık kreması|nutella,çikolatalı krema,sürülebilir çikolata|540|kaşık|15|
-kaymak|kaymak|420|kaşık|20|
-sucuk|sucuk|450|dilim|10|porsiyon:60
-salam|salam|300|dilim|10|
-sosis|sosis|270|adet|40|
-pastırma|pastirma|250|dilim|10|
-domates|domates|18|adet|120|
-salatalık|salatalik,hıyar|15|adet|150|
-yeşil biber|biber,sivri biber|20|adet|30|
-süt|tam yağlı süt,inek sütü|64|bardak|200|
-yarım yağlı süt|light süt,yarım yağlı|46|bardak|200|
-yoğurt|yogurt,süzme yoğurt|61|kase|150|kaşık:20
-ayran|ayran|37|bardak|200|kutu:200,şişe:300
-kefir|kefir|60|bardak|200|
-çay|siyah çay,demli çay,şekersiz çay|1|bardak|100|
-şekerli çay|çay şekerli,şekerli cay|21|bardak|100|
-hünkar beğendi|hunkar begendi|160|porsiyon|300|tabak:300
-ali nazik|ali nazik kebabı|170|porsiyon|300|
-tas kebabı|tas kebabi|150|porsiyon|300|
-hamsili pilav|hamsi pilavı|200|porsiyon|250|
-patatesli yumurta|patates yumurta|180|porsiyon|200|
-kuymak|mıhlama|300|porsiyon|200|
-sucuklu yumurta|sucuk yumurta,sucuklu omlet|250|porsiyon|150|tabak:150
-kısır|kisir|150|kase|150|porsiyon:150,kaşık:30
-mercimek köftesi|mercimek koftesi|160|adet|30|porsiyon:180
-kabak çiçeği dolması|kabak cicegi|130|adet|30|
-patlıcan kızartması|patlican kizartmasi,kızartma|180|porsiyon|200|
-pilav üstü tavuk|tavuklu pilav|170|tabak|350|porsiyon:350
-etli yemek|et yemeği,kavurma,et sote|220|porsiyon|200|
-tavuk sote|tavuk yemeği|150|porsiyon|250|
-fırında tavuk|tavuk kızartma|200|porsiyon|200|
-waffle|waffle|290|adet|250|
-krep|krep|230|adet|80|
-pankek|pancake|230|adet|50|
-sahlep|sahlep|95|bardak|200|
-protein bar|protein bar|380|adet|60|
-şeker|küp şeker,toz şeker|400|adet|5|kaşık:12
-türk kahvesi|orta şekerli kahve,orta kahve,kahve|50|fincan|60|
-sade türk kahvesi|sade kahve,şekersiz kahve|10|fincan|60|
-şekerli türk kahvesi|şekerli kahve|85|fincan|60|
-filtre kahve|americano,sade filtre kahve|2|kupa|250|bardak:250
-sütlü kahve|latte,kafe latte|55|kupa|300|bardak:300
-cappuccino|kapuçino,kapucino|40|kupa|250|bardak:250
-hazır kahve|3ü1 arada,3 ü 1 arada,nescafe,neskafe|390|paket|18|
-sıcak çikolata|sıcak çikolata|85|kupa|250|
-salep|salep|95|bardak|200|kupa:250
-meyve suyu|portakal suyu,vişne suyu,şeftali suyu|45|bardak|200|kutu:200,litre:1000
-kola|coca cola,pepsi,gazlı içecek|42|kutu|330|bardak:200,şişe:500,litre:1000
-diyet kola|light kola,zero kola,şekersiz kola|1|kutu|330|bardak:200
-gazoz|gazoz,sprite,fanta|40|kutu|330|bardak:200
-soda|maden suyu|0|şişe|200|
-su|içme suyu|0|bardak|200|şişe:500,litre:1000
-bira|bira|43|şişe|500|kutu:500,bardak:330
-şarap|sarap,kırmızı şarap,beyaz şarap|85|kadeh|150|
-rakı|raki|250|kadeh|50|duble:100,tek:50
-mercimek çorbası|mercimek çorbasi,mercimek|70|kase|250|tabak:300
-ezogelin çorbası|ezogelin|65|kase|250|tabak:300
-tarhana çorbası|tarhana|50|kase|250|tabak:300
-yayla çorbası|yayla|55|kase|250|tabak:300
-domates çorbası|domates corbasi|50|kase|250|tabak:300
-tavuk çorbası|tavuk suyu çorba,şehriye çorbası|45|kase|250|tabak:300
-işkembe çorbası|işkembe,iskembe|70|kase|250|tabak:300
-sebze çorbası|sebze corbasi|35|kase|250|tabak:300
-düğün çorbası|düğün corbasi|70|kase|250|tabak:300
-çorba|corba|55|kase|250|tabak:300
-pilav|pirinç pilavı,pirinc pilavi,pirinç|160|tabak|200|kaşık:20,porsiyon:200
-bulgur pilavı|bulgur|130|tabak|200|kaşık:20,porsiyon:200
-makarna|spagetti,penne,erişte|158|tabak|220|kaşık:25,porsiyon:220
-mantı|manti,kayseri mantısı|190|tabak|300|porsiyon:300
-kuru fasulye|fasulye,etli kuru fasulye|110|tabak|250|kaşık:30,porsiyon:250
-nohut|nohut yemeği,etli nohut|120|tabak|250|kaşık:30,porsiyon:250
-barbunya|barbunya pilaki|115|tabak|200|
-karnıyarık|karniyarik|130|porsiyon|250|tabak:250,adet:200
-imam bayıldı|imambayıldı|110|porsiyon|250|adet:200
-patlıcan musakka|musakka|140|tabak|250|porsiyon:250
-türlü|türlü yemeği,sebze yemeği|80|tabak|250|
-taze fasulye|zeytinyağlı fasulye,fasulye yemeği|70|tabak|200|
-bezelye|bezelye yemeği|90|tabak|200|
-ıspanak|ispanak,ıspanak yemeği|60|tabak|200|
-pırasa|pirasa|70|tabak|200|
-kabak yemeği|kabak|55|tabak|200|
-patates yemeği|patates oturtma|100|tabak|250|
-yaprak sarma|sarma,zeytinyağlı sarma,yaprak dolma|150|adet|25|porsiyon:200
-biber dolması|dolma,etli dolma|120|adet|120|
-mücver|mucver|180|adet|60|
-çiğ köfte|cig kofte|160|adet|30|dürüm:300
-köfte|ızgara köfte,kasap köfte,inegöl köfte,izmir köfte|230|adet|30|porsiyon:180
-tavuk göğsü|ızgara tavuk,haşlanmış tavuk,tavuk|165|porsiyon|150|
-tavuk but|but,tavuk baget,baget|210|adet|120|porsiyon:200
-tavuk kanat|kanat|240|adet|35|porsiyon:250
-tavuk şiş|tavuk sis,şiş tavuk|160|porsiyon|200|
-tavuk döner|tavuk doner|220|porsiyon|150|
-et döner|döner,doner|260|porsiyon|150|
-döner dürüm|dürüm,et dürüm|240|adet|250|
-tavuk dürüm|tavuk dürum|220|adet|250|
-döner ekmek arası|yarım ekmek döner,ekmek arası döner|250|adet|280|
-iskender|iskender kebap|190|porsiyon|350|
-adana kebap|adana,urfa kebap,kebap|280|porsiyon|200|
-şiş kebap|şiş,kuzu şiş|220|porsiyon|200|
-tantuni|tantuni|240|adet|200|
-kokoreç|kokorec|260|porsiyon|200|adet:400
-biftek|bonfile,dana et,et|250|porsiyon|150|
-kuzu pirzola|pirzola|290|adet|60|porsiyon:180
-kıyma|kiyma|250|kaşık|25|porsiyon:150
-balık|ızgara balık,levrek,çipura|150|porsiyon|200|
-hamsi|hamsi tava|250|porsiyon|200|
-somon|somon balığı|208|porsiyon|150|
-ton balığı|ton baligi|190|kutu|80|
-midye dolma|midye|200|adet|20|
-hamburger|burger|250|adet|220|
-cheeseburger|peynirli burger|270|adet|230|
-pizza|pizza|266|dilim|110|adet:450
-tost|kaşarlı tost,karışık tost|300|adet|120|
-sandviç|sandvic|250|adet|150|
-kumpir|kumpir|160|adet|400|
-patates kızartması|patates kizartmasi,kızarmış patates,cips patates|312|porsiyon|120|
-haşlanmış patates|patates,fırın patates|90|adet|150|
-cips|cips,chips,patates cipsi|540|paket|70|avuç:25
-çoban salata|coban salata,salata|45|kase|200|tabak:250
-yeşil salata|marul,mevsim salata|25|kase|150|tabak:200
-cacık|cacik|50|kase|200|
-humus|humus|170|kaşık|30|porsiyon:100
-zeytinyağı|zeytinyagi,sıvı yağ,yağ|884|kaşık|10|
-baklava|fıstıklı baklava,cevizli baklava|430|dilim|40|porsiyon:160
-künefe|kunefe|350|porsiyon|150|
-sütlaç|sutlac,fırın sütlaç|130|kase|200|
-kazandibi|kazandibi|150|porsiyon|150|
-muhallebi|muhallebi,puding|120|kase|150|
-revani|revani|300|dilim|80|
-tulumba tatlısı|tulumba|380|adet|30|
-lokma|lokma tatlısı|350|adet|15|
-aşure|asure|130|kase|200|
-dondurma|dondurma|210|top|50|külah:120,kase:150
-çikolata|sütlü çikolata,bitter çikolata,gofret|540|adet|40|kare:6,paket:80
-kek|kek|380|dilim|60|
-pasta|yaş pasta,doğum günü pastası|350|dilim|100|
-kurabiye|kurabiye|480|adet|15|
-bisküvi|biskuvi,kraker|450|adet|8|paket:100
-lokum|türk lokumu|350|adet|15|
-helva|tahin helvası,irmik helvası|500|dilim|50|kaşık:25
-elma|elma|52|adet|150|
-muz|muz|89|adet|120|
-portakal|portakal|47|adet|150|
-mandalina|mandalina|53|adet|80|
-armut|armut|57|adet|170|
-üzüm|uzum|69|kase|150|salkım:200
-karpuz|karpuz|30|dilim|300|
-kavun|kavun|34|dilim|250|
-çilek|cilek|32|kase|150|adet:12
-kiraz|kiraz,vişne|63|kase|150|adet:8
-şeftali|seftali|39|adet|150|
-kayısı|kayisi|48|adet|40|
-erik|erik|46|adet|30|
-incir|incir|74|adet|50|
-nar|nar|83|adet|250|
-kivi|kivi|61|adet|75|
-avokado|avokado|160|adet|150|
-hurma|hurma|280|adet|8|
-kuru kayısı|kuru kayisi|240|adet|8|
-kuru üzüm|kuru uzum|300|avuç|30|kaşık:10
-ceviz|ceviz içi|654|avuç|30|adet:5
-fındık|findik|628|avuç|30|adet:1.5
-badem|badem|579|avuç|30|adet:1.2
-yer fıstığı|fıstık,fistik|567|avuç|30|
-antep fıstığı|antep fistigi|560|avuç|30|
-ay çekirdeği|çekirdek,cekirdek|584|avuç|30|paket:100
-leblebi|leblebi|380|avuç|30|
-yulaf ezmesi|yulaf|380|kaşık|10|kase:40
-müsli|granola,mısır gevreği,corn flakes|380|kase|40|
-`.trim().split('\n').map(l=>{
-  const [name,al,k,u,p,un]=l.split('|');
-  const units={};(un||'').split(',').filter(Boolean).forEach(x=>{const [a,b]=x.split(':');units[norm(a)]=+b});
-  return {name,names:[name,...al.split(',')].map(norm),k:+k,u:norm(u),ul:u,p:+p,units};
-});
-function norm(s){return String(s).toLocaleLowerCase('tr-TR').replace(/[çğıöşüâî]/g,c=>({ç:'c',ğ:'g',ı:'i',ö:'o',ş:'s',ü:'u',â:'a',î:'i'}[c])).replace(/[^a-z0-9.,\s]/g,' ').replace(/\s+/g,' ').trim()}
-// grams of a unit when the food doesn't name it
-const UNITS={g:1,gr:1,gram:1,kg:1000,kilo:1000,ml:1,lt:1000,litre:1000,'yemek kasik':15,'tatli kasik':8,'cay kasik':4,kasik:15,'su bardagi':200,'cay bardagi':100,bardak:200,fincan:60,kupa:250,kase:250,tabak:250,avuc:30,kutu:330,sise:500,top:50,kare:6,kadeh:150,dilim:30};
-const UNIT_KEYS=[...new Set(Object.keys(UNITS).concat(['adet','tane','porsiyon','paket','dilim','salkim','kulah','duble','tek','durum','yarim','ceyrek','somun']))].sort((a,b)=>b.length-a.length);
-const NUMW={bir:1,iki:2,uc:3,dort:4,bes:5,alti:6,yedi:7,sekiz:8,dokuz:9,on:10,yarim:.5,ceyrek:.25};
-// word matches when it starts with the food word, allowing Turkish endings (ekmek → ekmeği)
-const wm=(t,a)=>a.length<=3?(t===a||t.startsWith(a)&&t.length<=a.length+3):t.startsWith(a)||(a.length>=4&&t.length>=a.length&&t.startsWith(a.slice(0,-1)));
-function findFood(text){
-  const tw=text.split(' ');let best=null;
-  const cands=Object.entries(S.custom||{}).map(([n,v])=>({name:v.name,names:[n],kcal:v.kcal,custom:true})).concat(FOOD_DB);
-  for(const f of cands)for(const n of f.names){
-    const aw=n.split(' ');
-    for(let i=0;i+aw.length<=tw.length;i++){
-      if(aw.every((a,j)=>wm(tw[i+j],a))){
-        const sc=n.length+(f.custom?100:0)+(i===0?.5:0);
-        if(!best||sc>best.sc)best={f,sc,i,len:aw.length};
-      }
-    }
-  }
-  return best;
-}
-// "2 dilim ekmek" → {label, kcal}; null when the food is not known
-function foodCalories(seg){
-  const text=norm(seg);if(!text)return null;
-  const m=findFood(text);if(!m)return {label:seg.trim(),kcal:null};
-  const f=m.f;
-  const rest=text.split(' ').filter((_,i)=>i<m.i||i>=m.i+m.len).join(' ');
-  if(f.custom){
-    const q=parseQty(rest).q;
-    return {label:seg.trim(),kcal:Math.round(f.kcal*q),food:f.name};
-  }
-  const {q,unit,mult}=parseQty(rest);
-  let grams;
-  if(unit&&['g','gr','gram','kg','kilo','ml','lt','litre'].includes(unit))grams=q*UNITS[unit];
-  else if(unit&&f.units[unit]!=null)grams=q*f.units[unit];
-  else if(!unit||unit===f.u||['adet','porsiyon'].includes(unit))grams=q*f.p;
-  else grams=q*(UNITS[unit]||f.p);
-  grams*=mult;
-  return {label:seg.trim(),kcal:Math.round(grams*f.k/100),food:f.name,grams:Math.round(grams)};
-}
-const UNIT_LIST=UNIT_KEYS.map(u=>u.split(' '));
-function parseQty(rest){
-  let q=null,unit=null,mult=1;
-  let w=rest.replace(/(\d),(\d)/g,'$1.$2').replace(/(\d)([a-z])/g,'$1 $2').split(' ').filter(Boolean);
-  const ni=w.findIndex(x=>/^\d+(\.\d+)?(\/\d+)?$/.test(x));
-  if(ni>=0){const [x,y]=w[ni].split('/');q=y?+x/+y:+x;w.splice(ni,1)}
-  const bi=w.findIndex(x=>x==='bucuk');if(bi>=0){q=(q||1)+.5;w.splice(bi,1)}
-  // unit: whole word for short ones (g, kg, ml), Turkish endings allowed for others (bardağı, kaşığı)
-  outer:for(const uw of UNIT_LIST){
-    for(let i=0;i+uw.length<=w.length;i++){
-      if(uw.every((u,j)=>u.length<=3?w[i+j]===u:wm(w[i+j],u))){unit=uw.join(' ');w.splice(i,uw.length);break outer}
-    }
-  }
-  if(unit==='tane')unit='adet';
-  if(unit==='yarim'||unit==='ceyrek'){q=(q??1)*(unit==='yarim'?.5:.25);unit='adet'}
-  if(q==null)for(const x of w)if(NUMW[x]!=null){q=NUMW[x];break}
-  if(w.includes('buyuk'))mult=1.3;else if(w.includes('kucuk'))mult=.7;
-  return {q:q??1,unit,mult};
-}
-const splitFoods=t=>t.split(/\s*[,;+\n]\s*|\s+ve\s+|\s+ile\s+/i).map(x=>x.trim()).filter(Boolean);
+<nav class="tabs" aria-label="Bölümler">
+  <a href="#bugun" data-v="bugun"><svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg>Bugün</a>
+  <a href="#yemek" data-v="yemek"><svg viewBox="0 0 24 24"><path d="M7 3v8a2 2 0 0 0 2 2v8h2V3M5 3v6M9 3v6M17 3c-2 0-3 3-3 6s1 4 2 4v8h2V3z"/></svg>Yemek</a>
+  <a href="#hareket" data-v="hareket"><svg viewBox="0 0 24 24"><circle cx="13" cy="4" r="2"/><path d="m9 21 2-6 3 3v3M7 12l2-4 4 1 3 4M11 15l1-5"/></svg>Hareket</a>
+  <a href="#gecmis" data-v="gecmis"><svg viewBox="0 0 24 24"><path d="M4 19h16M6 15l4-5 3 3 5-7"/></svg>Geçmiş</a>
+  <a href="#profil" data-v="profil"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg>Profil</a>
+</nav>
 
-let S={profile:{},weights:[],days:{},custom:{}};
-let db=null,uid=null;
-let cur=today();
-let timer=null;
+<!-- KARŞILAMA -->
+<div class="sheet" id="onb" hidden>
+  <div class="sheetin" role="dialog" aria-modal="true" aria-labelledby="onbT">
+    <div class="dots" id="onbDots"><i></i><i></i><i></i></div>
+    <div class="ostep" data-s="0">
+      <h2 id="onbT">Hoş geldin</h2>
+      <p class="mut">Seni tanıyalım, karakterin ve hesapların buna göre ayarlansın.</p>
+      <button type="button" class="linkbtn" id="onbRestore">Daha önce kullandım, yedeğimi geri yükle</button>
+      <div class="row">
+        <label>Kilo (kg)<input id="oW" type="number" inputmode="decimal" step="0.1" min="20" max="400"></label>
+        <label>Boy (cm)<input id="oH" type="number" inputmode="numeric" min="100" max="250"></label>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <label>Yaş<input id="oA" type="number" inputmode="numeric" min="10" max="110"></label>
+        <label>Cinsiyet<select id="oS"><option value="e">Erkek</option><option value="k">Kadın</option></select></label>
+      </div>
+    </div>
+    <div class="ostep" data-s="1" hidden>
+      <h2>Hedefin ne?</h2>
+      <div class="row">
+        <label>Hedef kilo (kg)<input id="oG" type="number" inputmode="decimal" step="0.5" min="30" max="300"></label>
+        <label>Hız<select id="oR"><option value="0.25">Haftada 0,25 kg</option><option value="0.5" selected>Haftada 0,5 kg</option><option value="0.75">Haftada 0,75 kg</option></select></label>
+      </div>
+      <div class="row" style="margin-top:10px">
+        <label>Gün içi hareket<select id="oL"><option value="1.2">Masa başı</option><option value="1.375">Az hareketli</option><option value="1.55">Hareketli</option></select></label>
+      </div>
+      <p class="mut" id="oInfo"></p>
+    </div>
+    <div class="ostep" data-s="2" hidden>
+      <h2>Karakterini seç</h2>
+      <div class="pick"><span>Ten</span><div class="sw" id="oSkin"></div></div>
+      <div class="pick"><span>Saç</span><div class="sw" id="oHair"></div></div>
+      <label class="chk"><input type="checkbox" id="oBeard"> Sakal</label>
+      <p class="mut">Bunları sonra Profil'den değiştirebilirsin.</p>
+    </div>
+    <p class="err" id="onbErr"></p>
+    <div class="row end">
+      <button id="onbBack" hidden>Geri</button>
+      <button class="pri" id="onbNext">Devam</button>
+    </div>
+  </div>
+</div>
 
-function today(){const d=new Date();return ymd(d)}
-function ymd(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
-function parse(s){const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)}
-function shift(s,n){const d=parse(s);d.setDate(d.getDate()+n);return ymd(d)}
-const $=id=>document.getElementById(id);
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fmt=(n,d=0)=>n.toLocaleString('tr-TR',{maximumFractionDigits:d,minimumFractionDigits:d});
-const day=k=>S.days[k]||(S.days[k]={foods:[],walks:[]});
+<div class="sheet" id="confirm" hidden>
+  <div class="sheetin" role="alertdialog" aria-modal="true" aria-labelledby="cfT">
+    <h2 id="cfT">Emin misin?</h2>
+    <p id="cfMsg"></p>
+    <div class="row end"><button id="cfNo">Vazgeç</button><button class="rec" id="cfYes">Evet</button></div>
+  </div>
+</div>
 
-/* --- storage: claude db when available, else localStorage --- */
-function loadLocal(){try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}}
-function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-const pending={};
-function persist(what){
-  saveLocal();
-  if(!db||!uid)return;
-  clearTimeout(pending[what]);
-  pending[what]=setTimeout(()=>{
-    const base='data/users/'+uid+'/';
-    const p=what==='meta'?db.doc(base+'meta').set({profile:S.profile,weights:S.weights,custom:S.custom||{}})
-      :db.doc(base+'d'+what).set(S.days[what]||{foods:[],walks:[]});
-    p.catch(()=>{});
-  },400);
-}
-async function connect(){
-  try{
-    if(!window.claude?.use)return;
-    const [d,u]=await Promise.all([claude.use('db'),claude.use('user')]);
-    if(!d||!u)return;
-    const id=await u.id();if(!id)return;
-    db=d;uid=id;
-    const snap=await db.collection('data/users/'+uid).get();
-    if(snap.metadata?.fromCache&&!snap.docs.length)return;
-    if(!snap.docs.length){persist('meta');Object.keys(S.days).forEach(persist);return}
-    for(const s of snap.docs){
-      const v=s.data();
-      if(s.id==='meta'){S.profile=Object.assign({},v.profile);S.weights=[...(v.weights||[])];S.custom=Object.assign({},v.custom)}
-      else if(s.id[0]==='d')S.days[s.id.slice(1)]={foods:[...(v.foods||[])],walks:[...(v.walks||[])]};
-    }
-    saveLocal();fillProfile();render();
-  }catch(e){}
-}
+<div class="toast" id="toast" role="status" hidden></div>
 
-/* --- calculations --- */
-function weightOn(k){let w=null;for(const x of S.weights){if(x.d<=k)w=x.kg}return w??S.weights[0]?.kg??S.profile.kg??null}
-function bmr(kg){const p=S.profile;if(!kg||!p.cm||!p.age)return null;return 10*kg+6.25*p.cm-5*p.age+(p.sex==='k'?-161:5)}
-function walkKcal(w,kg){
-  // net calories above resting: by distance if known, else MET by pace
-  if(w.km>0)return 0.5*kg*w.km;
-  return Math.max(0,(w.met||3.8)-1)*kg*(w.min/60);
-}
-function stepKcal(n,kg){return n*kg*0.00057}
-function calc(k){
-  const kg=weightOn(k);const b=bmr(kg);const d=day(k);
-  const eat=d.foods.reduce((a,f)=>a+f.kcal,0);
-  const steps=d.steps||0;
-  // adımlar ve kayıtlı yürüyüşler aynı hareketi sayabilir: büyük olan alınır
-  const walk=kg?Math.max(d.walks.reduce((a,w)=>a+walkKcal(w,kg),0),stepKcal(steps,kg)):0;
-  if(b==null)return{eat,walk,steps,ok:false};
-  const tdee=b*(+S.profile.act||1.2);
-  // for today, scale baseline burn by how far the day has gone so the number is "anlık"
-  let frac=1;if(k===today()){const n=new Date();frac=(n.getHours()*60+n.getMinutes())/1440}
-  const base=tdee*frac;
-  const net=eat-base-walk;
-  return{eat,walk,steps,base,tdee,net,g:net/KCAL_KG*1000,ok:true,frac};
-}
-
-/* --- render --- */
-function render(){
-  const isToday=cur===today();
-  $('dlabel').textContent=isToday?'Bugün':parse(cur).toLocaleDateString('tr-TR',{day:'numeric',month:'long',weekday:'short'});
-  $('next').disabled=isToday;
-  const d=day(cur),c=calc(cur);
-  $('hlab').textContent=isToday?'Bugün şu ana kadar tahmini değişim':'O gün tahmini değişim';
-  if(c.ok){
-    const g=Math.round(c.g);
-    $('hbig').textContent=(g>0?'+':g<0?'−':'')+(Math.abs(g)>=1000?fmt(Math.abs(g)/1000,2)+' kg':fmt(Math.abs(g))+' g');
-    $('hbig').className='big'+(g>0?' gain':'');
-    $('hsub').textContent=g>0?`Aldın: harcadığından ${fmt(c.net)} kcal fazla yedin.`:g<0?`Verdin: yediğinden ${fmt(-c.net)} kcal fazla harcadın.`:'Dengedesin.';
-    if(isToday){
-      const left=c.tdee+c.walk-c.eat;
-      $('hsub').textContent+=left>0?` Gün sonunda dengede kalmak için ${fmt(left)} kcal daha yiyebilirsin.`:` Gün sonu tahmini: +${fmt(-left/KCAL_KG*1000)} g.`;
-    }
-    const max=Math.max(c.eat,c.base+c.walk,1);
-    const rows=[['Yediğin',c.eat],['Vücut harcaması',c.base],['Hareket',c.walk]];
-    $('bars').innerHTML=rows.map(([n,v])=>`<div class="bar"><span>${n}</span><span class="t"><i style="width:${v/max*100}%"></i></span><span>${fmt(v)} kcal</span></div>`).join('');
-  }else{
-    $('hbig').textContent='–';$('hbig').className='big';
-    $('hsub').textContent='Kilo, boy ve yaşını gir; hesap başlasın.';
-    $('bars').innerHTML='';
-  }
-  const w=weightOn(today());
-  $('sW').textContent=w?fmt(w,1)+' kg':'–';
-  if(S.weights.length>1){const t=S.weights.at(-1).kg-S.weights[0].kg;$('sT').textContent=(t>0?'+':t<0?'−':'')+fmt(Math.abs(t),1)+' kg'}else $('sT').textContent='–';
-  $('sB').textContent=w&&S.profile.cm?fmt(w/((S.profile.cm/100)**2),1):'–';
-
-  $('flist').innerHTML=d.foods.length?d.foods.map((f,i)=>`<li><span class="n">${esc(f.name)}</span><span class="mut">${esc(f.t||'')}</span><span class="k">${fmt(f.kcal)} kcal</span><button class="x" data-f="${i}" aria-label="Sil">×</button></li>`).join(''):'<li class="mut">Henüz bir şey eklenmedi.</li>';
-  $('ftot').textContent=fmt(c.eat)+' kcal';
-  const kg=weightOn(cur)||70;
-  $('wlist').innerHTML=d.walks.length?d.walks.map((x,i)=>`<li><span class="n">${fmt(x.min)} dk${x.km?' · '+fmt(x.km,1)+' km':''}</span><span class="mut">${esc(x.t||'')}</span><span class="k">${fmt(walkKcal(x,kg))} kcal</span><button class="x" data-w="${i}" aria-label="Sil">×</button></li>`).join(''):'<li class="mut">Henüz yürüyüş yok.</li>';
-  $('wtot').textContent=fmt(c.walk)+' kcal';
-  renderSteps(c);
-  draw();
-  avatarTarget(c);
-}
-
-function draw(){
-  const svg=$('chart'),W=svg.clientWidth||300,H=170,P=28;
-  const pts=S.weights.slice(-60);
-  if(pts.length<2){svg.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" fill="currentColor" opacity=".6" font-size="14">İki farklı günde kilo kaydedince grafik çıkar.</text>`;$('chartNote').textContent='';return}
-  const t0=parse(pts[0].d).getTime(),t1=parse(pts.at(-1).d).getTime()||t0+1;
-  const ks=pts.map(p=>p.kg),lo=Math.min(...ks)-0.5,hi=Math.max(...ks)+0.5;
-  const X=p=>P+(parse(p.d).getTime()-t0)/Math.max(t1-t0,1)*(W-P*2);
-  const Y=v=>12+(hi-v)/(hi-lo)*(H-40);
-  const line=pts.map((p,i)=>(i?'L':'M')+X(p).toFixed(1)+','+Y(p.kg).toFixed(1)).join('');
-  const last=pts.at(-1);
-  svg.innerHTML=`<path d="${line}" fill="none" stroke="currentColor" stroke-width="2.5"/>`+
-    pts.map(p=>`<circle cx="${X(p)}" cy="${Y(p.kg)}" r="3.5" fill="currentColor"/>`).join('')+
-    `<circle cx="${X(last)}" cy="${Y(last.kg)}" r="6" fill="#e8251a"/>`+
-    `<text x="${P}" y="${H-6}" font-size="13" fill="currentColor" opacity=".7">${parse(pts[0].d).toLocaleDateString('tr-TR',{day:'numeric',month:'short'})}</text>`+
-    `<text x="${W-P}" y="${H-6}" font-size="13" text-anchor="end" fill="currentColor" opacity=".7">${parse(last.d).toLocaleDateString('tr-TR',{day:'numeric',month:'short'})} · ${fmt(last.kg,1)} kg</text>`;
-  const ch=last.kg-pts[0].kg;
-  $('chartNote').textContent=`${pts.length} tartı kaydı. Toplam ${ch>0?'+':ch<0?'−':''}${fmt(Math.abs(ch),1)} kg.`;
-}
-
-function fillProfile(){
-  const p=S.profile;
-  $('pw').value=weightOn(today())??'';$('ph').value=p.cm??'';$('pa').value=p.age??'';
-  $('ps').value=p.sex||'e';$('pl').value=p.act||'1.2';
-}
-
-/* --- events --- */
-function readProfile(){
-  const p=S.profile;
-  p.cm=+$('ph').value||null;p.age=+$('pa').value||null;p.sex=$('ps').value;p.act=$('pl').value;
-}
-['ph','pa','ps','pl'].forEach(id=>$(id).addEventListener('change',()=>{readProfile();persist('meta');render()}));
-$('psave').addEventListener('click',()=>{
-  readProfile();
-  const kg=+$('pw').value;
-  if(!(kg>20&&kg<400)){$('pmsg').textContent='Geçerli bir kilo gir.';return}
-  const k=today();
-  S.weights=S.weights.filter(x=>x.d!==k);S.weights.push({d:k,kg});S.weights.sort((a,b)=>a.d<b.d?-1:1);
-  S.profile.kg=S.weights[0].kg;
-  $('pmsg').textContent=`${fmt(kg,1)} kg bugüne kaydedildi.`;
-  persist('meta');render();
-});
-
-const now=()=>new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'});
-function addFood(name,kcal){day(cur).foods.push({name,kcal,t:cur===today()?now():''});persist(cur);render()}
-let fkManual=false;
-const POPULAR=['simit','ekmek','yumurta','beyaz peynir','çay','türk kahvesi','mercimek çorbası','pilav','tavuk göğsü','kuru fasulye','ayran','elma','muz','döner dürüm','baklava'];
-function previewFoods(){
-  const txt=$('fn').value,items=splitFoods(txt).map(foodCalories).filter(Boolean);
-  const typing=document.activeElement===$('fn')&&!/[,;\s]$/.test(txt);
-  $('fprev').innerHTML=items.map((it,i)=>it.kcal==null
-    ?(typing&&i===items.length-1?`<div class="mut"><span>${esc(it.label)}…</span><span>yazmaya devam et ya da aşağıdan seç</span></div>`:`<div class="no"><span>${esc(it.label)}</span><span>tanınmadı, kalorisini yaz</span></div>`)
-    :`<div><span>${esc(it.label)}${it.food&&norm(it.food)!==norm(it.label)?` <span class="mut">(${esc(it.food)}${it.grams?', ≈'+fmt(it.grams)+' g':''})</span>`:''}</span><b>${fmt(it.kcal)} kcal</b></div>`).join('')
-    +(items.length>1&&items.every(i=>i.kcal!=null)?`<div><span>Toplam</span><b>${fmt(items.reduce((a,i)=>a+i.kcal,0))} kcal</b></div>`:'');
-  if(!fkManual){const ok=items.length&&items.every(i=>i.kcal!=null);$('fk').value=ok?items.reduce((a,i)=>a+i.kcal,0):''}
-  renderChips(txt);
-  return items;
-}
-function renderChips(txt){
-  const segs=splitFoods(txt),last=norm(segs.at(-1)||'').replace(/[\d.,\/]+/g,' ').trim();
-  let list;
-  if(!last)list=POPULAR.map(n=>FOOD_DB.find(f=>f.name===n)).filter(Boolean);
-  else{
-    const words=last.split(' ').filter(x=>x.length>1);
-    const hit=n=>words.some(w=>n.split(' ').some(x=>x.startsWith(w)));
-    list=FOOD_DB.map(f=>({f,sc:hit(f.names[0])?2:f.names.some(hit)?1:0})).filter(x=>x.sc).sort((a,b)=>b.sc-a.sc).slice(0,8).map(x=>x.f);
-  }
-  $('chips').innerHTML=list.map(f=>`<button type="button" data-q="${esc(f.name)}">${esc(f.name)} <span class="mut">1 ${esc(f.ul)}</span> ${fmt(Math.round(f.p*f.k/100))}</button>`).join('');
-}
-$('fn').addEventListener('input',previewFoods);
-$('fk').addEventListener('input',()=>{fkManual=$('fk').value!==''});
-$('fform').addEventListener('submit',e=>{
-  e.preventDefault();
-  const txt=$('fn').value.trim();
-  if(!txt){$('fn').focus();return}
-  const items=splitFoods(txt).map(foodCalories).filter(Boolean);
-  if(fkManual&&$('fk').value!==''){
-    const k=+$('fk').value;
-    // tek bir tanınmayan yemek: kalorisini öğren, bir dahakine kendisi bulsun
-    if(items.length===1&&items[0].kcal==null){
-      const n=norm(txt),q=parseQty(n).q;
-      // miktar ve ölçü kelimeleri çıkarılır: "1 tabak hünkar beğendi" → "hunkar begendi"
-      const key=n.replace(/(\d),(\d)/g,'$1.$2').split(' ').filter(x=>!/^[\d.\/]+$/.test(x)&&NUMW[x]==null&&!['bucuk','buyuk','kucuk','orta'].includes(x)&&!UNIT_LIST.some(u=>u.length===1&&(u[0].length<=3?x===u[0]:wm(x,u[0])))).join(' ');
-      if(key){S.custom=S.custom||{};S.custom[key]={name:key,kcal:Math.round(k/q)};persist('meta')}
-    }
-    addFood(txt,k);
-  }else{
-    const ok=items.filter(i=>i.kcal!=null),no=items.filter(i=>i.kcal==null);
-    ok.forEach(i=>day(cur).foods.push({name:i.label,kcal:i.kcal,t:cur===today()?now():''}));
-    if(ok.length){persist(cur);render()}
-    if(no.length){$('fn').value=no.map(i=>i.label).join(', ');fkManual=false;previewFoods();$('fk').focus();return}
-  }
-  $('fn').value='';$('fk').value='';fkManual=false;previewFoods();$('fn').focus();
-});
-$('chips').addEventListener('click',e=>{
-  const b=e.target.closest('[data-q]');if(!b)return;
-  const name=b.dataset.q,segs=splitFoods($('fn').value);
-  if(!segs.length){const it=foodCalories(name);addFood(name,it.kcal);previewFoods();return}
-  const lead=(segs.at(-1).match(/^\s*[\d.,\/]+\s*/)||[''])[0];
-  segs[segs.length-1]=lead+name;$('fn').value=segs.join(', ');previewFoods();$('fn').focus();
-});
-renderChips('');
-$('flist').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b){day(cur).foods.splice(+b.dataset.f,1);persist(cur);render()}});
-$('wlist').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(b){day(cur).walks.splice(+b.dataset.w,1);persist(cur);render()}});
-
-$('wform').addEventListener('submit',e=>{
-  e.preventDefault();
-  const m=+$('wm').value,km=+$('wk').value||0;
-  if(!(m>0)){$('wm').focus();return}
-  day(cur).walks.push({min:m,km,met:+$('wp').value,t:cur===today()?now():''});
-  $('wm').value='';$('wk').value='';persist(cur);render();
-});
-
-/* --- live walk: stopwatch, plus GPS distance where the browser allows it --- */
-const TK=KEY+'-walk';
-function haversine(a,b){const R=6371,r=x=>x*Math.PI/180,dl=r(b.lat-a.lat),dn=r(b.lon-a.lon);const h=Math.sin(dl/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
-function startWalk(saved){
-  timer=saved||{start:Date.now(),km:0,last:null,gps:false};
-  try{localStorage.setItem(TK,JSON.stringify(timer))}catch(e){}
-  if(navigator.geolocation){
-    try{
-      timer.watch=navigator.geolocation.watchPosition(p=>{
-        if(!timer)return;
-        const pt={lat:p.coords.latitude,lon:p.coords.longitude};
-        if(p.coords.accuracy>40)return;
-        if(timer.last){const d=haversine(timer.last,pt);if(d>0.005&&d<0.5)timer.km+=d}
-        timer.last=pt;timer.gps=true;
-        try{localStorage.setItem(TK,JSON.stringify({...timer,watch:undefined}))}catch(e){}
-      },()=>{},{enableHighAccuracy:true,maximumAge:5000});
-    }catch(e){}
-  }
-  $('tbtn').textContent='Bitir ve kaydet';$('tbtn').className='pri';
-  timer.iv=setInterval(tick,1000);tick();
-}
-function tick(){
-  if(!timer)return;
-  const s=Math.floor((Date.now()-timer.start)/1000);
-  $('tclock').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
-  const kg=weightOn(today())||70;
-  const live=timer.gps&&timer.km>0?0.5*kg*timer.km:2.8*kg*s/3600;
-  $('tinfo').textContent=(timer.gps?fmt(timer.km,2)+' km · ':'')+'~'+fmt(live)+' kcal yakıldı';
-}
-function stopWalk(){
-  clearInterval(timer.iv);
-  if(timer.watch!=null)try{navigator.geolocation.clearWatch(timer.watch)}catch(e){}
-  const min=Math.max(1,Math.round((Date.now()-timer.start)/60000));
-  const k=today();
-  day(k).walks.push({min,km:timer.gps?+timer.km.toFixed(2):0,met:3.8,t:new Date(timer.start).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})});
-  timer=null;try{localStorage.removeItem(TK)}catch(e){}
-  $('tbtn').textContent='Yürüyüşü başlat';$('tbtn').className='rec';
-  $('tclock').textContent='00:00';$('tinfo').textContent=`${min} dakikalık yürüyüş kaydedildi.`;
-  cur=k;persist(k);render();
-}
-$('tbtn').addEventListener('click',()=>timer?stopWalk():startWalk());
-
-$('prev').addEventListener('click',()=>{cur=shift(cur,-1);render()});
-$('next').addEventListener('click',()=>{if(cur<today()){cur=shift(cur,1);render()}});
-
-/* --- step counter: phone sensor in the Android app, motion sensor elsewhere --- */
-const STEP_GOAL=10000;
-const NA=window.AndroidSteps||null;
-function renderSteps(c){
-  const n=c.steps||0,kg=weightOn(cur)||70,cm=S.profile.cm||175;
-  $('stN').textContent=fmt(n);
-  const km=n*cm*0.415/100000;
-  $('stSub').textContent=`adım · ${fmt(km,1)} km · ${fmt(stepKcal(n,kg))} kcal · hedef ${fmt(STEP_GOAL)}`;
-  const pc=Math.min(100,n/STEP_GOAL*100);
-  $('stBar').style.width=pc+'%';$('stBar').className=pc>=100?'done':'';
-  $('stP').setAttribute('aria-valuenow',Math.round(pc));
-  let info,btn='';
-  if(NA){
-    if(!NA.available())info='Bu telefonda adım sensörü yok. Yürüyüşleri aşağıdan kaydet.';
-    else if(!NA.permitted()){info='Adımları saymak için "Fiziksel aktivite" izni gerekiyor.';btn='İzin ver'}
-    else info='Telefonun adım sensörü sayıyor, uygulama kapalıyken de.';
-  }else if(motion.on)info=motion.seen?'Adımlar kendiliğinden sayılıyor. Uygulama açık kalmalı.':'Adım sensörü bekleniyor…';
-  else info=motion.fail||'Adım sensörü açılıyor…';
-  $('stInfo').textContent=info;
-  $('stBtn').hidden=!btn;$('stBtn').textContent=btn;
-}
-function syncNative(){
-  if(!NA)return;
-  try{
-    const h=JSON.parse(NA.history()||'{}');let ch=false;
-    for(const [k,v] of Object.entries(h)){const d=day(k);if(d.steps!==v){d.steps=v;ch=true;persist(k)}}
-    if(ch)render();else if(document.visibilityState==='visible')renderSteps(calc(cur));
-  }catch(e){}
-}
-const motion={on:false,seen:false,fail:'',f:9.8,peak:false,lastT:0,dirty:false};
-function onMotion(e){
-  const a=e.accelerationIncludingGravity;if(!a||a.x==null)return;
-  motion.seen=true;
-  const m=Math.hypot(a.x,a.y,a.z);
-  motion.f+=(m-motion.f)*.25;
-  const now=e.timeStamp||performance.now();
-  if(!motion.peak&&motion.f>11.2&&now-motion.lastT>280){
-    motion.peak=true;motion.lastT=now;
-    const d=day(today());d.steps=(d.steps||0)+1;motion.dirty=true;
-  }else if(motion.peak&&motion.f<9.6)motion.peak=false;
-}
-function listenMotion(){
-  addEventListener('devicemotion',onMotion);motion.on=true;motion.fail='';render();
-  return new Promise(res=>setTimeout(()=>res(motion.seen),2000));
-}
-async function startMotion(){
-  if(motion.on)return;
-  if(typeof DeviceMotionEvent==='undefined'){motion.fail='Bu cihazda hareket sensörü yok.';render();return}
-  // çoğu Android telefonda izin gerekmez: doğrudan dinlemeye başla
-  if(await listenMotion())return;
-  removeEventListener('devicemotion',onMotion);motion.on=false;
-  if(typeof DeviceMotionEvent.requestPermission==='function'){
-    // iPhone izni ancak bir dokunuşla sorabilir: ilk dokunuşta kendiliğinden sorulur
-    let ok;try{ok=await DeviceMotionEvent.requestPermission()}catch(e){ok=null}
-    if(ok==='granted'&&await listenMotion())return;
-    removeEventListener('devicemotion',onMotion);motion.on=false;
-    if(ok==null){motion.fail='Ekrana ilk dokunuşta adım sayacı açılır.';render();addEventListener('pointerdown',()=>startMotion(),{once:true});return}
-  }
-  motion.fail='Bu ekranda adım sensörüne erişilemiyor. Telefon uygulamasında adımlar kendiliğinden sayılır.';render();
-}
-setInterval(()=>{if(motion.dirty){motion.dirty=false;persist(today());if(cur===today())render()}},1500);
-$('stBtn').addEventListener('click',()=>{if(NA){NA.requestPermission();setTimeout(render,1500);setTimeout(render,6000)}});
-if(NA){setInterval(syncNative,3000);document.addEventListener('visibilitychange',syncNative)}
-
-/* --- avatar: a man whose build follows BMI, height and today's estimate --- */
-const AV={spin:0,paused:false,lt:0,f:null,tf:.3,hs:1,ths:1,f0:null,mood:0,walk:0,ph:0};
-const still=matchMedia('(prefers-reduced-motion: reduce)');
-const bf=bmi=>Math.min(1,Math.max(0,(bmi-19)/(38-19)));
-function avatarTarget(c){
-  const base=weightOn(cur),cm=S.profile.cm;
-  if(!base||!cm){AV.tf=.3;AV.ths=1;AV.f0=null;AV.mood=0;$('avl').innerHTML='<b>Sen</b>Kilo ve boyunu gir';return}
-  const est=base+(c.ok?c.g/1000:0);
-  const m=(cm/100)**2;
-  AV.tf=bf(est/m);
-  AV.ths=Math.min(1.06,Math.max(.84,cm/185));
-  const first=S.weights[0]?.kg;
-  AV.f0=S.weights.length>1&&Math.abs(first-est)>=.3?bf(first/m):null;
-  AV.mood=c.ok?(c.g<0?1:c.g>150?-1:0):0;
-  const diff=first?est-first:0;
-  $('avl').innerHTML=`<b>${fmt(est,1)} kg</b>${c.ok&&Math.abs(c.g)>=1?'tahmini, ':''}${fmt(cm)} cm`+(S.weights.length>1&&Math.abs(diff)>=.05?`<br>başlangıca göre ${diff>0?'+':'−'}${fmt(Math.abs(diff),1)} kg`:'');
-}
-function torso(f){
-  const sw=40+12*f,cw=39+17*f,bw=33+44*f,hw=37+22*f,n=16+6*f;
-  const P=(s)=>[[120+s*sw,108],[120+s*(cw+2),140],[120+s*(bw+2),178],[120+s*bw,205],[120+s*(bw-3),232],[120+s*hw,236],[120+s*hw,254]];
-  const r=P(1),l=P(-1);
-  return `M ${120-n},97 L ${120+n},97 Q ${r[0][0]-4},97 ${r[0][0]},${r[0][1]} C ${r[1][0]},${r[1][1]} ${r[2][0]},${r[2][1]} ${r[3][0]},${r[3][1]} C ${r[4][0]},${r[4][1]} ${r[5][0]},${r[5][1]} ${r[6][0]},${r[6][1]} L ${l[6][0]},${l[6][1]} C ${l[5][0]},${l[5][1]} ${l[4][0]},${l[4][1]} ${l[3][0]},${l[3][1]} C ${l[2][0]},${l[2][1]} ${l[1][0]},${l[1][1]} ${l[0][0]},${l[0][1]} Q ${l[0][0]+4},97 ${120-n},97 Z`;
-}
-function limb(w0,w1,len){return `M ${-w0},0 L ${w0},0 Q ${w0+1},${len*.5} ${w1},${len} L ${-w1},${len} Q ${-w0-1},${len*.5} ${-w0},0 Z`}
-const SKIN='#e7b08a',SHADE='#c98e68',HAIR='#2b1d14',SHIRT='#e8251a',SHORT='#1f2b3b';
-function avatarFrame(t){
-  if(AV.f==null){AV.f=AV.tf;}
-  AV.f+=(AV.tf-AV.f)*.08;AV.hs+=(AV.ths-AV.hs)*.08;
-  const f=AV.f,walking=!!timer,mv=!still.matches;
-  // yerinde 360 derece dönüş: 9 saniyede bir tur
-  const dt=AV.lt?Math.min(100,t-AV.lt):0;AV.lt=t;
-  if(mv&&!AV.paused)AV.spin=(AV.spin+dt/9000*Math.PI*2)%(Math.PI*2);
-  const cs=Math.cos(AV.spin),back=cs<0;
-  const turn=Math.max(Math.abs(cs),.32+.22*f);
-  AV.walk+=((walking?1:0)-AV.walk)*.1;
-  const sw=Math.sin(t/1000*7)*AV.walk*(mv?1:0);
-  const br=mv?Math.sin(t/1000*1.8)*.012:0;
-  const bob=mv?Math.abs(Math.sin(t/1000*7))*-4*AV.walk:0;
-  const hw=37+22*f,tw=14+13*f,sh=40+12*f,aw=11+9*f,cw=39+17*f;
-  const legX=Math.max(tw-2,hw-tw-1);
-  const armOut=(5+12*f)*Math.PI/180;
-  const legLen=150,armLen=112;
-  const blink=mv&&(t%4200)<130;
-  const hr=29+3*f,fx=30+8*f;
-  const smile=AV.mood>0?10:AV.mood<0?-3:5;
-  const sx=turn,sy=AV.hs;
-  const g=(x,y,a,inner)=>`<g transform="translate(${x.toFixed(1)},${y}) rotate(${a.toFixed(1)})">${inner}</g>`;
-  const deg=r=>r*180/Math.PI;
-  const leg=s=>g(120+s*legX,248,s*sw*20,
-    `<path d="${limb(tw*.82,tw*.5,legLen)}" fill="${SKIN}"/>`+
-    `<path d="${limb(tw+1,tw*.9,58)}" fill="${SHORT}"/>`+
-    `<ellipse cx="${s*5}" cy="${legLen+4}" rx="${tw*.6+9}" ry="9" fill="#f4f4f2" stroke="#1c1c1c" stroke-width="2"/>`);
-  const arm=s=>g(120+s*(sh-aw*.15),110,-s*deg(armOut)-s*sw*24,
-    `<path d="${limb(aw,aw*.7,armLen)}" fill="${SKIN}"/>`+
-    `<path d="${limb(aw+2,aw+1,34)}" fill="${SHIRT}"/>`+
-    `<circle cx="0" cy="${armLen}" r="${aw*.85+2}" fill="${SKIN}"/>`);
-  const ghost=AV.f0!=null?`<path d="${torso(AV.f0)}" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="5 5" opacity=".45"/>`:'';
-  const svg=`<ellipse cx="120" cy="${414}" rx="${(60+30*f)*(.55+.45*turn)}" ry="7" fill="currentColor" opacity=".18"/>`+
-  `<g transform="translate(120,416) scale(${sx},${sy.toFixed(3)}) translate(-120,${-416+bob})">`+
-   ghost+leg(-1)+leg(1)+
-   `<g transform="translate(120,175) scale(${1+br},${1+br*.6}) translate(-120,-175)">`+
-    `<path d="${torso(f)}" fill="${SHIRT}"/>`+
-    `<path d="M ${120-hw},236 L ${120+hw},236 L ${120+hw+1},258 L ${120-hw-1},258 Z" fill="${SHORT}"/>`+
-    `<rect x="${120-hw}" y="231" width="${hw*2}" height="7" rx="3" fill="#121821"/>`+
-    (f>.35&&!back?`<path d="M ${120-cw*.55},${200+f*8} Q 120,${214+f*14} ${120+cw*.55},${200+f*8}" fill="none" stroke="#b81c12" stroke-width="2" opacity="${Math.min(.8,(f-.35)*2)}"/>`:'')+
-    (back?`<path d="M 106,100 Q 120,106 134,100" fill="none" stroke="#b81c12" stroke-width="3"/>`:`<path d="M 104,99 L 120,118 L 136,99" fill="none" stroke="#b81c12" stroke-width="3" stroke-linejoin="round"/>`)+
-   `</g>`+arm(-1)+arm(1)+
-   `<rect x="${120-(11+7*f)}" y="80" width="${(11+7*f)*2}" height="24" rx="8" fill="${SHADE}"/>`+
-   `<g transform="translate(120,58)">`+
-    `<ellipse cx="${-fx+1}" cy="4" rx="6" ry="9" fill="${SHADE}"/><ellipse cx="${fx-1}" cy="4" rx="6" ry="9" fill="${SHADE}"/>`+
-    `<path d="M ${-fx},-2 Q ${-fx},${-hr-6} 0,${-hr-4} Q ${fx},${-hr-6} ${fx},-2 Q ${fx+2*f},${hr+6*f} 0,${hr+2+5*f} Q ${-fx-2*f},${hr+6*f} ${-fx},-2 Z" fill="${SKIN}"/>`+
-    (back?`<path d="M ${-fx-1},-2 Q ${-fx},${-hr-12} 0,${-hr-9} Q ${fx},${-hr-12} ${fx+1},-2 Q ${fx},${hr-6} 0,${hr-2+3*f} Q ${-fx},${hr-6} ${-fx-1},-2 Z" fill="${HAIR}"/>`:``+
-    `<path d="M ${-fx-1},-4 Q ${-fx+2},${-hr-12} 0,${-hr-9} Q ${fx-2},${-hr-12} ${fx+1},-4 Q ${fx-6},${-hr+2} ${fx*.3},${-hr+6} Q 0,${-hr+2} ${-fx*.4},${-hr+8} Q ${-fx+4},${-hr+6} ${-fx-1},-4 Z" fill="${HAIR}"/>`+
-    `<path d="M -16,-9 l 10,-1 M 6,-10 l 10,1" stroke="${HAIR}" stroke-width="3" stroke-linecap="round"/>`+
-    (blink?`<path d="M -16,0 h 9 M 7,0 h 9" stroke="#1c1c1c" stroke-width="2.5" stroke-linecap="round"/>`:`<ellipse cx="-11" cy="0" rx="3.6" ry="4.4" fill="#1c1c1c"/><ellipse cx="11" cy="0" rx="3.6" ry="4.4" fill="#1c1c1c"/>`)+
-    `<path d="M -2,6 Q 0,13 3,11" fill="none" stroke="${SHADE}" stroke-width="2.5" stroke-linecap="round"/>`+
-    `<path d="M -10,${18+f*3} Q 0,${18+f*3+smile} 10,${18+f*3}" fill="none" stroke="#7a2e1e" stroke-width="3" stroke-linecap="round"/>`+
-    (f>.25?`<ellipse cx="-19" cy="13" rx="${4+5*f}" ry="${3+3*f}" fill="#e88d7a" opacity=".55"/><ellipse cx="19" cy="13" rx="${4+5*f}" ry="${3+3*f}" fill="#e88d7a" opacity=".55"/>`:'')+
-    (f>.5?`<path d="M -14,${hr+2*f} Q 0,${hr+10*f} 14,${hr+2*f}" fill="none" stroke="${SHADE}" stroke-width="2.5" stroke-linecap="round"/>`:'')
-    )+
-   `</g>`+
-  `</g>`;
-  $('av').innerHTML=svg;
-  const settled=(AV.paused||!mv)&&Math.abs(AV.tf-AV.f)<.001&&Math.abs(AV.ths-AV.hs)<.001&&AV.walk<.005;
-  if(settled){avRaf=0;AV.lt=0;return}
-  avRaf=requestAnimationFrame(avatarFrame);
-}
-let avRaf=0;
-$('oHero').querySelector('.av').addEventListener('click',()=>{AV.paused=!AV.paused;$('avHint').textContent=AV.paused?'Dokun: döndür':'Dokun: durdur';avKick()});
-function avKick(){if(!avRaf)avRaf=requestAnimationFrame(avatarFrame)}
-still.addEventListener?.('change',avKick);
-setInterval(avKick,500);
-
-const ro=new ResizeObserver(draw);ro.observe($('chart'));
-setInterval(()=>{if(cur===today())render()},60000);
-
-loadLocal();fillProfile();render();
-try{const w=JSON.parse(localStorage.getItem(TK)||'null');if(w?.start)startWalk({...w,last:null})}catch(e){}
-connect();
-avKick();
-if(!NA)startMotion();
-if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')&&!window.claude&&!NA)navigator.serviceWorker.register('sw.js').catch(()=>{});
-}
-</script>
+<script src="js/foods.js"></script>
+<script src="js/avatar2d.js"></script>
+<script src="vendor/three.min.js"></script>
+<script src="js/avatar3d.js"></script>
+<script src="js/app.js"></script>
 </body>
 </html>

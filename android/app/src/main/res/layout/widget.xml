@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/wRoot"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="14dp"
+    android:background="@drawable/widget_bg">
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:text="Bugün adım" android:textColor="#b9c1c9" android:textSize="13sp" />
+    <TextView android:id="@+id/wSteps" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:text="0" android:textColor="#ffffff" android:textSize="30sp" android:textStyle="bold" />
+    <ProgressBar android:id="@+id/wBar" style="?android:attr/progressBarStyleHorizontal"
+        android:layout_width="match_parent" android:layout_height="8dp" android:layout_marginTop="4dp"
+        android:max="100" android:progressTint="#e8251a" android:progressBackgroundTint="#3a4148" />
+    <TextView android:id="@+id/wKcal" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_marginTop="8dp" android:text="–" android:textColor="#ffffff" android:textSize="14sp" />
+    <TextView android:id="@+id/wWater" android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:text="–" android:textColor="#8cc4ff" android:textSize="14sp" />
+</LinearLayout>

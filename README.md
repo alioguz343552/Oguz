@@ -1,21 +1,24 @@
 # Kilo takibi
 
-Kilo ve boyunu gir, gün içinde yediklerini ve yürüyüşlerini kaydet. Uygulama adımlarını sayar ve tahmini aldığın ya da verdiğin kiloyu anlık gösterir. Ekrandaki erkek karakter yerinde 360 derece döner; vücudu boyuna ve kilona göre şekillenir, her gün kilona göre değişir.
+Kilo ve boyunu gir; yediklerinin kalorisi otomatik bulunur, adımların sayılır, suyunu işaretlersin. Uygulama tahmini aldığın ya da verdiğin kiloyu anlık gösterir ve hedef kilona göre günlük kalori hedefi hesaplar. Ekrandaki 3D erkek karakter yerinde döner (parmakla da çevrilir); vücudu boyuna ve kilona göre şekillenir, her gün kilona göre değişir.
+
+Bölümler: **Bugün** (karakter, kalori, adım, su, tartı), **Yemek** (öğünlere göre), **Hareket** (adım sayacı, yürüyüş), **Geçmiş** (kilo grafiği, son 7 gün), **Profil** (hedef, karakter görünümü, hatırlatmalar, yedekleme).
 
 ## Android'e kurma
 
 1. Telefonda bu bağlantıyı aç ve dosyayı indir:
    https://github.com/alioguz343552/oguz/raw/claude/wonderful-pascal-3hnfus/apk/KiloTakibi.apk
-2. İndirilenlerden `KiloTakibi.apk` dosyasına dokun.
-3. "Bilinmeyen uygulamalar" uyarısı çıkarsa tarayıcına izin ver ve **Yükle**'ye bas.
-4. Uygulama ilk açılışta **Fiziksel aktivite** izni ister: adım sayacı için izin ver.
+2. İndirilenlerden `KiloTakibi.apk` dosyasına dokun, "Bilinmeyen uygulamalar" uyarısında izin ver ve **Yükle**'ye bas.
+3. İlk açılışta **Fiziksel aktivite** izni ister: adım sayacı için izin ver.
+4. Ana ekran widget'ı için ana ekranda boş bir yere basılı tut → Widget'lar → Kilo Takibi.
 
-Adımları telefonun kendi adım sensörü sayar; uygulama kapalıyken de sayılır (yaklaşık 15 dakikada bir kaydedilir).
-Kayıtlar telefonda saklanır. Uygulamayı silersen kayıtlar da silinir; yeni sürümü eskisinin üstüne kurabilirsin.
+Kayıtlar telefonda saklanır. **Profil → Yedekleme**'den yedek dosyası al; uygulamayı silersen ya da telefon değiştirirsen ilk açılıştaki "yedeğimi geri yükle" ile geri getirebilirsin.
 
 ## Geliştirme
 
-- `index.html`: uygulamanın tamamı (web). Tarayıcıda da çalışır.
+- `index.html`, `css/`, `js/`: uygulama (web). Tarayıcıda da çalışır.
+  - `js/foods.js`: yemek kalori listesi ve miktar çözümleyici
+  - `js/avatar3d.js`: 3D karakter (`vendor/three.min.js`, three.js 0.158, MIT lisansı); WebGL yoksa `js/avatar2d.js`
 - `android/`: `index.html`'i içine alan Android uygulaması ve adım sensörü köprüsü.
 - APK derlemek: `cd android && ./gradlew assembleRelease` (Android SDK gerekir).
   İmza için `android/keystore.properties` dosyası gerekir (depoda tutulmaz). Yoksa geçici bir test imzası kullanılır.

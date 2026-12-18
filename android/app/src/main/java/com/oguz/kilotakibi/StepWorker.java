@@ -32,6 +32,7 @@ public class StepWorker extends Worker {
         sm.registerListener(l, s, SensorManager.SENSOR_DELAY_NORMAL);
         try { done.await(10, TimeUnit.SECONDS); } catch (InterruptedException ignored) { }
         sm.unregisterListener(l);
+        StepWidget.updateAll(ctx);
         return Result.success();
     }
 }
