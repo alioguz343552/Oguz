@@ -61,6 +61,10 @@
   .scores b{display:block;font-size:17px}
   .scores small{color:var(--dim)}
   .hide{display:none}
+  .toplam{background:var(--card2);border:1px dashed var(--line);border-radius:11px;padding:10px;margin-top:10px}
+  .tbas{font-size:13px;font-weight:600;margin-bottom:8px}.tbas small{color:var(--dim);font-weight:400}
+  .tsonuc{font-size:12.5px;color:var(--dim);margin-top:8px;line-height:1.4}.tsonuc.ok{color:var(--ok)}.tsonuc.bad{color:var(--bad)}
+  input.flash{border-color:var(--ok);transition:border-color .2s}
   .toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--acc);color:#1a1200;padding:9px 16px;border-radius:999px;font-weight:600;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9}
   .toast.on{opacity:1}
 </style>
@@ -76,7 +80,7 @@
 <section class="sec on" id="s-mac">
   <div class="card">
     <h2>Maç simülasyonu</h2>
-    <p class="hint">Takımların son maçlardaki <b>maç başına</b> gol ortalamalarını gir. Ev sahibinin iç saha, deplasmanın dış saha ortalamasını kullanmak daha doğru sonuç verir.</p>
+    <p class="hint">Takımların <b>maç başına</b> gol ortalamalarını gir. Bölme yapmak istemiyorsan her takımın altındaki "Toplamdan hesapla" kutularına puan tablosundaki maç sayısını ve toplam golleri yaz, ortalamayı ben hesaplarım. Ev sahibi için <b>iç saha</b>, deplasman için <b>dış saha</b> tablosunu kullan.</p>
     <div class="team">🏠 Ev sahibi</div>
     <div class="grid">
       <div><label>Takım adı</label><input id="evAd" value="Ev Sahibi"></div>
@@ -84,12 +88,30 @@
       <div><label>Attığı gol ort.</label><input id="evAt" type="number" step="0.1" inputmode="decimal" value="1.9"></div>
       <div><label>Yediği gol ort.</label><input id="evYe" type="number" step="0.1" inputmode="decimal" value="0.9"></div>
     </div>
+    <div class="toplam">
+      <div class="tbas">🧮 Toplamdan hesapla <small>(İç saha tablosundan)</small></div>
+      <div class="grid3">
+        <div><label>Maç sayısı</label><input id="evMac" type="number" inputmode="numeric" placeholder="örn 8" oninput="toplamdan('ev')"></div>
+        <div><label>Attığı toplam</label><input id="evAtT" type="number" inputmode="numeric" placeholder="örn 20" oninput="toplamdan('ev')"></div>
+        <div><label>Yediği toplam</label><input id="evYeT" type="number" inputmode="numeric" placeholder="örn 6" oninput="toplamdan('ev')"></div>
+      </div>
+      <div class="tsonuc" id="evSonuc">Üç kutuyu doldurunca ortalamalar yukarıya otomatik yazılır.</div>
+    </div>
     <div class="team" style="margin-top:12px">✈️ Deplasman</div>
     <div class="grid">
       <div><label>Takım adı</label><input id="depAd" value="Deplasman"></div>
       <div></div>
       <div><label>Attığı gol ort.</label><input id="depAt" type="number" step="0.1" inputmode="decimal" value="1.2"></div>
       <div><label>Yediği gol ort.</label><input id="depYe" type="number" step="0.1" inputmode="decimal" value="1.4"></div>
+    </div>
+    <div class="toplam">
+      <div class="tbas">🧮 Toplamdan hesapla <small>(Dış saha tablosundan)</small></div>
+      <div class="grid3">
+        <div><label>Maç sayısı</label><input id="depMac" type="number" inputmode="numeric" placeholder="örn 8" oninput="toplamdan('dep')"></div>
+        <div><label>Attığı toplam</label><input id="depAtT" type="number" inputmode="numeric" placeholder="örn 20" oninput="toplamdan('dep')"></div>
+        <div><label>Yediği toplam</label><input id="depYeT" type="number" inputmode="numeric" placeholder="örn 6" oninput="toplamdan('dep')"></div>
+      </div>
+      <div class="tsonuc" id="depSonuc">Üç kutuyu doldurunca ortalamalar yukarıya otomatik yazılır.</div>
     </div>
     <h3>Sitenin verdiği oranlar (isteğe bağlı)</h3>
     <p class="hint">Oranları girersen hangisinin değerli olduğunu gösteririm. Boş bırakabilirsin.</p>
@@ -430,15 +452,28 @@ function grafikCiz(yollar, ortanca, kasa){
   g.strokeStyle='#F5B841'; g.lineWidth=4; g.beginPath(); ortanca.forEach((v,i)=>i?g.lineTo(X(i),Y(v)):g.moveTo(X(i),Y(v))); g.stroke();
 }
 
+// ---------- toplamdan ortalama ----------
+function toplamdan(p){
+  const mac=num(p+'Mac'), at=num(p+'AtT'), ye=num(p+'YeT'), out=$(p+'Sonuc');
+  if(mac===null||at===null||ye===null){ out.className='tsonuc'; out.textContent='Üç kutuyu doldurunca ortalamalar yukarıya otomatik yazılır.'; return; }
+  if(mac<=0||at<0||ye<0){ out.className='tsonuc bad'; out.textContent='Maç sayısı 0\'dan büyük, goller 0 veya daha fazla olmalı.'; return; }
+  const oAt=at/mac, oYe=ye/mac;
+  $(p+'At').value=oAt.toFixed(2); $(p+'Ye').value=oYe.toFixed(2);
+  [p+'At',p+'Ye'].forEach(id=>{ $(id).classList.add('flash'); setTimeout(()=>$(id).classList.remove('flash'),700); });
+  out.className='tsonuc ok';
+  out.innerHTML=`✓ Attığı: ${at} ÷ ${mac} = <b>${sayi(oAt)}</b> · Yediği: ${ye} ÷ ${mac} = <b>${sayi(oYe)}</b>`+(mac<5?'<br><span style="color:var(--mid)">⚠ 5 maçtan az veri, sonuç yanıltıcı olabilir.</span>':'');
+  kaydet();
+}
+
 // ---------- kayıt ----------
-const alanlar=['evAd','evAt','evYe','depAd','depAt','depYe','o1','oX','o2','oU','oA','oKG','r1','rX','r2','tekOran','tekMarj','kTutar','kMarj','vKasa','vTutar','vOran','vIht','vSayi'];
+const alanlar=['evMac','evAtT','evYeT','depMac','depAtT','depYeT','evAd','evAt','evYe','depAd','depAt','depYe','o1','oX','o2','oU','oA','oKG','r1','rX','r2','tekOran','tekMarj','kTutar','kMarj','vKasa','vTutar','vOran','vIht','vSayi'];
 function kaydet(){ try{ const d={kupon}; alanlar.forEach(a=>d[a]=$(a).value); localStorage.setItem('bahisSim',JSON.stringify(d)); }catch(e){} }
 function yukle(){ try{ const d=JSON.parse(localStorage.getItem('bahisSim')||'null'); if(!d) return;
   alanlar.forEach(a=>{ if(d[a]!=null) $(a).value=d[a]; }); if(Array.isArray(d.kupon)) kupon=d.kupon; }catch(e){} }
 alanlar.forEach(a=>$(a).addEventListener('change',kaydet));
 yukle();
 if(!kupon.length) kupon=[{ad:'1. maç',oran:1.80,tahmin:null},{ad:'2. maç',oran:1.80,tahmin:null},{ad:'3. maç',oran:1.80,tahmin:null},{ad:'4. maç',oran:1.80,tahmin:null}];
-bacakCiz(); tekCevir();
+bacakCiz(); tekCevir(); ['ev','dep'].forEach(p=>{ if(num(p+'Mac')!==null) toplamdan(p); });
 </script>
 </body>
 </html>

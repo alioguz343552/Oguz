@@ -9,7 +9,7 @@ rm -rf build && mkdir -p build/gen build/obj build/dex
 $BT/aapt2 compile --dir res -o build/res.zip
 $BT/aapt2 link -o build/base.apk -I $JAR --manifest AndroidManifest.xml -A assets \
   --java build/gen --min-sdk-version 24 --target-sdk-version 34 \
-  --version-code 1 --version-name 1.0 build/res.zip
+  --version-code 2 --version-name 1.1 build/res.zip
 javac -nowarn -source 11 -target 11 -classpath $JAR -d build/obj \
   $(find src build/gen -name '*.java') 2>&1 | grep -v 'bootstrap\|warning' || true
 $BT/d8 --lib $JAR --min-api 24 --output build/dex $(find build/obj -name '*.class')
