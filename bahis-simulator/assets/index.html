@@ -5,17 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>Bahis Simülatörü</title>
 <style>
-  :root{
-    --bg:#0B1F18; --card:#12302A; --card2:#173B33; --line:#24524A;
-    --txt:#EAF4EF; --dim:#9BB8AD; --acc:#F5B841; --ok:#3DDC84; --bad:#FF6B6B; --mid:#F5B841;
-  }
+  :root{--bg:#0B1F18;--card:#12302A;--card2:#173B33;--line:#24524A;--txt:#EAF4EF;--dim:#9BB8AD;--acc:#F5B841;--ok:#3DDC84;--bad:#FF6B6B;--mid:#F5B841}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,Roboto,sans-serif;font-size:15px;padding-bottom:72px}
   header{background:#0E3B2E;padding:14px 16px 12px;position:sticky;top:0;z-index:5;border-bottom:1px solid var(--line)}
-  header h1{margin:0;font-size:19px;letter-spacing:.2px}
+  header h1{margin:0;font-size:19px}
   header p{margin:2px 0 0;color:var(--dim);font-size:12.5px}
   nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#0E3B2E;border-top:1px solid var(--line);z-index:5}
-  nav button{flex:1;background:none;border:0;color:var(--dim);padding:9px 2px 10px;font-size:11.5px;display:flex;flex-direction:column;align-items:center;gap:2px}
+  nav button{flex:1;background:none;border:0;color:var(--dim);padding:9px 2px 10px;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:2px}
   nav button span{font-size:20px}
   nav button.on{color:var(--acc)}
   main{padding:12px}
@@ -26,191 +23,327 @@
   .hint{color:var(--dim);font-size:12.5px;margin:0 0 10px;line-height:1.45}
   .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+  .tam{grid-column:1/-1}
   label{display:block;font-size:12px;color:var(--dim);margin-bottom:4px}
-  input{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:10px;font-size:16px}
-  input:focus{outline:none;border-color:var(--acc)}
+  input,select,textarea{width:100%;background:var(--bg);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:10px;font-size:16px;font-family:inherit}
+  select{appearance:none;-webkit-appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--dim) 50%),linear-gradient(135deg,var(--dim) 50%,transparent 50%);background-position:calc(100% - 16px) 50%,calc(100% - 11px) 50%;background-size:5px 5px;background-repeat:no-repeat;padding-right:28px}
+  input:focus,select:focus,textarea:focus{outline:none;border-color:var(--acc)}
+  input[type=checkbox]{width:20px;height:20px;accent-color:var(--acc);vertical-align:middle;margin:0 6px 0 0}
+  .chk{display:flex;align-items:center;font-size:14px;color:var(--txt);margin:0}
   .team{font-weight:600;font-size:13px;margin:4px 0 6px}
   button.go{width:100%;background:var(--acc);color:#1a1200;border:0;border-radius:12px;padding:13px;font-size:16px;font-weight:700;margin-top:12px}
+  button.go.ikinci{background:var(--card2);color:var(--txt);border:1px solid var(--line)}
+  button.go:disabled{opacity:.6}
   button.sm{background:var(--card2);color:var(--txt);border:1px solid var(--line);border-radius:9px;padding:7px 10px;font-size:13px}
+  button.sm.on{background:var(--acc);color:#1a1200;border-color:var(--acc)}
+  button.mini{padding:4px 7px;font-size:11.5px;margin-top:4px}
+  .satir{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .satir > *{flex:1}
   table{width:100%;border-collapse:collapse;font-size:14px}
   th{color:var(--dim);font-weight:500;font-size:12px;text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)}
-  td{padding:8px 4px;border-bottom:1px solid #1c4038}
+  td{padding:8px 4px;border-bottom:1px solid #1c4038;vertical-align:top}
   td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
   .bar{height:6px;background:#1c4038;border-radius:4px;overflow:hidden;margin-top:4px}
   .bar i{display:block;height:100%;background:var(--acc)}
-  .tag{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:600}
+  .tag{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11.5px;font-weight:600;background:rgba(255,255,255,.08)}
   .t-ok{background:rgba(61,220,132,.15);color:var(--ok)}
   .t-bad{background:rgba(255,107,107,.15);color:var(--bad)}
   .t-mid{background:rgba(245,184,65,.15);color:var(--mid)}
-  .big{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 4px}
+  .big{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:6px 0 8px}
   .stat{background:var(--card2);border-radius:11px;padding:10px}
-  .stat b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
+  .stat b{display:block;font-size:19px;font-variant-numeric:tabular-nums}
   .stat small{color:var(--dim);font-size:11.5px}
   .pos{color:var(--ok)}.neg{color:var(--bad)}
   .leg{display:grid;grid-template-columns:1.6fr 1fr 1fr 34px;gap:6px;align-items:end;margin-bottom:8px}
   .leg input{padding:9px 8px;font-size:15px}
   .x{background:none;border:1px solid var(--line);color:var(--bad);border-radius:9px;height:40px;font-size:18px}
-  canvas{width:100%;height:220px;background:var(--bg);border-radius:10px;border:1px solid var(--line)}
-  .note{background:rgba(245,184,65,.08);border:1px solid rgba(245,184,65,.3);border-radius:12px;padding:11px 12px;font-size:12.5px;color:#E9D9B0;line-height:1.5}
+  canvas{width:100%;height:auto;aspect-ratio:700/400;background:var(--bg);border-radius:10px;border:1px solid var(--line);display:block}
+  .note{background:rgba(245,184,65,.08);border:1px solid rgba(245,184,65,.3);border-radius:12px;padding:11px 12px;font-size:12.5px;color:#E9D9B0;line-height:1.5;margin-bottom:12px}
   .msg{padding:11px 12px;border-radius:12px;font-size:14px;line-height:1.45;margin-top:8px}
   .msg.ok{background:rgba(61,220,132,.1);border:1px solid rgba(61,220,132,.35)}
   .msg.bad{background:rgba(255,107,107,.1);border:1px solid rgba(255,107,107,.35)}
   .msg.mid{background:rgba(245,184,65,.1);border:1px solid rgba(245,184,65,.35)}
+  .msg small{color:var(--dim)}
   .scores{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
   .scores div{background:var(--card2);border-radius:9px;padding:8px;text-align:center}
   .scores b{display:block;font-size:17px}
   .scores small{color:var(--dim)}
   .hide{display:none}
+  .toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--acc);color:#1a1200;padding:9px 16px;border-radius:999px;font-weight:600;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9;white-space:nowrap}
+  .toast.on{opacity:1}
   .toplam{background:var(--card2);border:1px dashed var(--line);border-radius:11px;padding:10px;margin-top:10px}
   .tbas{font-size:13px;font-weight:600;margin-bottom:8px}.tbas small{color:var(--dim);font-weight:400}
   .tsonuc{font-size:12.5px;color:var(--dim);margin-top:8px;line-height:1.4}.tsonuc.ok{color:var(--ok)}.tsonuc.bad{color:var(--bad)}
-  input.flash{border-color:var(--ok);transition:border-color .2s}
-  .toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--acc);color:#1a1200;padding:9px 16px;border-radius:999px;font-weight:600;font-size:14px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:9}
-  .toast.on{opacity:1}
+  .tsonuc a{color:var(--acc);font-weight:600}
+  input.flash{border-color:var(--ok)}
+  details{margin-top:10px}
+  summary{color:var(--acc);font-size:13.5px;font-weight:600;padding:4px 0}
+  .fmac{background:var(--card2);border-radius:11px;padding:10px;margin-bottom:8px}
+  .fbas{display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:6px}
+  .fbas small{color:var(--dim);white-space:nowrap}
+  .fsat{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+  .fo{background:var(--bg);border-radius:8px;padding:6px;text-align:center;font-size:12px}
+  .fo small{color:var(--dim);display:block}.fo b{display:block;font-size:15px}.fo span{display:block;color:var(--dim);margin:2px 0}
+  .bahis{background:var(--card2);border-radius:11px;padding:10px;margin-bottom:8px}
+  .bbas{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+  .bbas small{display:block;color:var(--dim);font-size:12px;margin-top:2px}
+  .bsat{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--dim);margin:8px 0}
+  .bsat b{color:var(--txt)}.bsat .pos b{color:var(--ok)}.bsat .neg b{color:var(--bad)}
+  .bislem{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center}
+  .bislem label{margin:0}.bislem input{padding:7px 8px;font-size:14px}
+  .bbtn{display:flex;gap:6px;margin-top:8px}.bbtn button{flex:1;padding:7px 4px}.bbtn .sil{flex:0 0 40px;color:var(--bad)}
+  .filtre{display:flex;gap:6px;margin-bottom:10px}.filtre button{flex:1}
 </style>
 </head>
 <body>
 <header>
-  <h1>⚽ Bahis Simülatörü</h1>
-  <p>Gerçek matematikle futbol bahsi analizi · internetsiz çalışır</p>
+  <h1>⚽ Bahis Simülatörü <small style="font-size:11px;color:var(--acc)">PRO</small></h1>
+  <p>Gerçek matematik, gerçek veri, dürüst sonuç</p>
 </header>
 
 <main>
-<!-- ============ MAÇ ============ -->
+<!-- ================= MAÇ (hızlı) ================= -->
 <section class="sec on" id="s-mac">
   <div class="card">
-    <h2>Maç simülasyonu</h2>
-    <p class="hint">Takımların <b>maç başına</b> gol ortalamalarını gir. Bölme yapmak istemiyorsan her takımın altındaki "Toplamdan hesapla" kutularına puan tablosundaki maç sayısını ve toplam golleri yaz, ortalamayı ben hesaplarım. Ev sahibi için <b>iç saha</b>, deplasman için <b>dış saha</b> tablosunu kullan.</p>
+    <h2>Hızlı maç simülasyonu</h2>
+    <p class="hint">Gol ortalamalarını elle girerek hızlı tahmin. Gerçek verilerle çalışan, çok daha güçlü model için <b>Pro Model</b> sekmesine geç. Ev sahibi için <b>iç saha</b>, deplasman için <b>dış saha</b> tablosunu kullan.</p>
     <div class="team">🏠 Ev sahibi</div>
     <div class="grid">
-      <div><label>Takım adı</label><input id="evAd" value="Ev Sahibi"></div>
-      <div></div>
-      <div><label>Attığı gol ort.</label><input id="evAt" type="number" step="0.1" inputmode="decimal" value="1.9"></div>
-      <div><label>Yediği gol ort.</label><input id="evYe" type="number" step="0.1" inputmode="decimal" value="0.9"></div>
+      <div class="tam"><label>Takım adı</label><input id="evAd" data-k value="Ev Sahibi"></div>
+      <div><label>Attığı gol ort.</label><input id="evAt" data-k type="number" step="0.1" inputmode="decimal" value="1.9"></div>
+      <div><label>Yediği gol ort.</label><input id="evYe" data-k type="number" step="0.1" inputmode="decimal" value="0.9"></div>
     </div>
     <div class="toplam">
       <div class="tbas">🧮 Toplamdan hesapla <small>(İç saha tablosundan)</small></div>
       <div class="grid3">
-        <div><label>Maç sayısı</label><input id="evMac" type="number" inputmode="numeric" placeholder="örn 8" oninput="toplamdan('ev')"></div>
-        <div><label>Attığı toplam</label><input id="evAtT" type="number" inputmode="numeric" placeholder="örn 20" oninput="toplamdan('ev')"></div>
-        <div><label>Yediği toplam</label><input id="evYeT" type="number" inputmode="numeric" placeholder="örn 6" oninput="toplamdan('ev')"></div>
+        <div><label>Maç sayısı</label><input id="evMac" data-k type="number" inputmode="numeric" placeholder="örn 8" oninput="toplamdan('ev')"></div>
+        <div><label>Attığı toplam</label><input id="evAtT" data-k type="number" inputmode="numeric" placeholder="örn 20" oninput="toplamdan('ev')"></div>
+        <div><label>Yediği toplam</label><input id="evYeT" data-k type="number" inputmode="numeric" placeholder="örn 6" oninput="toplamdan('ev')"></div>
       </div>
       <div class="tsonuc" id="evSonuc">Üç kutuyu doldurunca ortalamalar yukarıya otomatik yazılır.</div>
     </div>
     <div class="team" style="margin-top:12px">✈️ Deplasman</div>
     <div class="grid">
-      <div><label>Takım adı</label><input id="depAd" value="Deplasman"></div>
-      <div></div>
-      <div><label>Attığı gol ort.</label><input id="depAt" type="number" step="0.1" inputmode="decimal" value="1.2"></div>
-      <div><label>Yediği gol ort.</label><input id="depYe" type="number" step="0.1" inputmode="decimal" value="1.4"></div>
+      <div class="tam"><label>Takım adı</label><input id="depAd" data-k value="Deplasman"></div>
+      <div><label>Attığı gol ort.</label><input id="depAt" data-k type="number" step="0.1" inputmode="decimal" value="1.2"></div>
+      <div><label>Yediği gol ort.</label><input id="depYe" data-k type="number" step="0.1" inputmode="decimal" value="1.4"></div>
     </div>
     <div class="toplam">
       <div class="tbas">🧮 Toplamdan hesapla <small>(Dış saha tablosundan)</small></div>
       <div class="grid3">
-        <div><label>Maç sayısı</label><input id="depMac" type="number" inputmode="numeric" placeholder="örn 8" oninput="toplamdan('dep')"></div>
-        <div><label>Attığı toplam</label><input id="depAtT" type="number" inputmode="numeric" placeholder="örn 20" oninput="toplamdan('dep')"></div>
-        <div><label>Yediği toplam</label><input id="depYeT" type="number" inputmode="numeric" placeholder="örn 6" oninput="toplamdan('dep')"></div>
+        <div><label>Maç sayısı</label><input id="depMac" data-k type="number" inputmode="numeric" placeholder="örn 8" oninput="toplamdan('dep')"></div>
+        <div><label>Attığı toplam</label><input id="depAtT" data-k type="number" inputmode="numeric" placeholder="örn 9" oninput="toplamdan('dep')"></div>
+        <div><label>Yediği toplam</label><input id="depYeT" data-k type="number" inputmode="numeric" placeholder="örn 12" oninput="toplamdan('dep')"></div>
       </div>
       <div class="tsonuc" id="depSonuc">Üç kutuyu doldurunca ortalamalar yukarıya otomatik yazılır.</div>
     </div>
     <h3>Sitenin verdiği oranlar (isteğe bağlı)</h3>
-    <p class="hint">Oranları girersen hangisinin değerli olduğunu gösteririm. Boş bırakabilirsin.</p>
     <div class="grid3">
-      <div><label>1</label><input id="o1" type="number" step="0.01" inputmode="decimal" placeholder="örn 1.95"></div>
-      <div><label>X</label><input id="oX" type="number" step="0.01" inputmode="decimal"></div>
-      <div><label>2</label><input id="o2" type="number" step="0.01" inputmode="decimal"></div>
-      <div><label>2.5 Üst</label><input id="oU" type="number" step="0.01" inputmode="decimal"></div>
-      <div><label>2.5 Alt</label><input id="oA" type="number" step="0.01" inputmode="decimal"></div>
-      <div><label>KG Var</label><input id="oKG" type="number" step="0.01" inputmode="decimal"></div>
+      <div><label>1</label><input id="o1" data-k type="number" step="0.01" inputmode="decimal" placeholder="örn 1.95"></div>
+      <div><label>X</label><input id="oX" data-k type="number" step="0.01" inputmode="decimal"></div>
+      <div><label>2</label><input id="o2" data-k type="number" step="0.01" inputmode="decimal"></div>
+      <div><label>2.5 Üst</label><input id="oU" data-k type="number" step="0.01" inputmode="decimal"></div>
+      <div><label>2.5 Alt</label><input id="oA" data-k type="number" step="0.01" inputmode="decimal"></div>
+      <div><label>KG Var</label><input id="oKG" data-k type="number" step="0.01" inputmode="decimal"></div>
     </div>
     <button class="go" onclick="macSim()">Maçı 10.000 kez simüle et</button>
   </div>
-
   <div id="macSonuc" class="hide">
-    <div class="card">
-      <h2 id="macBaslik">Sonuçlar</h2>
-      <p class="hint" id="macBeklenen"></p>
-      <table id="macTablo"></table>
-      <p class="hint" style="margin-top:10px">"Adil oran" komisyonsuz olması gereken orandır. Site bundan <b>yüksek</b> oran veriyorsa bahis değerlidir.</p>
-    </div>
-    <div class="card">
-      <h2>En olası skorlar</h2>
-      <div class="scores" id="skorlar"></div>
-    </div>
-    <div class="card">
-      <h2>10.000 maçlık simülasyon</h2>
-      <p class="hint" id="simOzet"></p>
-    </div>
+    <div class="card"><h2 id="macBaslik">Sonuçlar</h2><p class="hint" id="macBeklenen"></p><table id="macTablo"></table>
+      <p class="hint" style="margin-top:10px">"Adil oran" komisyonsuz olması gereken orandır. Site bundan <b>yüksek</b> oran veriyorsa bahis değerlidir.</p></div>
+    <div class="card"><h2>En olası skorlar</h2><div class="scores" id="skorlar"></div></div>
+    <div class="card"><h2>10.000 maçlık simülasyon</h2><p class="hint" id="simOzet"></p></div>
   </div>
-</section>
-
-<!-- ============ ORAN ============ -->
-<section class="sec" id="s-oran">
   <div class="card">
     <h2>Oran → gerçek ihtimal</h2>
-    <p class="hint">Bir maçın 1 - X - 2 oranlarını gir. Sitenin gizli payını (marjını) ve gerçek ihtimalleri hesaplarım.</p>
+    <p class="hint">1 - X - 2 oranlarını gir, sitenin gizli payını ve gerçek ihtimalleri göstereyim.</p>
     <div class="grid3">
-      <div><label>1</label><input id="r1" type="number" step="0.01" inputmode="decimal" value="1.85"></div>
-      <div><label>X</label><input id="rX" type="number" step="0.01" inputmode="decimal" value="3.50"></div>
-      <div><label>2</label><input id="r2" type="number" step="0.01" inputmode="decimal" value="4.20"></div>
+      <div><label>1</label><input id="r1" data-k type="number" step="0.01" inputmode="decimal" value="1.85"></div>
+      <div><label>X</label><input id="rX" data-k type="number" step="0.01" inputmode="decimal" value="3.50"></div>
+      <div><label>2</label><input id="r2" data-k type="number" step="0.01" inputmode="decimal" value="4.20"></div>
     </div>
-    <button class="go" onclick="oranHesap()">Hesapla</button>
-  </div>
-  <div class="card hide" id="oranSonuc"></div>
-  <div class="card">
-    <h2>Tek oran çevirici</h2>
-    <p class="hint">Herhangi bir oranın kaç ihtimal demek olduğunu hemen gör.</p>
+    <button class="go ikinci" onclick="oranHesap()">Hesapla</button>
+    <div id="oranSonuc" class="hide" style="margin-top:12px"></div>
+    <h3>Tek oran çevirici</h3>
     <div class="grid">
-      <div><label>Oran</label><input id="tekOran" type="number" step="0.01" inputmode="decimal" value="1.80" oninput="tekCevir()"></div>
-      <div><label>Site payı %</label><input id="tekMarj" type="number" step="0.5" inputmode="decimal" value="6" oninput="tekCevir()"></div>
+      <div><label>Oran</label><input id="tekOran" data-k type="number" step="0.01" inputmode="decimal" value="1.80" oninput="tekCevir()"></div>
+      <div><label>Site payı %</label><input id="tekMarj" data-k type="number" step="0.5" inputmode="decimal" value="6" oninput="tekCevir()"></div>
     </div>
     <div class="msg mid" id="tekSonuc"></div>
   </div>
 </section>
 
-<!-- ============ KUPON ============ -->
+<!-- ================= PRO MODEL ================= -->
+<section class="sec" id="s-pro">
+  <div class="card">
+    <h2>1 · Veri</h2>
+    <p class="hint">Ligin son 4 sezonundaki <b>bütün maç sonuçlarını ve oranlarını</b> football-data.co.uk sitesinden indiririm. İnternet sadece indirirken gerekir, sonra telefonda saklanır. Haftada bir yeniden indirmen yeterli.</p>
+    <label>Lig</label><select id="pLig" data-k onchange="alanKaydet();veriYukleKayit()"></select>
+    <div class="satir">
+      <button class="go" id="pIndirBtn" onclick="veriIndir()" style="margin-top:0">⬇ İnternetten indir</button>
+    </div>
+    <div class="msg mid" id="pDurum"></div>
+    <details><summary>İndirme olmuyorsa: dosyadan yükle</summary>
+      <p class="hint" style="margin-top:8px">Tarayıcıdan <b>football-data.co.uk/mmz4281/2627/T1.csv</b> gibi adresleri telefona indir (2627 = 2026-27 sezonu, T1 = Süper Lig). Sonra buradan seç. Birden fazla dosya seçebilirsin.</p>
+      <input type="file" multiple onchange="dosyadanYukle(this)">
+      <button class="sm" style="margin-top:10px" onclick="if(confirm('Bu ligin verisi silinsin mi?'))veriSil()">Bu ligin verisini sil</button>
+    </details>
+  </div>
+
+  <div id="pModelAlan" class="hide">
+    <div class="card">
+      <h2>2 · Takım güçleri</h2>
+      <p class="hint">Dixon-Coles modeli: her takımın hücum ve savunma gücü, <b>rakiplerinin gücü de hesaba katılarak</b> bütün maçlardan çıkarılır. Son maçlar daha ağır basar. 1,00× = lig ortalaması. Hücumda büyük, savunmada küçük sayı iyidir.</p>
+      <p class="hint" id="pParam"></p>
+      <details><summary>Takım güç tablosunu göster</summary><table id="pGuc" style="margin-top:8px"></table></details>
+      <details><summary>Model ayarları</summary>
+        <div class="grid" style="margin-top:8px">
+          <div><label>Model ağırlığı % (gerisi piyasa)</label><input id="pAgirlik" data-k type="number" inputmode="numeric" value="50"></div>
+          <div><label>Unutma hızı (‰/gün)</label><input id="pXi" data-k type="number" step="0.1" inputmode="decimal" value="1.9" onchange="modelKur()"></div>
+        </div>
+        <p class="hint" style="margin-top:8px"><b>Model ağırlığı:</b> Oran girdiğinde son ihtimal = model × ağırlık + piyasa × (1 − ağırlık). Profesyoneller piyasaya güvendiği için genelde %30-50 kullanır. %100 = sadece model.<br><b>Unutma hızı:</b> 1,9 → bir yıl önceki maç yarı ağırlıkta sayılır.</p>
+      </details>
+    </div>
+
+    <div class="card">
+      <h2>3 · Maç tahmini</h2>
+      <div class="grid">
+        <div><label>🏠 Ev sahibi</label><select id="pEv" data-k></select></div>
+        <div><label>✈️ Deplasman</label><select id="pDep" data-k></select></div>
+      </div>
+      <h3>Sitenin oranları (isteğe bağlı)</h3>
+      <div class="grid3">
+        <div><label>1</label><input id="pO1" data-k type="number" step="0.01" inputmode="decimal"></div>
+        <div><label>X</label><input id="pOX" data-k type="number" step="0.01" inputmode="decimal"></div>
+        <div><label>2</label><input id="pO2" data-k type="number" step="0.01" inputmode="decimal"></div>
+        <div><label>2.5 Üst</label><input id="pOU" data-k type="number" step="0.01" inputmode="decimal"></div>
+        <div><label>2.5 Alt</label><input id="pOA" data-k type="number" step="0.01" inputmode="decimal"></div>
+        <div></div>
+      </div>
+      <button class="go" onclick="pTahmin()">Tahmin et</button>
+    </div>
+    <div class="card hide" id="pTahminKart"><h2>Tahmin</h2><div id="pTahminSonuc"></div></div>
+
+    <div class="card">
+      <h2>4 · Yaklaşan maçlar</h2>
+      <p class="hint">Bu hafta oynanacak maçlar, sitelerin oranları ve modelin ihtimalleri.</p>
+      <button class="go ikinci" id="fBtn" onclick="fiksturIndir()" style="margin-top:0">⬇ Yaklaşan maçları indir</button>
+      <div id="fListe" style="margin-top:10px"></div>
+    </div>
+
+    <div class="card">
+      <h2>5 · Geçmiş sezon testi</h2>
+      <p class="hint">"Bu modelle o sezon oynasaydım ne olurdu?" Her maç, sadece o tarihten önceki verilerle tahmin edilir. Model değerli bulduğu her bahse 1 birim yatırır. Çoğu "sistem" bu testte çöker.</p>
+      <div class="grid">
+        <div><label>Sezon</label><select id="bSezon"></select></div>
+        <div><label>Hangi oranla</label><select id="bKaynak" data-k>
+          <option value="ps">Pinnacle (keskin site)</option><option value="avg" selected>Piyasa ortalaması</option><option value="max">En yüksek oran</option></select></div>
+        <div><label>Değer eşiği %</label><input id="bEsik" data-k type="number" step="1" inputmode="decimal" value="5"></div>
+        <div><label>En yüksek oran</label><input id="bMaxOran" data-k type="number" step="0.5" inputmode="decimal" value="6"></div>
+        <label class="chk"><input type="checkbox" id="b1x2" checked>1 X 2</label>
+        <label class="chk"><input type="checkbox" id="bOU" checked>2.5 Alt/Üst</label>
+      </div>
+      <button class="go" id="bBtn" onclick="geriTest()">Sezonu test et</button>
+    </div>
+    <div class="card hide" id="bSonuc"></div>
+  </div>
+</section>
+
+<!-- ================= KUPON ================= -->
 <section class="sec" id="s-kupon">
   <div class="card">
     <h2>Kupon analizi</h2>
-    <p class="hint">Kupondaki her maçın oranını yaz. "Senin tahminin %" boş kalırsa, oran ve site payından gerçek ihtimali ben çıkarırım. Maç simülasyonundan da kupona ekleyebilirsin.</p>
+    <p class="hint">Her maçın oranını yaz. "Tahminin %" boş kalırsa, gerçek ihtimali oran ve site payından ben çıkarırım. Maç ve Pro Model sekmelerinden de kupona ekleyebilirsin.</p>
     <div id="bacaklar"></div>
     <div style="display:flex;gap:8px;margin-top:4px">
       <button class="sm" onclick="bacakEkle()">+ Maç ekle</button>
       <button class="sm" onclick="kuponTemizle()">Temizle</button>
     </div>
     <div class="grid" style="margin-top:12px">
-      <div><label>Yatıracağın tutar (TL)</label><input id="kTutar" type="number" inputmode="decimal" value="100"></div>
-      <div><label>Site payı %</label><input id="kMarj" type="number" step="0.5" inputmode="decimal" value="6"></div>
+      <div><label>Yatıracağın tutar (TL)</label><input id="kTutar" data-k type="number" inputmode="decimal" value="100"></div>
+      <div><label>Site payı %</label><input id="kMarj" data-k type="number" step="0.5" inputmode="decimal" value="6"></div>
     </div>
     <button class="go" onclick="kuponHesap()">Kuponu analiz et</button>
   </div>
   <div class="card hide" id="kuponSonuc"></div>
 </section>
 
-<!-- ============ UZUN VADE ============ -->
-<section class="sec" id="s-vade">
+<!-- ================= DEFTER ================= -->
+<section class="sec" id="s-defter">
   <div class="card">
-    <h2>Uzun vade ve kasa</h2>
+    <h2>Kasam ve kurallarım</h2>
+    <p class="hint">Kuralları sakin kafayla, bahis yapmadan <b>önce</b> koy. Uygulama limitini aşacağın zaman seni durdurur.</p>
+    <div class="grid">
+      <div><label>Başlangıç kasası (TL)</label><input id="dKasa" data-k type="number" inputmode="decimal" value="2000" onchange="defterCiz()"></div>
+      <div><label>Bahis başına en fazla % kasa</label><input id="dMaxYuzde" data-k type="number" step="0.5" inputmode="decimal" value="3" onchange="defterCiz()"></div>
+      <div><label>Günlük kayıp limiti (TL)</label><input id="dGunLimit" data-k type="number" inputmode="decimal" value="200" onchange="defterCiz()"></div>
+      <div><label>Haftalık kayıp limiti (TL)</label><input id="dHaftaLimit" data-k type="number" inputmode="decimal" value="500" onchange="defterCiz()"></div>
+      <div class="tam"><label>Kelly kesri (önerilen tutar için)</label><select id="dKelly" data-k onchange="kellyOneri()">
+        <option value="0.1">1/10 Kelly · çok temkinli</option><option value="0.25" selected>1/4 Kelly · önerilen</option><option value="0.5">1/2 Kelly · riskli</option><option value="1">Tam Kelly · çok riskli</option></select></div>
+    </div>
+    <div id="dDurum" style="margin-top:10px"></div>
+  </div>
+  <div class="card" id="fKart">
+    <h2>Yeni bahis</h2>
+    <div class="grid">
+      <div class="tam"><label>Maç</label><input id="fMac" placeholder="örn Galatasaray - Fenerbahce"></div>
+      <div><label>Seçim</label><input id="fSecim" placeholder="örn 1, 2.5 Üst"></div>
+      <div><label>Tarih</label><input id="fTarih" type="date"></div>
+      <div><label>Aldığın oran</label><input id="fOran" type="number" step="0.01" inputmode="decimal" oninput="kellyOneri()"></div>
+      <div><label>Tutar (TL)</label><input id="fTutar" type="number" inputmode="decimal" oninput="limitGoster()"></div>
+      <div class="tam"><label>Senin tahminin % (isteğe bağlı)</label><input id="fIht" type="number" step="0.1" inputmode="decimal" oninput="kellyOneri()"></div>
+    </div>
+    <div class="tsonuc" id="fOneri"></div>
+    <div id="fLimit"></div>
+    <button class="go" onclick="bahisEkle()">Deftere yaz</button>
+  </div>
+  <div class="card"><h2>İstatistiklerim</h2><div id="dIstat"></div></div>
+  <div class="card">
+    <h2>Bahislerim</h2>
+    <p class="hint">Maç başlamadan hemen önce sitedeki oranı <b>kapanış oranı</b> kutusuna yaz. CLV böyle hesaplanır.</p>
+    <div class="filtre"><button class="sm" data-f="hepsi" onclick="defterFiltrele('hepsi')">Hepsi</button><button class="sm" data-f="bekliyor" onclick="defterFiltrele('bekliyor')">Bekleyen</button><button class="sm" data-f="bitti" onclick="defterFiltrele('bitti')">Sonuçlanan</button></div>
+    <div id="dListe"></div>
+  </div>
+  <div class="card">
+    <h2>Yedek</h2>
+    <p class="hint">Uygulamayı silersen defter de silinir. Arada bir yedeğini kendine gönder (WhatsApp, e-posta, not).</p>
+    <button class="go ikinci" onclick="yedekPaylas()" style="margin-top:0">Yedeği paylaş</button>
+    <details><summary>Yedeği geri yükle</summary>
+      <textarea id="yedekMetin" rows="4" placeholder="Yedek metnini buraya yapıştır" style="margin-top:8px"></textarea>
+      <button class="sm" style="margin-top:8px" onclick="yedekYukle()">Yükle</button>
+    </details>
+  </div>
+</section>
+
+<!-- ================= KASA ================= -->
+<section class="sec" id="s-kasa">
+  <div class="card">
+    <h2>Uzun vade simülasyonu</h2>
     <p class="hint">Aynı tip bahsi defalarca oynarsan paranın nereye gideceğini 1.000 farklı senaryoyla gösteririm.</p>
     <div class="grid">
-      <div><label>Başlangıç kasası (TL)</label><input id="vKasa" type="number" inputmode="decimal" value="2000"></div>
-      <div><label>Bahis başına (TL)</label><input id="vTutar" type="number" inputmode="decimal" value="100"></div>
-      <div><label>Toplam oran</label><input id="vOran" type="number" step="0.01" inputmode="decimal" value="10.50"></div>
-      <div><label>Tutma ihtimali %</label><input id="vIht" type="number" step="0.1" inputmode="decimal" value="7.8"></div>
-      <div><label>Kaç bahis</label><input id="vSayi" type="number" inputmode="numeric" value="100"></div>
+      <div><label>Başlangıç kasası (TL)</label><input id="vKasa" data-k type="number" inputmode="decimal" value="2000"></div>
+      <div><label>Bahis başına (TL)</label><input id="vTutar" data-k type="number" inputmode="decimal" value="100"></div>
+      <div><label>Toplam oran</label><input id="vOran" data-k type="number" step="0.01" inputmode="decimal" value="10.50"></div>
+      <div><label>Tutma ihtimali %</label><input id="vIht" data-k type="number" step="0.1" inputmode="decimal" value="7.8"></div>
+      <div><label>Kaç bahis</label><input id="vSayi" data-k type="number" inputmode="numeric" value="100"></div>
       <div style="display:flex;align-items:end"><button class="sm" style="width:100%;height:42px" onclick="kupondanAl()">Kupondan al</button></div>
     </div>
     <button class="go" onclick="vadeSim()">1.000 senaryo simüle et</button>
   </div>
   <div id="vadeSonuc" class="hide">
-    <div class="card">
-      <h2>Sonuç</h2>
-      <div class="big" id="vadeStat"></div>
-      <h3>Kasanın seyri</h3>
-      <canvas id="grafik" width="700" height="440"></canvas>
-      <p class="hint" style="margin-top:6px">İnce çizgiler örnek senaryolar, sarı çizgi ortanca (tipik) sonuç, kesikli çizgi başlangıç kasası.</p>
-    </div>
+    <div class="card"><h2>Sonuç</h2><div class="big" id="vadeStat"></div><h3>Kasanın seyri</h3>
+      <canvas id="grafik" width="700" height="400"></canvas>
+      <p class="hint" style="margin-top:6px">İnce çizgiler örnek senaryolar, sarı çizgi ortanca (tipik) sonuç, kesikli çizgi başlangıç kasası.</p></div>
     <div class="card" id="kellyKart"></div>
+  </div>
+  <div class="card">
+    <h2>Aynı anda birden fazla bahis</h2>
+    <p class="hint">Aynı gün birkaç tekli bahis oynayacaksan, her birine ne kadar yatırman gerektiğini birlikte hesaplarım (çoklu Kelly). Kelly kesri Defter'deki ayardan gelir.</p>
+    <div id="cListe"></div>
+    <button class="sm" onclick="cokluEkle()">+ Bahis ekle</button>
+    <div class="grid" style="margin-top:12px"><div><label>Kasa (boş = defterdeki)</label><input id="cKasa" data-k type="number" inputmode="decimal" placeholder="otomatik"></div></div>
+    <button class="go" onclick="cokluHesap()">Tutarları hesapla</button>
+    <div id="cSonuc" class="hide" style="margin-top:12px"></div>
   </div>
   <div class="note">
     ⚠️ Bu uygulama tahmin yapar, sonucu garanti etmez. Sitelerin oranlarındaki pay yüzünden uzun vadede ortalama sonuç çoğu zaman zarardır. Kaybetmeyi göze alamayacağın parayla oynama. Kontrolü kaybettiğini hissedersen Yeşilay Danışmanlık Merkezi (YEDAM) <b>115</b> numaralı hattan ücretsiz destek verir.
@@ -220,260 +353,39 @@
 
 <nav>
   <button class="on" data-s="s-mac"><span>⚽</span>Maç</button>
-  <button data-s="s-oran"><span>🎯</span>Oran</button>
+  <button data-s="s-pro"><span>🧠</span>Pro Model</button>
   <button data-s="s-kupon"><span>🧾</span>Kupon</button>
-  <button data-s="s-vade"><span>📉</span>Uzun vade</button>
+  <button data-s="s-defter"><span>📒</span>Defter</button>
+  <button data-s="s-kasa"><span>💼</span>Kasa</button>
 </nav>
 <div class="toast" id="toast"></div>
 
+<script src="js/temel.js"></script>
+<script src="js/mac.js"></script>
+<script src="js/model.js"></script>
+<script src="js/defter.js"></script>
 <script>
-// ---------- yardımcılar ----------
-const $ = id => document.getElementById(id);
-const num = id => { const v = parseFloat(String($(id).value).replace(',', '.')); return isNaN(v) ? null : v; };
-const yuzde = (p, d = 1) => (p * 100).toFixed(d).replace('.', ',') + '%';
-const sayi = (x, d = 2) => x.toFixed(d).replace('.', ',');
-const tl = x => Math.round(x).toLocaleString('tr-TR') + ' TL';
-function toast(t){ const e=$('toast'); e.textContent=t; e.classList.add('on'); setTimeout(()=>e.classList.remove('on'),1600); }
-function sekme(id){
-  document.querySelectorAll('.sec').forEach(s=>s.classList.toggle('on', s.id===id));
-  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on', b.dataset.s===id));
-  window.scrollTo(0,0);
-}
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>sekme(b.dataset.s));
-window.geriTusu = () => { if(!$('s-mac').classList.contains('on')){ sekme('s-mac'); return true; } return false; };
-
-// Değer etiketi: beklenen getiri = ihtimal × oran − 1
-function degerEtiketi(p, oran){
-  if(!oran || oran <= 1) return '<span class="tag" style="color:var(--dim)">—</span>';
-  const ev = p * oran - 1;
-  if(ev > 0.03) return `<span class="tag t-ok">Değerli +${sayi(ev*100,0)}%</span>`;
-  if(ev > -0.03) return `<span class="tag t-mid">Nötr</span>`;
-  return `<span class="tag t-bad">Değersiz ${sayi(ev*100,0)}%</span>`;
-}
-
-// ---------- Poisson ----------
-function poisson(l, k){ let r = Math.exp(-l); for(let i=1;i<=k;i++) r *= l / i; return r; }
-function poissonOrnek(l){ const L=Math.exp(-l); let k=0, p=1; do{ k++; p*=Math.random(); } while(p > L); return k-1; }
-
-let sonMac = null;
-function macSim(){
-  const evAt=num('evAt'), evYe=num('evYe'), depAt=num('depAt'), depYe=num('depYe');
-  if([evAt,evYe,depAt,depYe].some(v=>v===null||v<0)){ toast('Gol ortalamalarını doldur'); return; }
-  // Beklenen gol: kendi hücum gücü ile rakibin savunma zaafının ortalaması
-  const lEv = Math.max(0.05,(evAt + depYe) / 2);
-  const lDep = Math.max(0.05,(depAt + evYe) / 2);
-  const M = 10; let p1=0,pX=0,p2=0,pU=0,pKG=0; const skor=[];
-  for(let i=0;i<=M;i++) for(let j=0;j<=M;j++){
-    const q = poisson(lEv,i) * poisson(lDep,j);
-    skor.push({i,j,q});
-    if(i>j) p1+=q; else if(i===j) pX+=q; else p2+=q;
-    if(i+j>=3) pU+=q;
-    if(i>0&&j>0) pKG+=q;
-  }
-  const top = p1+pX+p2; p1/=top; pX/=top; p2/=top; pU/=top; pKG/=top;
-  const pA = 1-pU, pKGy = 1-pKG;
-  let p15=0,p35=0; skor.forEach(s=>{ if(s.i+s.j>=2)p15+=s.q; if(s.i+s.j>=4)p35+=s.q; }); p15/=top; p35/=top;
-
-  // Monte Carlo: 10.000 maç oyna
-  const N=10000; let s1=0,sX=0,s2=0,sGol=0,maxFark=0,maxSkor='';
-  for(let n=0;n<N;n++){
-    const a=poissonOrnek(lEv), b=poissonOrnek(lDep);
-    if(a>b)s1++; else if(a===b)sX++; else s2++;
-    sGol+=a+b;
-    if(Math.abs(a-b)>maxFark){ maxFark=Math.abs(a-b); maxSkor=a+'-'+b; }
-  }
-
-  const evAd=$('evAd').value||'Ev Sahibi', depAd=$('depAd').value||'Deplasman';
-  const pazarlar = [
-    {ad:'1 ('+evAd+')', p:p1, o:num('o1')},
-    {ad:'X (Beraberlik)', p:pX, o:num('oX')},
-    {ad:'2 ('+depAd+')', p:p2, o:num('o2')},
-    {ad:'1.5 Üst', p:p15},
-    {ad:'2.5 Üst', p:pU, o:num('oU')},
-    {ad:'2.5 Alt', p:pA, o:num('oA')},
-    {ad:'3.5 Üst', p:p35},
-    {ad:'KG Var', p:pKG, o:num('oKG')},
-    {ad:'KG Yok', p:pKGy},
-  ];
-  sonMac = {ad: evAd+' - '+depAd, pazarlar};
-  $('macBaslik').textContent = evAd+' - '+depAd;
-  $('macBeklenen').innerHTML = `Beklenen gol: <b>${evAd} ${sayi(lEv)}</b> · <b>${depAd} ${sayi(lDep)}</b>`;
-  let h = '<tr><th>Bahis</th><th class="n">İhtimal</th><th class="n">Adil oran</th><th class="n">Durum</th></tr>';
-  pazarlar.forEach((m,k)=>{
-    h += `<tr><td>${m.ad}<div class="bar"><i style="width:${(m.p*100).toFixed(1)}%"></i></div></td>
-      <td class="n">${yuzde(m.p)}</td><td class="n">${sayi(1/m.p)}</td>
-      <td class="n">${m.o?degerEtiketi(m.p,m.o)+'<br>':''}<button class="sm" style="margin-top:4px;padding:4px 8px;font-size:12px" onclick="macKupona(${k})">+ Kupon</button></td></tr>`;
-  });
-  $('macTablo').innerHTML = h;
-  skor.sort((a,b)=>b.q-a.q);
-  $('skorlar').innerHTML = skor.slice(0,6).map(s=>`<div><b>${s.i} - ${s.j}</b><small>${yuzde(s.q/top)}</small></div>`).join('');
-  $('simOzet').innerHTML = `10.000 maçın <b>${s1.toLocaleString('tr-TR')}</b> tanesini ${evAd}, <b>${s2.toLocaleString('tr-TR')}</b> tanesini ${depAd} kazandı, <b>${sX.toLocaleString('tr-TR')}</b> tanesi berabere bitti. Maç başına ortalama <b>${sayi(sGol/N)}</b> gol atıldı. En sıra dışı sonuç: <b>${maxSkor}</b>.<br><br>Yani en olası sonuç bile her zaman gelmez. %${Math.round(p1*100)} ihtimal, 10 maçın yaklaşık ${10-Math.round(p1*10)} tanesinde tutmayacağı anlamına gelir.`;
-  $('macSonuc').classList.remove('hide');
-  kaydet();
-  setTimeout(()=>$('macSonuc').scrollIntoView({behavior:'smooth'}),50);
-}
-
-function macKupona(k){
-  if(!sonMac) return;
-  const m = sonMac.pazarlar[k];
-  const oran = m.o || +(1/m.p).toFixed(2);
-  kupon.push({ad: sonMac.ad+' · '+m.ad, oran, tahmin: +(m.p*100).toFixed(1)});
-  bacakCiz(); kaydet();
-  toast('Kupona eklendi ('+kupon.length+' maç)');
-}
-
-// ---------- ORAN ----------
-function oranHesap(){
-  const o=[num('r1'),num('rX'),num('r2')];
-  if(o.some(v=>!v||v<=1)){ toast('Üç oranı da 1\'den büyük gir'); return; }
-  const im = o.map(x=>1/x), top = im.reduce((a,b)=>a+b,0), marj = top-1;
-  const adl = ['1','X','2'];
-  let h = `<h2>Sonuç</h2><div class="big">
-    <div class="stat"><b class="${marj>0.08?'neg':''}">${yuzde(marj)}</b><small>Sitenin payı (marj)</small></div>
-    <div class="stat"><b>${tl(100*(1-marj/top))}</b><small>100 TL'nin uzun vadede ortalama geri dönüşü</small></div></div>
-    <table><tr><th>Sonuç</th><th class="n">Oran</th><th class="n">Görünen</th><th class="n">Gerçek</th><th class="n">Adil oran</th></tr>`;
-  o.forEach((x,i)=>{ const g=im[i]/top; h+=`<tr><td><b>${adl[i]}</b></td><td class="n">${sayi(x)}</td><td class="n">${yuzde(im[i])}</td><td class="n">${yuzde(g)}</td><td class="n">${sayi(1/g)}</td></tr>`; });
-  h += `</table><p class="hint" style="margin-top:10px">Üç ihtimalin toplamı %100 olmalıydı ama oranlardan <b>${yuzde(top)}</b> çıkıyor. Aradaki ${yuzde(marj)} sitenin kazancı. "Gerçek" sütunu bu pay çıkarılmış ihtimaldir.</p>`;
-  $('oranSonuc').innerHTML = h; $('oranSonuc').classList.remove('hide'); kaydet();
-}
-function tekCevir(){
-  const o=num('tekOran'), m=(num('tekMarj')||0)/100;
-  if(!o||o<=1){ $('tekSonuc').textContent='Oran 1\'den büyük olmalı.'; return; }
-  const g=1/o, gercek=g/(1+m);
-  $('tekSonuc').innerHTML = `<b>${sayi(o)}</b> oranı, görünürde <b>${yuzde(g)}</b> ihtimal demek. Site payı çıkınca gerçek ihtimal yaklaşık <b>${yuzde(gercek)}</b>. Yani bu bahis 10 denemede yaklaşık <b>${sayi(gercek*10,1)}</b> kez tutar.`;
-}
-
-// ---------- KUPON ----------
-let kupon = [];
-function bacakCiz(){
-  $('bacaklar').innerHTML = kupon.map((b,i)=>`<div class="leg">
-    <div><label>${i+1}. maç</label><input value="${(b.ad||'').replace(/"/g,'&quot;')}" placeholder="Maç / bahis" oninput="kupon[${i}].ad=this.value;kaydet()"></div>
-    <div><label>Oran</label><input type="number" step="0.01" inputmode="decimal" value="${b.oran??''}" oninput="kupon[${i}].oran=parseFloat(this.value.replace(',','.'));kaydet()"></div>
-    <div><label>Senin tahminin %</label><input type="number" step="0.1" inputmode="decimal" value="${b.tahmin??''}" placeholder="otomatik" oninput="kupon[${i}].tahmin=this.value===''?null:parseFloat(this.value.replace(',','.'));kaydet()"></div>
-    <button class="x" onclick="kupon.splice(${i},1);bacakCiz();kaydet()">×</button></div>`).join('')
-    || '<p class="hint">Kupon boş. "+ Maç ekle" ile başla.</p>';
-}
-function bacakEkle(){ kupon.push({ad:'',oran:1.80,tahmin:null}); bacakCiz(); kaydet(); }
-function kuponTemizle(){ kupon=[]; bacakCiz(); $('kuponSonuc').classList.add('hide'); kaydet(); }
-let sonKupon = null;
-function kuponHesap(){
-  const gecerli = kupon.filter(b=>b.oran>1);
-  if(!gecerli.length){ toast('En az bir maç ve oran gir'); return; }
-  const m=(num('kMarj')||0)/100, tutar=num('kTutar')||0;
-  let oran=1, p=1, satir='';
-  gecerli.forEach((b,i)=>{
-    const pi = (b.tahmin!=null && !isNaN(b.tahmin)) ? b.tahmin/100 : (1/b.oran)/(1+m);
-    oran*=b.oran; p*=pi;
-    satir+=`<tr><td>${b.ad||(i+1)+'. maç'}</td><td class="n">${sayi(b.oran)}</td><td class="n">${yuzde(pi)}</td><td class="n">${degerEtiketi(pi,b.oran)}</td></tr>`;
-  });
-  const ev = p*oran - 1, kazanc = tutar*oran, birIn = Math.round(1/p);
-  sonKupon = {oran, p};
-  const sinif = ev>0.03?'ok':(ev>-0.03?'mid':'bad');
-  const yorum = ev>0.03 ? 'Tahminlerin doğruysa bu kupon uzun vadede kâr ettirir. Ama tahmin ihtimallerini kendin girdiysen, onların gerçekçi olduğundan emin ol.'
-    : ev>-0.03 ? 'Bu kupon uzun vadede aşağı yukarı başa baş. Kazanırsan şanstır, kaybedersen de normal.'
-    : `Bu kupon uzun vadede <b>kaybettirir</b>. Her ${tl(100)} için ortalama ${tl(-ev*100)} kaybedersin.`;
-  $('kuponSonuc').innerHTML = `<h2>Kupon sonucu</h2><div class="big">
-    <div class="stat"><b>${sayi(oran)}</b><small>Toplam oran</small></div>
-    <div class="stat"><b>${yuzde(p, p<0.01?2:1)}</b><small>Tutma ihtimali</small></div>
-    <div class="stat"><b>${tl(kazanc)}</b><small>Tutarsa alacağın</small></div>
-    <div class="stat"><b class="${ev>=0?'pos':'neg'}">${ev>=0?'+':''}${tl(tutar*ev)}</b><small>Ortalama sonuç (bahis başına)</small></div></div>
-    <div class="msg ${sinif}">Bu kupon yaklaşık <b>${birIn.toLocaleString('tr-TR')} kuponda bir</b> tutar. ${yorum}</div>
-    <h3>Maç maç</h3><table><tr><th>Maç</th><th class="n">Oran</th><th class="n">İhtimal</th><th class="n">Durum</th></tr>${satir}</table>
-    <p class="hint" style="margin-top:10px">Kupona eklediğin her maç tutma ihtimalini düşürür ve sitenin payını katlar. Bu yüzden uzun kombine kuponlar en çok kaybettiren bahis türüdür.</p>
-    <button class="go" onclick="kupondanAl();sekme('s-vade')">Bu kuponu uzun vadede simüle et →</button>`;
-  $('kuponSonuc').classList.remove('hide'); kaydet();
-  setTimeout(()=>$('kuponSonuc').scrollIntoView({behavior:'smooth'}),50);
-}
-function kupondanAl(){
-  if(!sonKupon){ toast('Önce Kupon bölümünde analiz yap'); return; }
-  $('vOran').value = sonKupon.oran.toFixed(2);
-  $('vIht').value = (sonKupon.p*100).toFixed(2);
-  if(num('kTutar')) $('vTutar').value = num('kTutar');
-  toast('Kupon bilgileri alındı');
-}
-
-// ---------- UZUN VADE ----------
-function vadeSim(){
-  const kasa=num('vKasa'), tutar=num('vTutar'), oran=num('vOran'), p=(num('vIht')||0)/100, n=Math.min(2000,Math.round(num('vSayi')||0));
-  if(!kasa||!tutar||!oran||oran<=1||p<=0||p>=1||n<1){ toast('Tüm alanları doğru doldur'); return; }
-  const S=1000, sonlar=[], yollar=[], ornekSay=40;
-  let batan=0, karda=0, topYatir=0;
-  const adim = Math.max(1, Math.ceil(n/150));
-  const ortanca = []; const anlik = Array.from({length:Math.floor(n/adim)+1},()=>[]);
-  for(let s=0;s<S;s++){
-    let k=kasa, yatir=0; const yol=[k]; anlik[0].push(k);
-    for(let i=1;i<=n;i++){
-      if(k>=tutar){ k-=tutar; yatir+=tutar; if(Math.random()<p) k+=tutar*oran; }
-      if(i%adim===0){ anlik[i/adim].push(k); if(s<ornekSay) yol.push(k); }
+  document.querySelectorAll('nav button').forEach(b => b.onclick = () => sekme(b.dataset.s));
+  // Eski sürümden (1.x) kayıtları taşı
+  (function () {
+    const eski = depo.al('bahisSim', null);
+    if (eski) {
+      const a = depo.al('alanlar', {});
+      Object.keys(eski).forEach(k => { if (k !== 'kupon' && a[k] == null) a[k] = eski[k]; });
+      depo.koy('alanlar', a);
+      if (Array.isArray(eski.kupon) && !depo.al('kupon', null)) depo.koy('kupon', eski.kupon);
+      localStorage.removeItem('bahisSim');
     }
-    if(k<tutar) batan++;
-    if(k>kasa) karda++;
-    topYatir+=yatir; sonlar.push(k); if(s<ornekSay) yollar.push(yol);
-  }
-  anlik.forEach(a=>{ a.sort((x,y)=>x-y); ortanca.push(a[Math.floor(a.length/2)]); });
-  sonlar.sort((a,b)=>a-b);
-  const ort = sonlar.reduce((a,b)=>a+b,0)/S, med = sonlar[Math.floor(S/2)];
-  const ev = p*oran-1;
-  $('vadeStat').innerHTML = `
-    <div class="stat"><b class="${karda/S>=0.5?'pos':'neg'}">${yuzde(karda/S,0)}</b><small>Kârla bitirme ihtimali</small></div>
-    <div class="stat"><b class="${batan/S>0.1?'neg':''}">${yuzde(batan/S,0)}</b><small>Kasayı bitirme (batma) ihtimali</small></div>
-    <div class="stat"><b>${tl(med)}</b><small>Tipik son kasa (ortanca)</small></div>
-    <div class="stat"><b class="${ort>=kasa?'pos':'neg'}">${ort>=kasa?'+':''}${tl(ort-kasa)}</b><small>Ortalama kâr / zarar</small></div>
-    <div class="stat"><b>${tl(topYatir/S)}</b><small>Ortalama toplam yatırılan</small></div>
-    <div class="stat"><b>${tl(sonlar[Math.floor(S*0.95)])}</b><small>En şanslı %5'in kasası</small></div>`;
-  grafikCiz(yollar, ortanca, kasa);
-  // Kelly kriteri
-  const b=oran-1, f=(b*p-(1-p))/b;
-  let kh = `<h2>Kasa yönetimi</h2>`;
-  if(f<=0){
-    kh += `<div class="msg bad">Bu bahisin beklenen getirisi <b>${sayi(ev*100,1)}%</b>. Matematiksel olarak doğru miktar <b>0 TL</b>: bu bahis uzun vadede kaybettirir. Ne kadar küçük oynarsan o kadar yavaş kaybedersin, ama yine kaybedersin.</div>`;
-  } else {
-    const ceyrek=f/4;
-    kh += `<div class="msg ok">Bu bahisin beklenen getirisi <b>+${sayi(ev*100,1)}%</b>. Kelly yöntemine göre kasanın en fazla <b>${yuzde(f)}</b> kadarı yatırılmalı. Tahminlerdeki hata payı nedeniyle bunun dörtte biri önerilir: <b>${tl(kasa*ceyrek)}</b> (kasanın ${yuzde(ceyrek)} kadarı).</div>`;
-    if(tutar>kasa*f) kh += `<div class="msg bad">Şu an bahis başına ${tl(tutar)} yatırıyorsun. Bu, önerilenden fazla ve batma riskini artırır.</div>`;
-  }
-  kh += `<p class="hint" style="margin-top:10px">Kasa yönetiminin altın kuralı: tek bahise kasanın %1-%5'inden fazlasını koyma ve kayıpları kovalamak için tutarı artırma.</p>`;
-  $('kellyKart').innerHTML = kh;
-  $('vadeSonuc').classList.remove('hide'); kaydet();
-  setTimeout(()=>$('vadeSonuc').scrollIntoView({behavior:'smooth'}),50);
-}
-function grafikCiz(yollar, ortanca, kasa){
-  const c=$('grafik'), g=c.getContext('2d'), W=c.width, H=c.height, pl=58, pr=12, pt=14, pb=30;
-  g.clearRect(0,0,W,H);
-  let mx=kasa*1.2; yollar.forEach(y=>y.forEach(v=>{ if(v>mx) mx=v; })); ortanca.forEach(v=>{ if(v>mx) mx=v; });
-  const n=ortanca.length-1, X=i=>pl+(W-pl-pr)*i/Math.max(1,n), Y=v=>pt+(H-pt-pb)*(1-v/mx);
-  g.font='20px system-ui'; g.fillStyle='#9BB8AD'; g.strokeStyle='#1c4038'; g.lineWidth=1;
-  for(let k=0;k<=4;k++){ const v=mx*k/4, y=Y(v); g.beginPath(); g.moveTo(pl,y); g.lineTo(W-pr,y); g.stroke();
-    g.fillText(v>=1000?Math.round(v/1000)+'b':Math.round(v), 4, y+6); }
-  g.fillText('Bahis sayısı →', W-150, H-6);
-  g.lineWidth=1.5;
-  yollar.forEach(y=>{ g.strokeStyle= y[y.length-1]>kasa?'rgba(61,220,132,.35)':'rgba(255,107,107,.28)'; g.beginPath(); y.forEach((v,i)=>i?g.lineTo(X(i),Y(v)):g.moveTo(X(i),Y(v))); g.stroke(); });
-  g.setLineDash([8,6]); g.strokeStyle='#EAF4EF'; g.lineWidth=1.5; g.beginPath(); g.moveTo(pl,Y(kasa)); g.lineTo(W-pr,Y(kasa)); g.stroke(); g.setLineDash([]);
-  g.strokeStyle='#F5B841'; g.lineWidth=4; g.beginPath(); ortanca.forEach((v,i)=>i?g.lineTo(X(i),Y(v)):g.moveTo(X(i),Y(v))); g.stroke();
-}
-
-// ---------- toplamdan ortalama ----------
-function toplamdan(p){
-  const mac=num(p+'Mac'), at=num(p+'AtT'), ye=num(p+'YeT'), out=$(p+'Sonuc');
-  if(mac===null||at===null||ye===null){ out.className='tsonuc'; out.textContent='Üç kutuyu doldurunca ortalamalar yukarıya otomatik yazılır.'; return; }
-  if(mac<=0||at<0||ye<0){ out.className='tsonuc bad'; out.textContent='Maç sayısı 0\'dan büyük, goller 0 veya daha fazla olmalı.'; return; }
-  const oAt=at/mac, oYe=ye/mac;
-  $(p+'At').value=oAt.toFixed(2); $(p+'Ye').value=oYe.toFixed(2);
-  [p+'At',p+'Ye'].forEach(id=>{ $(id).classList.add('flash'); setTimeout(()=>$(id).classList.remove('flash'),700); });
-  out.className='tsonuc ok';
-  out.innerHTML=`✓ Attığı: ${at} ÷ ${mac} = <b>${sayi(oAt)}</b> · Yediği: ${ye} ÷ ${mac} = <b>${sayi(oYe)}</b>`+(mac<5?'<br><span style="color:var(--mid)">⚠ 5 maçtan az veri, sonuç yanıltıcı olabilir.</span>':'');
-  kaydet();
-}
-
-// ---------- kayıt ----------
-const alanlar=['evMac','evAtT','evYeT','depMac','depAtT','depYeT','evAd','evAt','evYe','depAd','depAt','depYe','o1','oX','o2','oU','oA','oKG','r1','rX','r2','tekOran','tekMarj','kTutar','kMarj','vKasa','vTutar','vOran','vIht','vSayi'];
-function kaydet(){ try{ const d={kupon}; alanlar.forEach(a=>d[a]=$(a).value); localStorage.setItem('bahisSim',JSON.stringify(d)); }catch(e){} }
-function yukle(){ try{ const d=JSON.parse(localStorage.getItem('bahisSim')||'null'); if(!d) return;
-  alanlar.forEach(a=>{ if(d[a]!=null) $(a).value=d[a]; }); if(Array.isArray(d.kupon)) kupon=d.kupon; }catch(e){} }
-alanlar.forEach(a=>$(a).addEventListener('change',kaydet));
-yukle();
-if(!kupon.length) kupon=[{ad:'1. maç',oran:1.80,tahmin:null},{ad:'2. maç',oran:1.80,tahmin:null},{ad:'3. maç',oran:1.80,tahmin:null},{ad:'4. maç',oran:1.80,tahmin:null}];
-bacakCiz(); tekCevir(); ['ev','dep'].forEach(p=>{ if(num(p+'Mac')!==null) toplamdan(p); });
+  })();
+  alanlariYukle();
+  kupon = depo.al('kupon', null) || [{ ad: '1. maç', oran: 1.80, tahmin: null }, { ad: '2. maç', oran: 1.80, tahmin: null }, { ad: '3. maç', oran: 1.80, tahmin: null }, { ad: '4. maç', oran: 1.80, tahmin: null }];
+  defter = depo.al('defter', []);
+  cokluBahis = depo.al('coklu', null) || [{ ad: 'Bahis A', oran: 2.10, p: 52 }, { ad: 'Bahis B', oran: 1.95, p: 55 }];
+  bacakCiz(); tekCevir(); cokluCiz();
+  ['ev', 'dep'].forEach(p => { if (num(p + 'Mac') !== null) toplamdan(p); });
+  $('fTarih').value = bugunStr();
+  proBaslat(); defterCiz(); kellyOneri();
+  window.sekmeAcildi = id => { if (id === 's-defter') defterCiz(); };
 </script>
 </body>
 </html>
