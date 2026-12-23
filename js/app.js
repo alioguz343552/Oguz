@@ -24,6 +24,7 @@ function parse(s){const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d
 function shift(s,n){const d=parse(s);d.setDate(d.getDate()+n);return ymd(d)}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmtG=g=>g>=1000?fmt(g/1000,2)+' kg':fmt(Math.max(0,Math.round(g)))+' g';
 const fmt=(n,d=0)=>(+n).toLocaleString('tr-TR',{maximumFractionDigits:d,minimumFractionDigits:d});
 const sgn=(n,d=1,u=' kg')=>(n>0?'+':n<0?'−':'')+fmt(Math.abs(n),d)+u;
 const day=k=>{const d=S.days[k]||(S.days[k]={foods:[],walks:[]});d.foods||(d.foods=[]);d.walks||(d.walks=[]);return d};
@@ -75,7 +76,7 @@ async function connect(){
 /* ---------- calculations ---------- */
 function weightOn(k){let w=null;for(const x of S.weights){if(x.d<=k)w=x.kg}return w??S.weights[0]?.kg??null}
 function bmr(kg){const p=S.profile;if(!kg||!p.cm||!p.age)return null;return 10*kg+6.25*p.cm-5*p.age+(p.sex==='k'?-161:5)}
-function walkKcal(w,kg){if(w.km>0)return 0.5*kg*w.km;return Math.max(0,(w.met||3.8)-1)*kg*(w.min/60)}
+function walkKcal(w,kg){const st=(w.st||0)*kg*0.00057;if(w.km>0)return Math.max(0.5*kg*w.km,st);return Math.max((Math.max(0,(w.met||3.8)-1))*kg*(w.min/60),st)}
 function stepKcal(n,kg){return n*kg*0.00057}
 function dailyTarget(kg){
   const b=bmr(kg);if(b==null)return null;
@@ -189,7 +190,7 @@ function heroStats(c){
   const walkKm=d.walks.reduce((a,w)=>a+(w.km||0),0)+(live&&timer.gps?timer.km:0);
   const stepKm=(c.steps||0)*cm*0.415/100000,km=Math.max(walkKm,stepKm);
   $('hsKm').textContent=(km<1?fmt(Math.round(km*1000))+' m':fmt(km,km<10?2:1)+' km');
-  $('hsKmSub').textContent=[c.steps?fmt(c.steps)+' adım':'',d.walks.length?d.walks.length+' yürüyüş':'',live?'yürüyorsun':''].filter(Boolean).join(' · ')||'henüz yürümedin';
+  $('hsKmSub').textContent=[c.steps?fmt(c.steps)+' adım':'',d.walks.length&&!live?d.walks.length+' yürüyüş':'',live?'bu yürüyüş ≈ '+fmtG(liveWalk().g):''].filter(Boolean).join(' · ')||'henüz yürümedin';
   const base=weightOn(cur),first=S.weights[0]?.kg;
   if(base){
     const est=base+(c.ok?c.g/1000:0),lost=first!=null?first-est:0;
@@ -197,7 +198,8 @@ function heroStats(c){
     $('hsKg').textContent=fmt(Math.abs(lost),Math.abs(lost)<10?1:0)+' kg';
     $('hsKg').className=lost>=0.05?'good':lost<-0.05?'gain':'';
     const g=c.ok?Math.round(c.g):0;
-    $('hsKgSub').textContent='başlangıçtan beri'+(c.ok&&g?` · ${cur===today()?'bugün':'o gün'} ${g>0?'+':'−'}${Math.abs(g)>=1000?fmt(Math.abs(g)/1000,2)+' kg':fmt(Math.abs(g))+' g'}`:'');
+    const mg=c.walk?c.walk/KCAL_KG*1000:0;
+    $('hsKgSub').textContent='başlangıçtan beri'+(c.ok&&g?` · ${cur===today()?'bugün':'o gün'} ${g>0?'+':'−'}${Math.abs(g)>=1000?fmt(Math.abs(g)/1000,2)+' kg':fmt(Math.abs(g))+' g'}`:'')+(mg>=1?`, hareketin payı −${fmtG(mg)}`:'');
   }else{$('hsKgL').textContent='Verdiğin kilo';$('hsKg').textContent='–';$('hsKg').className='';$('hsKgSub').textContent='kilonu gir'}
   drawRoute(d,live);
 }
@@ -348,7 +350,7 @@ function renderMove(c){
   }else if(motion.on)info=motion.seen?'Adımlar kendiliğinden sayılıyor. Uygulama açık kalmalı.':'Adım sensörü bekleniyor…';
   else info=motion.fail||'Adım sensörü açılıyor…';
   $('stInfo').textContent=info;$('stBtn').hidden=!btn;$('stBtn').textContent=btn;
-  $('wlist').innerHTML=d.walks.length?d.walks.map((x,i)=>`<li><span class="n">${fmt(x.min)} dk${x.km?' · '+fmt(x.km,1)+' km':''}</span><span class="mut">${esc(x.t||'')}</span><span class="k">${fmt(walkKcal(x,kg))} kcal</span><button class="x" data-w="${i}" aria-label="Yürüyüşü sil">×</button></li>`).join(''):'<li class="mut">Henüz yürüyüş yok.</li>';
+  $('wlist').innerHTML=d.walks.length?d.walks.map((x,i)=>`<li><span class="n">${fmt(x.min)} dk${x.km?' · '+fmt(x.km,1)+' km':''}</span><span class="mut">${esc(x.t||'')}</span><span class="k">${fmt(walkKcal(x,kg))} kcal · ≈ ${fmtG(walkKcal(x,kg)/KCAL_KG*1000)}</span><button class="x" data-w="${i}" aria-label="Yürüyüşü sil">×</button></li>`).join(''):'<li class="mut">Henüz yürüyüş yok.</li>';
   $('wtot').textContent=fmt(c.walk)+' kcal';
 }
 $('wlist').addEventListener('click',e=>{const b=e.target.closest('[data-w]');if(b){day(cur).walks.splice(+b.dataset.w,1);persist(cur);render()}});
@@ -410,10 +412,15 @@ function addRoutePoint(t,pt){
   if(l&&haversine({lat:l[0],lon:l[1]},pt)<0.008)return;
   r.push(p);if(r.length>600)t.route=r.filter((_,i)=>i%2===0||i===r.length-1);
 }
+// phone app: a native service keeps recording the route with the screen off
+const NT=!!(NA&&NA.canTrack);
 function startWalk(saved){
-  timer=saved||{start:Date.now(),km:0,last:null,gps:false,route:[]};
+  timer=saved||{start:Date.now(),km:0,last:null,gps:false,route:[],st0:day(today()).steps||0};
   try{localStorage.setItem(TK,JSON.stringify(timer))}catch(e){}
-  if(navigator.geolocation){
+  if(NT){
+    try{NA.startTrack(!saved)}catch(e){}
+    timer.poll=setInterval(pullTrack,2000);
+  }else if(navigator.geolocation){
     try{
       timer.watch=navigator.geolocation.watchPosition(p=>{
         if(!timer||p.coords.accuracy>40)return;
@@ -421,31 +428,50 @@ function startWalk(saved){
         if(timer.last){const d=haversine(timer.last,pt);if(d>0.005&&d<0.5)timer.km+=d}
         timer.last=pt;timer.gps=true;
         addRoutePoint(timer,pt);if(cur===today())heroStats(calc(cur));
-        try{localStorage.setItem(TK,JSON.stringify({...timer,watch:undefined,iv:undefined}))}catch(e){}
+        saveTimer();
       },()=>{},{enableHighAccuracy:true,maximumAge:5000});
     }catch(e){}
   }
   $('tbtn').textContent='Bitir ve kaydet';$('tbtn').className='pri';
   timer.iv=setInterval(tick,1000);tick();render();
 }
+function saveTimer(){try{localStorage.setItem(TK,JSON.stringify({...timer,watch:undefined,iv:undefined,poll:undefined}))}catch(e){}}
+function pullTrack(){
+  if(!timer)return;
+  let t;try{t=JSON.parse(NA.trackState())}catch(e){return}
+  if(!t||!t.start)return;
+  const n=(t.route||[]).length,changed=n!==(timer.route||[]).length;
+  timer.km=t.km||0;timer.route=t.route||[];timer.gps=!!t.gps;
+  if(changed){saveTimer();if(cur===today())heroStats(calc(cur))}
+}
+// calories and grams of fat this walk burned so far
+function liveWalk(){
+  const s=(Date.now()-timer.start)/1000,kg=weightOn(today())||70;
+  const st=Math.max(0,(day(today()).steps||0)-(timer.st0||0));
+  const kcal=Math.max(timer.gps&&timer.km>0?0.5*kg*timer.km:2.8*kg*s/3600,stepKcal(st,kg));
+  return {s,kcal,g:kcal/KCAL_KG*1000,st};
+}
 function tick(){
   if(!timer)return;
-  const s=Math.floor((Date.now()-timer.start)/1000);
+  const w=liveWalk(),s=Math.floor(w.s);
   $('tclock').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
-  const kg=weightOn(today())||70,live=timer.gps&&timer.km>0?0.5*kg*timer.km:2.8*kg*s/3600;
-  $('tinfo').textContent=(timer.gps?fmt(timer.km,2)+' km · ':'')+'~'+fmt(live)+' kcal yakıldı';
+  $('tinfo').textContent=(timer.gps?fmt(timer.km,2)+' km · ':'')+'~'+fmt(w.kcal)+' kcal · bu yürüyüşle ≈ '+fmtG(w.g)+' yağ yaktın';
   if(cur===today()&&s%5===0)heroStats(calc(cur));
 }
 function stopWalk(){
-  clearInterval(timer.iv);
+  clearInterval(timer.iv);clearInterval(timer.poll);
   if(timer.watch!=null)try{navigator.geolocation.clearWatch(timer.watch)}catch(e){}
+  if(NT){try{const t=JSON.parse(NA.stopTrack());if(t&&t.start){timer.km=t.km||0;timer.route=t.route||[];timer.gps=!!t.gps}}catch(e){}}
+  const lw=liveWalk();
   const min=Math.max(1,Math.round((Date.now()-timer.start)/60000)),k=today();
   const w={min,km:timer.gps?+timer.km.toFixed(2):0,met:3.8,t:new Date(timer.start).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})};
+  if(lw.st)w.st=lw.st;
   if(timer.route&&timer.route.length>1)w.r=timer.route;
   day(k).walks.push(w);
   timer=null;try{localStorage.removeItem(TK)}catch(e){}
   $('tbtn').textContent='Yürüyüşü başlat';$('tbtn').className='rec';
-  $('tclock').textContent='00:00';$('tinfo').textContent=`${min} dakikalık yürüyüş kaydedildi.`;
+  const kg=weightOn(k)||70,kcal=walkKcal(w,kg);
+  $('tclock').textContent='00:00';$('tinfo').textContent=`${min} dakikalık yürüyüş kaydedildi${w.km?', '+fmt(w.km,1)+' km':''}: ~${fmt(kcal)} kcal, ≈ ${fmtG(kcal/KCAL_KG*1000)} yağ yaktın.`;
   cur=k;persist(k);render();
 }
 $('tbtn').addEventListener('click',()=>timer?stopWalk():startWalk());

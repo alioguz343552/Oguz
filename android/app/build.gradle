@@ -8,8 +8,8 @@ android {
         applicationId 'com.oguz.kilotakibi'
         minSdk 26
         targetSdk 35
-        versionCode 9
-        versionName '2.5'
+        versionCode 10
+        versionName '2.6'
     }
 
     // İmza bilgileri depoda tutulmaz: android/keystore.properties dosyasından okunur.

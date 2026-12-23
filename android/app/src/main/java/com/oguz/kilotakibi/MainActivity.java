@@ -44,7 +44,8 @@ import java.nio.charset.StandardCharsets;
 import java.util.concurrent.TimeUnit;
 
 public class MainActivity extends AppCompatActivity implements SensorEventListener {
-    private static final int REQ_STEPS = 1, REQ_LOC = 2, REQ_NOTIF = 3;
+    private static final int REQ_STEPS = 1, REQ_LOC = 2, REQ_NOTIF = 3, REQ_TRACK = 4;
+    private int pendingTrack = 0;
     private WebView web;
     private SensorManager sensors;
     private Sensor stepSensor;
@@ -121,6 +122,13 @@ public class MainActivity extends AppCompatActivity implements SensorEventListen
         else askBatteryOnce();
     }
 
+    /** Android 13+: yürüyüş bildirimi görünsün diye bildirim izni (verilmezse kayıt yine çalışır). */
+    void askNotif() {
+        if (Build.VERSION.SDK_INT >= 33 &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)
+            ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.POST_NOTIFICATIONS}, REQ_NOTIF);
+    }
+
     /** Pil kısıtlaması kalkarsa telefon adım okumasını arka planda durdurmaz. */
     boolean batteryOk() {
         if (Build.VERSION.SDK_INT < 23) return true;
@@ -176,6 +184,10 @@ public class MainActivity extends AppCompatActivity implements SensorEventListen
         super.onRequestPermissionsResult(code, p, r);
         boolean ok = r.length > 0 && r[0] == PackageManager.PERMISSION_GRANTED;
         if (code == REQ_STEPS && ok) { onResume(); askBatteryOnce(); }
+        if (code == REQ_TRACK) {
+            if (ok && pendingTrack > 0) { WalkTracker.start(this, pendingTrack == 2); askNotif(); }
+            pendingTrack = 0;
+        }
         if (code == REQ_LOC && geoCallback != null) { geoCallback.invoke(geoOrigin, ok, false); geoCallback = null; }
     }
 
@@ -217,6 +229,20 @@ public class MainActivity extends AppCompatActivity implements SensorEventListen
         @JavascriptInterface public boolean permitted() { return hasStepPermission(MainActivity.this); }
         @JavascriptInterface public void requestPermission() { runOnUiThread(MainActivity.this::askSteps); }
         @JavascriptInterface public String history() { return StepStore.history(MainActivity.this); }
+        @JavascriptInterface public boolean canTrack() { return true; }
+        /** Yürüyüş kaydı: izin yoksa önce konum izni istenir, sonra servis başlar. */
+        @JavascriptInterface public void startTrack(boolean reset) {
+            runOnUiThread(() -> {
+                if (WalkTracker.hasLocation(MainActivity.this)) { WalkTracker.start(MainActivity.this, reset); askNotif(); }
+                else {
+                    pendingTrack = reset ? 2 : 1;
+                    ActivityCompat.requestPermissions(MainActivity.this,
+                        new String[]{Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION}, REQ_TRACK);
+                }
+            });
+        }
+        @JavascriptInterface public String trackState() { return WalkTracker.state(MainActivity.this); }
+        @JavascriptInterface public String stopTrack() { return WalkTracker.stop(MainActivity.this); }
         @JavascriptInterface public boolean batteryOk() { return MainActivity.this.batteryOk(); }
         @JavascriptInterface public void askBattery() { runOnUiThread(MainActivity.this::askBattery); }
         @JavascriptInterface public void setSteps(String day, int steps) {
