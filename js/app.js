@@ -150,6 +150,7 @@ function renderToday(c,isToday){
     $('hbig').textContent='–';$('hbig').className='big';$('hsub').textContent='Profilini doldur, hesap başlasın.';
     $('tgtInfo').textContent='';['tEat','tMove','tLeft'].forEach(i=>$(i).textContent='–');
   }
+  heroStats(c);
   // steps tile
   const pc=Math.min(100,(c.steps||0)/STEP_GOAL*100);
   $('qSteps').textContent=fmt(c.steps||0);$('qStepBar').style.width=pc+'%';$('qStepBar').className=pc>=100?'done':'';
@@ -181,6 +182,51 @@ function avatarUpdate(c){
   Avatar.set({f:bf(show/m),hs:Math.min(1.06,Math.max(.84,cm/185)),f0:avMode!=='start'&&first&&Math.abs(first-show)>=.3?bf(first/m):null,
     mood:c.ok?(c.g<0?1:c.g>150?-1:0):0,walking:!!timer,look:S.profile.look||{}});
   $('avl').innerHTML=`<b>${fmt(show,1)} kg</b>${esc(label)}`;
+}
+// next to the character: today's distance, weight lost so far, today's route
+function heroStats(c){
+  const d=day(cur),cm=S.profile.cm||175,live=timer&&cur===today();
+  const walkKm=d.walks.reduce((a,w)=>a+(w.km||0),0)+(live&&timer.gps?timer.km:0);
+  const stepKm=(c.steps||0)*cm*0.415/100000,km=Math.max(walkKm,stepKm);
+  $('hsKm').textContent=(km<1?fmt(Math.round(km*1000))+' m':fmt(km,km<10?2:1)+' km');
+  $('hsKmSub').textContent=[c.steps?fmt(c.steps)+' adım':'',d.walks.length?d.walks.length+' yürüyüş':'',live?'yürüyorsun':''].filter(Boolean).join(' · ')||'henüz yürümedin';
+  const base=weightOn(cur),first=S.weights[0]?.kg;
+  if(base){
+    const est=base+(c.ok?c.g/1000:0),lost=first!=null?first-est:0;
+    $('hsKgL').textContent=lost<-0.05?'Aldığın kilo':'Verdiğin kilo';
+    $('hsKg').textContent=fmt(Math.abs(lost),Math.abs(lost)<10?1:0)+' kg';
+    $('hsKg').className=lost>=0.05?'good':lost<-0.05?'gain':'';
+    const g=c.ok?Math.round(c.g):0;
+    $('hsKgSub').textContent='başlangıçtan beri'+(c.ok&&g?` · ${cur===today()?'bugün':'o gün'} ${g>0?'+':'−'}${Math.abs(g)>=1000?fmt(Math.abs(g)/1000,2)+' kg':fmt(Math.abs(g))+' g'}`:'');
+  }else{$('hsKgL').textContent='Verdiğin kilo';$('hsKg').textContent='–';$('hsKg').className='';$('hsKgSub').textContent='kilonu gir'}
+  drawRoute(d,live);
+}
+function drawRoute(d,live){
+  const routes=d.walks.filter(w=>w.r&&w.r.length>1).map(w=>({r:w.r,live:false}));
+  if(live&&timer.route&&timer.route.length)routes.push({r:timer.route,live:true});
+  const svg=$('hrouteSvg'),cap=$('hrouteCap');
+  const grid='<path class="grid" d="M33 0V100M66 0V100M0 33H100M0 66H100"/>';
+  if(!routes.length){
+    svg.innerHTML=grid+`<text class="none" x="50" y="46" text-anchor="middle">${live?'konum':'rota'}</text><text class="none" x="50" y="60" text-anchor="middle">${live?'bekleniyor…':'yok'}</text>`;
+    cap.textContent=live?'GPS aranıyor':'Yürüyüşü başlat';return;
+  }
+  // flat projection, fitted into the box with equal scale on both axes
+  const all=routes.flatMap(x=>x.r),lat0=all.reduce((a,p)=>a+p[0],0)/all.length,kx=Math.cos(lat0*Math.PI/180);
+  const xy=p=>[p[1]*kx,-p[0]];
+  const pts=all.map(xy),xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
+  const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  const span=Math.max(x1-x0,y1-y0,0.0004),sc=80/span,ox=50-(x0+x1)/2*sc,oy=50-(y0+y1)/2*sc;
+  const P=p=>{const [x,y]=xy(p);return (x*sc+ox).toFixed(1)+','+(y*sc+oy).toFixed(1)};
+  let h=grid;
+  routes.forEach((x,i)=>{
+    const last=i===routes.length-1;
+    h+=`<polyline class="rt${last?'':' old'}" points="${x.r.map(P).join(' ')}"/>`;
+    if(last){const [sx,sy]=P(x.r[0]).split(','),[ex,ey]=P(x.r[x.r.length-1]).split(',');
+      h+=`<circle class="st" cx="${sx}" cy="${sy}" r="4"/><circle class="en${x.live?' live':''}" cx="${ex}" cy="${ey}" r="5"/>`}
+  });
+  svg.innerHTML=h;
+  let m=0;for(const x of routes)for(let i=1;i<x.r.length;i++)m+=haversine({lat:x.r[i-1][0],lon:x.r[i-1][1]},{lat:x.r[i][0],lon:x.r[i][1]})*1000;
+  cap.textContent=(live?'Canlı':routes.length>1?routes.length+' rota':'Rota')+' · '+(m>=1000?fmt(m/1000,1)+' km':fmt(Math.round(m))+' m');
 }
 $('avmode').addEventListener('click',e=>{
   const b=e.target.closest('[data-m]');if(!b)return;avMode=b.dataset.m;
@@ -320,8 +366,14 @@ if(NA){setInterval(syncNative,3000);document.addEventListener('visibilitychange'
 // live walk: stopwatch, plus GPS distance where allowed
 const TK=KEY+'-walk';
 function haversine(a,b){const R=6371,r=x=>x*Math.PI/180,dl=r(b.lat-a.lat),dn=r(b.lon-a.lon);const h=Math.sin(dl/2)**2+Math.cos(r(a.lat))*Math.cos(r(b.lat))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+// route: a point every ~8 m, at most 600 points (every other one is dropped when full)
+function addRoutePoint(t,pt){
+  const r=t.route||(t.route=[]),p=[+pt.lat.toFixed(5),+pt.lon.toFixed(5)],l=r[r.length-1];
+  if(l&&haversine({lat:l[0],lon:l[1]},pt)<0.008)return;
+  r.push(p);if(r.length>600)t.route=r.filter((_,i)=>i%2===0||i===r.length-1);
+}
 function startWalk(saved){
-  timer=saved||{start:Date.now(),km:0,last:null,gps:false};
+  timer=saved||{start:Date.now(),km:0,last:null,gps:false,route:[]};
   try{localStorage.setItem(TK,JSON.stringify(timer))}catch(e){}
   if(navigator.geolocation){
     try{
@@ -330,6 +382,7 @@ function startWalk(saved){
         const pt={lat:p.coords.latitude,lon:p.coords.longitude};
         if(timer.last){const d=haversine(timer.last,pt);if(d>0.005&&d<0.5)timer.km+=d}
         timer.last=pt;timer.gps=true;
+        addRoutePoint(timer,pt);if(cur===today())heroStats(calc(cur));
         try{localStorage.setItem(TK,JSON.stringify({...timer,watch:undefined,iv:undefined}))}catch(e){}
       },()=>{},{enableHighAccuracy:true,maximumAge:5000});
     }catch(e){}
@@ -343,12 +396,15 @@ function tick(){
   $('tclock').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
   const kg=weightOn(today())||70,live=timer.gps&&timer.km>0?0.5*kg*timer.km:2.8*kg*s/3600;
   $('tinfo').textContent=(timer.gps?fmt(timer.km,2)+' km · ':'')+'~'+fmt(live)+' kcal yakıldı';
+  if(cur===today()&&s%5===0)heroStats(calc(cur));
 }
 function stopWalk(){
   clearInterval(timer.iv);
   if(timer.watch!=null)try{navigator.geolocation.clearWatch(timer.watch)}catch(e){}
   const min=Math.max(1,Math.round((Date.now()-timer.start)/60000)),k=today();
-  day(k).walks.push({min,km:timer.gps?+timer.km.toFixed(2):0,met:3.8,t:new Date(timer.start).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})});
+  const w={min,km:timer.gps?+timer.km.toFixed(2):0,met:3.8,t:new Date(timer.start).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})};
+  if(timer.route&&timer.route.length>1)w.r=timer.route;
+  day(k).walks.push(w);
   timer=null;try{localStorage.removeItem(TK)}catch(e){}
   $('tbtn').textContent='Yürüyüşü başlat';$('tbtn').className='rec';
   $('tclock').textContent='00:00';$('tinfo').textContent=`${min} dakikalık yürüyüş kaydedildi.`;

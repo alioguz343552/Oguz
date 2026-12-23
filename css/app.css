@@ -134,4 +134,23 @@ details summary{cursor:pointer;margin-top:12px;font-size:14px;color:var(--mut);m
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(88px + env(safe-area-inset-bottom));background:var(--hi);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;z-index:20;max-width:90vw}
 @media(prefers-reduced-motion:no-preference){.meter i,.prog i{transition:width .4s}}
 .linkbtn{border:0;background:none;color:var(--red);padding:0;min-height:40px;margin:2px 0 8px;text-decoration:underline;font-weight:600}
-.hint{position:absolute;top:14px;right:16px;font-size:12px;opacity:.55}
+.hint{position:absolute;top:2px;right:0;font-size:12px;opacity:.55}
+/* walk distance, weight lost and route next to the character */
+.stagewrap{position:relative}
+.hstats{position:absolute;left:0;top:22px;display:flex;flex-direction:column;gap:14px;pointer-events:none;max-width:42%}
+.hs span{display:block;font-size:12px;opacity:.7;line-height:1.2}
+.hs b{display:block;font-family:"Inter Tight",sans-serif;font-size:24px;line-height:1.15;letter-spacing:-.01em}
+.hs b.good{color:var(--go)}.hs b.gain{color:var(--red)}
+.hs small{display:block;font-size:12px;opacity:.7;line-height:1.3}
+.hroute{position:absolute;right:0;bottom:6px;width:100px;border-radius:14px;padding:6px 6px 4px;color:inherit;text-decoration:none;
+  background:color-mix(in srgb,currentColor 9%,transparent);border:1px solid color-mix(in srgb,currentColor 18%,transparent)}
+.hroute svg{display:block;width:100%;aspect-ratio:1}
+.hroute span{display:block;font-size:11px;line-height:1.3;opacity:.8;text-align:center;margin-top:2px}
+.hroute .rt{fill:none;stroke:var(--red);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.hroute .rt.old{stroke:currentColor;opacity:.45}
+.hroute .st{fill:var(--go)}.hroute .en{fill:var(--red);stroke:currentColor;stroke-width:1.5}
+.hroute .live{animation:pulse 1.4s ease-in-out infinite}
+.hroute .grid{stroke:currentColor;opacity:.12;stroke-width:1;vector-effect:non-scaling-stroke}
+.hroute .none{fill:currentColor;opacity:.55;font-size:11px;font-family:Inter,system-ui,sans-serif}
+@keyframes pulse{50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.hroute .live{animation:none}}

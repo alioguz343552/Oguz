@@ -30,8 +30,18 @@
 <!-- BUGÜN -->
 <section class="view" id="v-bugun" data-title="Bugün">
   <div class="hero">
-    <div class="stage" id="stage"></div>
-    <div class="hint">Parmağınla çevirebilirsin</div>
+    <div class="stagewrap">
+      <div class="stage" id="stage"></div>
+      <div class="hint">Parmağınla çevirebilirsin</div>
+      <div class="hstats" aria-live="polite">
+        <div class="hs"><span>Bugün yürüdüğün</span><b id="hsKm">0 km</b><small id="hsKmSub"></small></div>
+        <div class="hs"><span id="hsKgL">Verdiğin kilo</span><b id="hsKg">–</b><small id="hsKgSub"></small></div>
+      </div>
+      <a class="hroute" id="hroute" href="#hareket" aria-label="Bugünkü yürüyüş rotan">
+        <svg id="hrouteSvg" viewBox="0 0 100 100" aria-hidden="true"></svg>
+        <span id="hrouteCap">Rota</span>
+      </a>
+    </div>
     <div class="seg" id="avmode" role="group" aria-label="Karakterin hangi hali">
       <button data-m="start">Başlangıç</button><button data-m="now" aria-pressed="true">Bugün</button><button data-m="future">30 gün sonra</button>
     </div>

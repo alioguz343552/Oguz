@@ -2,7 +2,7 @@
 
 Kilo ve boyunu gir; yediklerinin kalorisi otomatik bulunur, adımların sayılır, suyunu işaretlersin. Uygulama tahmini aldığın ya da verdiğin kiloyu anlık gösterir ve hedef kilona göre günlük kalori hedefi hesaplar. Ekrandaki 3D erkek karakter yerinde döner (parmakla da çevrilir); vücudu boyuna ve kilona göre şekillenir, her gün kilona göre değişir.
 
-Bölümler: **Bugün** (karakter, kalori, adım, su, tartı), **Yemek** (öğünlere göre), **Hareket** (adım sayacı, yürüyüş), **Geçmiş** (kilo grafiği, son 7 gün), **Profil** (hedef, karakter görünümü, hatırlatmalar, yedekleme).
+Bölümler: **Bugün** (karakter; yanında bugün yürüdüğün mesafe, verdiğin kilo ve yürüyüş rotan; kalori, adım, su, tartı), **Yemek** (öğünlere göre), **Hareket** (adım sayacı, yürüyüş), **Geçmiş** (kilo grafiği, son 7 gün), **Profil** (hedef, karakter görünümü, hatırlatmalar, yedekleme).
 
 ## Android'e kurma
 
