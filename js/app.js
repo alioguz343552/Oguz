@@ -343,7 +343,8 @@ function renderMove(c){
   if(NA){
     if(!NA.available())info='Bu telefonda adım sensörü yok. Yürüyüşleri aşağıdan kaydet.';
     else if(!NA.permitted()){info='Adımları saymak için "Fiziksel aktivite" izni gerekiyor.';btn='İzin ver'}
-    else info=`Telefonun adım sensörü sayıyor, uygulama kapalıyken de. Hedef ${fmt(STEP_GOAL)} adım.`;
+    else if(NA.batteryOk&&!NA.batteryOk()){info='Adımların her gün doğru güne yazılması için telefonun bu uygulamayı arka planda uyutmaması gerekiyor.';btn='Pil kısıtlamasını kaldır'}
+    else info=`Adımlar her gün kendiliğinden sayılır ve o güne yazılır, uygulama kapalıyken de. Hedef ${fmt(STEP_GOAL)} adım.`;
   }else if(motion.on)info=motion.seen?'Adımlar kendiliğinden sayılıyor. Uygulama açık kalmalı.':'Adım sensörü bekleniyor…';
   else info=motion.fail||'Adım sensörü açılıyor…';
   $('stInfo').textContent=info;$('stBtn').hidden=!btn;$('stBtn').textContent=btn;
@@ -396,7 +397,8 @@ $('stFixForm').addEventListener('submit',e=>{
   if(NA&&NA.setSteps)try{NA.setSteps(cur,n)}catch(e){}
   $('stFix').open=false;$('stFixN').value='';render();toast('Adım sayısı düzeltildi');
 });
-$('stBtn').addEventListener('click',()=>{if(NA){NA.requestPermission();setTimeout(render,1500);setTimeout(render,6000)}});
+$('stBtn').addEventListener('click',()=>{if(!NA)return;if(NA.permitted()&&NA.askBattery)NA.askBattery();else NA.requestPermission();setTimeout(render,1500);setTimeout(render,6000)});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&NA)render()});
 if(NA){setInterval(syncNative,3000);document.addEventListener('visibilitychange',syncNative)}
 
 // live walk: stopwatch, plus GPS distance where allowed

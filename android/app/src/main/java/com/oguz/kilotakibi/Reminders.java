@@ -54,7 +54,7 @@ public class Reminders extends BroadcastReceiver {
     @Override
     public void onReceive(Context ctx, Intent intent) {
         String a = intent.getAction();
-        if (Intent.ACTION_BOOT_COMPLETED.equals(a) || Intent.ACTION_MY_PACKAGE_REPLACED.equals(a)) { schedule(ctx); return; }
+        if (Intent.ACTION_BOOT_COMPLETED.equals(a) || Intent.ACTION_MY_PACKAGE_REPLACED.equals(a)) { schedule(ctx); DayEnd.schedule(ctx); return; }
         boolean water = "kilo.su".equals(a);
         if (water) {
             int h = Calendar.getInstance().get(Calendar.HOUR_OF_DAY);

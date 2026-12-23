@@ -12,6 +12,8 @@ import android.hardware.SensorManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.provider.Settings;
+import android.os.PowerManager;
 import android.webkit.GeolocationPermissions;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
@@ -113,8 +115,34 @@ public class MainActivity extends AppCompatActivity implements SensorEventListen
             ExistingPeriodicWorkPolicy.KEEP,
             new PeriodicWorkRequest.Builder(StepWorker.class, 15, TimeUnit.MINUTES).build());
         Reminders.schedule(this);
+        DayEnd.schedule(this);
 
         if (stepSensor != null && !hasStepPermission(this)) askSteps();
+        else askBatteryOnce();
+    }
+
+    /** Pil kısıtlaması kalkarsa telefon adım okumasını arka planda durdurmaz. */
+    boolean batteryOk() {
+        if (Build.VERSION.SDK_INT < 23) return true;
+        PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
+        return pm == null || pm.isIgnoringBatteryOptimizations(getPackageName());
+    }
+
+    void askBattery() {
+        if (batteryOk() || Build.VERSION.SDK_INT < 23) return;
+        try {
+            startActivity(new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + getPackageName())));
+        } catch (Exception e) {
+            try { startActivity(new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)); } catch (Exception ignored) { }
+        }
+    }
+
+    private void askBatteryOnce() {
+        if (stepSensor == null || batteryOk()) return;
+        android.content.SharedPreferences p = getSharedPreferences("steps", MODE_PRIVATE);
+        if (p.getBoolean("askedBattery", false)) return;
+        p.edit().putBoolean("askedBattery", true).apply();
+        askBattery();
     }
 
     private void askSteps() {
@@ -147,7 +175,7 @@ public class MainActivity extends AppCompatActivity implements SensorEventListen
     public void onRequestPermissionsResult(int code, @NonNull String[] p, @NonNull int[] r) {
         super.onRequestPermissionsResult(code, p, r);
         boolean ok = r.length > 0 && r[0] == PackageManager.PERMISSION_GRANTED;
-        if (code == REQ_STEPS && ok) onResume();
+        if (code == REQ_STEPS && ok) { onResume(); askBatteryOnce(); }
         if (code == REQ_LOC && geoCallback != null) { geoCallback.invoke(geoOrigin, ok, false); geoCallback = null; }
     }
 
@@ -189,6 +217,8 @@ public class MainActivity extends AppCompatActivity implements SensorEventListen
         @JavascriptInterface public boolean permitted() { return hasStepPermission(MainActivity.this); }
         @JavascriptInterface public void requestPermission() { runOnUiThread(MainActivity.this::askSteps); }
         @JavascriptInterface public String history() { return StepStore.history(MainActivity.this); }
+        @JavascriptInterface public boolean batteryOk() { return MainActivity.this.batteryOk(); }
+        @JavascriptInterface public void askBattery() { runOnUiThread(MainActivity.this::askBattery); }
         @JavascriptInterface public void setSteps(String day, int steps) {
             if (day != null && day.matches("\\d{4}-\\d{2}-\\d{2}")) StepStore.set(MainActivity.this, day, steps);
             StepWidget.updateAll(MainActivity.this);
