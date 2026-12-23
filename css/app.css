@@ -142,15 +142,30 @@ details summary{cursor:pointer;margin-top:12px;font-size:14px;color:var(--mut);m
 .hs b{display:block;font-family:"Inter Tight",sans-serif;font-size:24px;line-height:1.15;letter-spacing:-.01em}
 .hs b.good{color:var(--go)}.hs b.gain{color:var(--red)}
 .hs small{display:block;font-size:12px;opacity:.7;line-height:1.3}
-.hroute{position:absolute;right:0;bottom:6px;width:100px;border-radius:14px;padding:6px 6px 4px;color:inherit;text-decoration:none;
+.hroute{position:absolute;right:0;bottom:6px;width:104px;min-height:0;border-radius:14px;padding:5px 5px 3px;color:inherit;font-weight:400;
   background:color-mix(in srgb,currentColor 9%,transparent);border:1px solid color-mix(in srgb,currentColor 18%,transparent)}
-.hroute svg{display:block;width:100%;aspect-ratio:1}
-.hroute span{display:block;font-size:11px;line-height:1.3;opacity:.8;text-align:center;margin-top:2px}
-.hroute .rt{fill:none;stroke:var(--red);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
-.hroute .rt.old{stroke:currentColor;opacity:.45}
-.hroute .st{fill:var(--go)}.hroute .en{fill:var(--red);stroke:currentColor;stroke-width:1.5}
-.hroute .live{animation:pulse 1.4s ease-in-out infinite}
-.hroute .grid{stroke:currentColor;opacity:.12;stroke-width:1;vector-effect:non-scaling-stroke}
-.hroute .none{fill:currentColor;opacity:.55;font-size:11px;font-family:Inter,system-ui,sans-serif}
+.hroute span{display:block;font-size:11px;line-height:1.3;opacity:.85;text-align:center;margin-top:3px}
+/* street map with the route drawn on top */
+.map{position:relative;overflow:hidden;aspect-ratio:1;border-radius:10px;background:#e9e5dc;color:#222}
+.map.big{aspect-ratio:auto;height:min(62vh,520px);margin:8px 0 6px}
+.map .tl{position:absolute;width:256px;height:256px;max-width:none;user-select:none;-webkit-user-drag:none}
+.map svg{position:absolute;inset:0;width:100%;height:100%}
+.map .grid{stroke:#000;opacity:.08;stroke-width:1}
+.map .rt{fill:none;stroke:#e8251a;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.map.big .rt{stroke-width:6}
+.map .rt.halo{stroke:#fff;stroke-width:7;opacity:.9}.map.big .rt.halo{stroke-width:10}
+.map .rt.old{stroke:#2e6f8e}
+.map .st{fill:#0f7a3d;stroke:#fff;stroke-width:2}.map .en{fill:#e8251a;stroke:#fff;stroke-width:2}
+.map .live{animation:pulse 1.4s ease-in-out infinite}
+.map .none{fill:#333;font-size:11px;font-family:Inter,system-ui,sans-serif}
+.map .cr{position:absolute;right:2px;bottom:1px;font-size:8px;line-height:1;color:#333;background:rgb(255 255 255/.7);padding:1px 2px;border-radius:3px}
+.attr{font-size:13px;color:var(--mut);margin:0}
+.row.between{justify-content:space-between;align-items:center}
 @keyframes pulse{50%{opacity:.35}}
 @media (prefers-reduced-motion:reduce){.hroute .live{animation:none}}
+
+.wmove{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+.wmove th{font-size:13px;font-weight:600;color:var(--mut);text-align:right;padding:4px 0 6px}
+.wmove td{text-align:right;padding:9px 0;border-top:1px solid var(--line)}
+.wmove th:first-child,.wmove td:first-child{text-align:left}
+.wmove td+td,.wmove th+th{padding-left:8px}

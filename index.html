@@ -37,10 +37,10 @@
         <div class="hs"><span>Bugün yürüdüğün</span><b id="hsKm">0 km</b><small id="hsKmSub"></small></div>
         <div class="hs"><span id="hsKgL">Verdiğin kilo</span><b id="hsKg">–</b><small id="hsKgSub"></small></div>
       </div>
-      <a class="hroute" id="hroute" href="#hareket" aria-label="Bugünkü yürüyüş rotan">
-        <svg id="hrouteSvg" viewBox="0 0 100 100" aria-hidden="true"></svg>
+      <button class="hroute" id="hroute" type="button" aria-label="Yürüyüş rotanı haritada büyük göster">
+        <div class="map" id="hmap"></div>
         <span id="hrouteCap">Rota</span>
-      </a>
+      </button>
     </div>
     <div class="seg" id="avmode" role="group" aria-label="Karakterin hangi hali">
       <button data-m="start">Başlangıç</button><button data-m="now" aria-pressed="true">Bugün</button><button data-m="future">30 gün sonra</button>
@@ -151,6 +151,11 @@
     <h2>Son 7 gün</h2>
     <div class="week" id="week"></div>
     <p class="mut" id="weekNote"></p>
+  </div>
+  <div class="card">
+    <h2>Her günün hareketi</h2>
+    <table class="wmove" id="weekMove"></table>
+    <p class="mut">Adımlar her gün otomatik kaydedilir; yakılan kalori adımlarından ve yürüyüşlerinden hesaplanır. Önceki günlerin ayrıntısı için üstteki oklarla o güne git.</p>
   </div>
 </section>
 
@@ -264,6 +269,15 @@
     <h2 id="cfT">Emin misin?</h2>
     <p id="cfMsg"></p>
     <div class="row end"><button id="cfNo">Vazgeç</button><button class="rec" id="cfYes">Evet</button></div>
+  </div>
+</div>
+
+<div class="sheet" id="mapSheet" hidden>
+  <div class="sheetin" role="dialog" aria-modal="true" aria-labelledby="mpT">
+    <div class="row between"><h2 id="mpT">Yürüyüş rotan</h2><button id="mpClose">Kapat</button></div>
+    <p class="mut" id="mpInfo"></p>
+    <div class="map big" id="bigmap"></div>
+    <p class="attr">Harita © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> katkıcıları. Harita için internet gerekir.</p>
   </div>
 </div>
 

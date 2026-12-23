@@ -201,33 +201,62 @@ function heroStats(c){
   }else{$('hsKgL').textContent='Verdiğin kilo';$('hsKg').textContent='–';$('hsKg').className='';$('hsKgSub').textContent='kilonu gir'}
   drawRoute(d,live);
 }
-function drawRoute(d,live){
-  const routes=d.walks.filter(w=>w.r&&w.r.length>1).map(w=>({r:w.r,live:false}));
+function dayRoutes(d,live){
+  const routes=d.walks.filter(w=>w.r&&w.r.length>1).map(w=>({r:w.r,live:false,t:w.t,min:w.min}));
   if(live&&timer.route&&timer.route.length)routes.push({r:timer.route,live:true});
-  const svg=$('hrouteSvg'),cap=$('hrouteCap');
-  const grid='<path class="grid" d="M33 0V100M66 0V100M0 33H100M0 66H100"/>';
-  if(!routes.length){
-    svg.innerHTML=grid+`<text class="none" x="50" y="46" text-anchor="middle">${live?'konum':'rota'}</text><text class="none" x="50" y="60" text-anchor="middle">${live?'bekleniyor…':'yok'}</text>`;
-    cap.textContent=live?'GPS aranıyor':'Yürüyüşü başlat';return;
-  }
-  // flat projection, fitted into the box with equal scale on both axes
-  const all=routes.flatMap(x=>x.r),lat0=all.reduce((a,p)=>a+p[0],0)/all.length,kx=Math.cos(lat0*Math.PI/180);
-  const xy=p=>[p[1]*kx,-p[0]];
-  const pts=all.map(xy),xs=pts.map(p=>p[0]),ys=pts.map(p=>p[1]);
-  const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
-  const span=Math.max(x1-x0,y1-y0,0.0004),sc=80/span,ox=50-(x0+x1)/2*sc,oy=50-(y0+y1)/2*sc;
-  const P=p=>{const [x,y]=xy(p);return (x*sc+ox).toFixed(1)+','+(y*sc+oy).toFixed(1)};
-  let h=grid;
-  routes.forEach((x,i)=>{
-    const last=i===routes.length-1;
-    h+=`<polyline class="rt${last?'':' old'}" points="${x.r.map(P).join(' ')}"/>`;
-    if(last){const [sx,sy]=P(x.r[0]).split(','),[ex,ey]=P(x.r[x.r.length-1]).split(',');
-      h+=`<circle class="st" cx="${sx}" cy="${sy}" r="4"/><circle class="en${x.live?' live':''}" cx="${ex}" cy="${ey}" r="5"/>`}
-  });
-  svg.innerHTML=h;
-  let m=0;for(const x of routes)for(let i=1;i<x.r.length;i++)m+=haversine({lat:x.r[i-1][0],lon:x.r[i-1][1]},{lat:x.r[i][0],lon:x.r[i][1]})*1000;
-  cap.textContent=(live?'Canlı':routes.length>1?routes.length+' rota':'Rota')+' · '+(m>=1000?fmt(m/1000,1)+' km':fmt(Math.round(m))+' m');
+  return routes;
 }
+function routeMeters(routes){let m=0;for(const x of routes)for(let i=1;i<x.r.length;i++)m+=haversine({lat:x.r[i-1][0],lon:x.r[i-1][1]},{lat:x.r[i][0],lon:x.r[i][1]})*1000;return m}
+const fmtM=m=>m>=1000?fmt(m/1000,1)+' km':fmt(Math.round(m))+' m';
+// street map (OpenStreetMap tiles, Web Mercator) with the routes drawn on top
+function drawMap(el,routes,live,big){
+  const W=el.clientWidth||100,H=el.clientHeight||W;
+  if(!routes.length){
+    el.innerHTML=`<svg viewBox="0 0 ${W} ${H}"><path class="grid" d="M${W/3} 0V${H}M${W*2/3} 0V${H}M0 ${H/3}H${W}M0 ${H*2/3}H${W}"/><text class="none" x="${W/2}" y="${H/2-4}" text-anchor="middle">${live?'konum':'rota'}</text><text class="none" x="${W/2}" y="${H/2+10}" text-anchor="middle">${live?'bekleniyor…':'yok'}</text></svg>`;
+    return;
+  }
+  const merc=(p,z)=>{const n=256*2**z,la=p[0]*Math.PI/180;return[(p[1]+180)/360*n,(1-Math.log(Math.tan(la)+1/Math.cos(la))/Math.PI)/2*n]};
+  const all=routes.flatMap(x=>x.r);
+  let z=big?18:17;
+  for(;z>2;z--){const ps=all.map(p=>merc(p,z)),xs=ps.map(p=>p[0]),ys=ps.map(p=>p[1]);
+    if(Math.max(...xs)-Math.min(...xs)<=W*.8&&Math.max(...ys)-Math.min(...ys)<=H*.8)break}
+  const ps=all.map(p=>merc(p,z)),xs=ps.map(p=>p[0]),ys=ps.map(p=>p[1]);
+  const ox=(Math.min(...xs)+Math.max(...xs))/2-W/2,oy=(Math.min(...ys)+Math.max(...ys))/2-H/2,n=2**z;
+  let h='';
+  for(let ty=Math.floor(oy/256);ty<=Math.floor((oy+H)/256);ty++)for(let tx=Math.floor(ox/256);tx<=Math.floor((ox+W)/256);tx++){
+    if(ty<0||ty>=n)continue;const x=((tx%n)+n)%n;
+    h+=`<img class="tl" alt="" loading="lazy" decoding="async" src="https://tile.openstreetmap.org/${z}/${x}/${ty}.png" style="left:${(tx*256-ox).toFixed(1)}px;top:${(ty*256-oy).toFixed(1)}px">`;
+  }
+  const P=p=>{const q=merc(p,z);return (q[0]-ox).toFixed(1)+','+(q[1]-oy).toFixed(1)};
+  let sv='';
+  routes.forEach((x,i)=>{
+    const last=i===routes.length-1,pts=x.r.map(P).join(' ');
+    sv+=`<polyline class="rt halo" points="${pts}"/><polyline class="rt${last?'':' old'}" points="${pts}"/>`;
+  });
+  const lr=routes[routes.length-1].r,[sx,sy]=P(lr[0]).split(','),[ex,ey]=P(lr[lr.length-1]).split(','),r=big?7:4;
+  sv+=`<circle class="st" cx="${sx}" cy="${sy}" r="${r}"/><circle class="en${routes[routes.length-1].live?' live':''}" cx="${ex}" cy="${ey}" r="${r+1}"/>`;
+  el.innerHTML=h+`<svg viewBox="0 0 ${W} ${H}">${sv}</svg>`+(big?'':'<span class="cr">© OSM</span>');
+  el.querySelectorAll('img').forEach(i=>i.onerror=()=>i.remove()); // offline: just the plain background
+}
+function drawRoute(d,live){
+  const routes=dayRoutes(d,live);
+  drawMap($('hmap'),routes,live,false);
+  $('hrouteCap').textContent=!routes.length?(live?'GPS aranıyor':'Yürüyüşü başlat'):(live?'Canlı':routes.length>1?routes.length+' rota':'Rota')+' · '+fmtM(routeMeters(routes));
+  if(!$('mapSheet').hidden)openMap(true);
+}
+function openMap(refresh){
+  const live=!!(timer&&cur===today()),routes=dayRoutes(day(cur),live);
+  if(!routes.length&&!refresh){location.hash='#hareket';return}
+  $('mapSheet').hidden=false;
+  const when=cur===today()?'Bugün':parse(cur).toLocaleDateString('tr-TR',{day:'numeric',month:'long'});
+  $('mpInfo').textContent=`${when} · ${routes.length} yürüyüş · ${fmtM(routeMeters(routes))}`+(live?' · şu an yürüyorsun':'')+(routes.length>1?' · kırmızı: son yürüyüş':'');
+  drawMap($('bigmap'),routes,live,true);
+  if(!refresh)$('mpClose').focus();
+}
+$('hroute').addEventListener('click',()=>openMap(false));
+$('mpClose').addEventListener('click',()=>{$('mapSheet').hidden=true;$('hroute').focus()});
+$('mapSheet').addEventListener('click',e=>{if(e.target===$('mapSheet'))$('mapSheet').hidden=true});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('mapSheet').hidden)$('mapSheet').hidden=true});
 $('avmode').addEventListener('click',e=>{
   const b=e.target.closest('[data-m]');if(!b)return;avMode=b.dataset.m;
   $('avmode').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));
@@ -443,6 +472,13 @@ function renderHistory(){
   const p=projection();
   $('weekNote').textContent=(logged.length?`Kalori girdiğin ${logged.length} günde ortalama ${fmt(logged.reduce((a,v)=>a+v.eat,0)/logged.length)} kcal yedin. `:'Bu hafta yemek kaydı yok. ')+
     `Haftalık toplam ${fmt(steps)} adım.`+(p?` Böyle devam edersen 30 gün sonra yaklaşık ${fmt(p.kg,1)} kg olursun.`:'')+' Kesikli çizgi günlük hedefin.';
+  // movement per day: steps, distance and calories burned by moving
+  const cm=S.profile.cm||175;
+  $('weekMove').innerHTML='<tr><th>Gün</th><th>Adım</th><th>Mesafe</th><th>Yakılan</th></tr>'+days.slice().reverse().map(k=>{
+    const c=calc(k),d=day(k),km=Math.max(d.walks.reduce((a,w)=>a+(w.km||0),0),(c.steps||0)*cm*0.415/100000);
+    const nm=k===today()?'Bugün':parse(k).toLocaleDateString('tr-TR',{weekday:'short',day:'numeric',month:'short'});
+    return `<tr><td>${nm}</td><td>${c.steps?fmt(c.steps):'–'}</td><td>${km?fmtM(km*1000):'–'}</td><td>${c.walk?fmt(c.walk)+' kcal':'–'}</td></tr>`;
+  }).join('');
   if(!$('v-gecmis').hidden)drawChart();
 }
 function drawChart(){
