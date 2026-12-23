@@ -169,3 +169,6 @@ details summary{cursor:pointer;margin-top:12px;font-size:14px;color:var(--mut);m
 .wmove td{text-align:right;padding:9px 0;border-top:1px solid var(--line)}
 .wmove th:first-child,.wmove td:first-child{text-align:left}
 .wmove td+td,.wmove th+th{padding-left:8px}
+.fix{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+.fix summary{cursor:pointer;color:var(--mut);font-size:14px;min-height:32px;display:flex;align-items:center}
+.fix form{margin-top:8px}

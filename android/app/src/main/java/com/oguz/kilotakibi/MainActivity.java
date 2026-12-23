@@ -189,6 +189,10 @@ public class MainActivity extends AppCompatActivity implements SensorEventListen
         @JavascriptInterface public boolean permitted() { return hasStepPermission(MainActivity.this); }
         @JavascriptInterface public void requestPermission() { runOnUiThread(MainActivity.this::askSteps); }
         @JavascriptInterface public String history() { return StepStore.history(MainActivity.this); }
+        @JavascriptInterface public void setSteps(String day, int steps) {
+            if (day != null && day.matches("\\d{4}-\\d{2}-\\d{2}")) StepStore.set(MainActivity.this, day, steps);
+            StepWidget.updateAll(MainActivity.this);
+        }
 
         @JavascriptInterface public void exportBackup(String json, String name) {
             pendingBackup = json;

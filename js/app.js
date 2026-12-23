@@ -389,6 +389,13 @@ async function startMotion(){
   motion.fail='Bu ekranda adım sensörüne erişilemiyor. Telefon uygulamasında adımlar kendiliğinden sayılır.';render();
 }
 setInterval(()=>{if(motion.dirty){motion.dirty=false;persist(today());if(cur===today())render()}},1500);
+$('stFixForm').addEventListener('submit',e=>{
+  e.preventDefault();
+  const n=Math.round(+$('stFixN').value);if(!($('stFixN').value!==''&&n>=0&&n<=100000)){$('stFixN').focus();return}
+  day(cur).steps=n;persist(cur);
+  if(NA&&NA.setSteps)try{NA.setSteps(cur,n)}catch(e){}
+  $('stFix').open=false;$('stFixN').value='';render();toast('Adım sayısı düzeltildi');
+});
 $('stBtn').addEventListener('click',()=>{if(NA){NA.requestPermission();setTimeout(render,1500);setTimeout(render,6000)}});
 if(NA){setInterval(syncNative,3000);document.addEventListener('visibilitychange',syncNative)}
 
