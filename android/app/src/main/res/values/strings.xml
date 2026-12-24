@@ -1,0 +1,11 @@
+<resources>
+    <string name="app_name">Sayaç</string>
+    <string name="aciklama">Sayaç diğer uygulamaların üstünde durur.\n+ tuşu artırır, ↺ sıfırlar, ✕ kapatır.\nParmağınla sürükleyerek yerini değiştir.</string>
+    <string name="izin_gerekli">Önce izin gerekiyor: açılan ekranda Sayaç için “Diğer uygulamaların üzerinde göster” iznini aç, sonra geri dön.</string>
+    <string name="izin_ver">İzin ver</string>
+    <string name="sayaci_ac">Sayacı aç</string>
+    <string name="calisiyor">Sayaç açık</string>
+    <string name="artir">Artır</string>
+    <string name="sifirla">Sıfırla</string>
+    <string name="kapat">Kapat</string>
+</resources>
