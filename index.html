@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sayaç</title>
+<style>
+  body { margin: 0; min-height: 100vh; background: #eef1f4; font-family: system-ui, sans-serif; }
+  #sayac {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 9999;
+    display: flex; align-items: center; justify-content: center; gap: 12px;
+    padding: 12px; background: #17212b; color: #fff;
+  }
+  #sayi { min-width: 2ch; text-align: center; font-size: 44px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  button {
+    min-height: 48px; padding: 0 16px; border: 0; border-radius: 10px;
+    font: inherit; font-size: 16px; color: #fff; background: #3a4a5a; cursor: pointer;
+    touch-action: manipulation;
+  }
+  #artir { padding: 0 28px; font-size: 20px; font-weight: 700; color: #10210f; background: #7ddc6f; }
+  button:active { filter: brightness(.85); }
+  button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+</style>
+</head>
+<body>
+<div id="sayac">
+  <span id="sayi" aria-live="polite">0</span>
+  <button id="artir">Bas</button>
+  <button id="sifirla">Sıfırla</button>
+  <button id="ustte" hidden>Üstte tut</button>
+</div>
+<script>
+  const [sayac, sayi, artir, sifirla, ustte] =
+    ['sayac', 'sayi', 'artir', 'sifirla', 'ustte'].map(id => document.getElementById(id));
+
+  let n = 0;
+  try { n = Number(localStorage.getItem('sayac')) || 0; } catch {}
+
+  function ayarla(yeni) {
+    n = yeni;
+    sayi.textContent = n;
+    try { localStorage.setItem('sayac', n); } catch {}
+  }
+  artir.onclick = () => ayarla(n + 1);
+  sifirla.onclick = () => ayarla(0);
+  ayarla(n);
+
+  // Bilgisayarda Chrome/Edge: sayacı diğer pencerelerin üstünde duran küçük pencereye taşır.
+  if ('documentPictureInPicture' in window && window === window.top) {
+    ustte.hidden = false;
+    ustte.onclick = async () => {
+      const pencere = await documentPictureInPicture.requestWindow({ width: 340, height: 80 });
+      pencere.document.head.append(document.querySelector('style').cloneNode(true));
+      pencere.document.body.append(sayac);
+      ustte.hidden = true;
+      pencere.addEventListener('pagehide', () => {
+        document.body.prepend(sayac);
+        ustte.hidden = false;
+      });
+    };
+  }
+</script>
+</body>
+</html>
