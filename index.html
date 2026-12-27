@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="tr"><head><meta charset="utf-8">
 <title>Ok bulmacası çözücü</title>
-<meta name="claude:search" content="Ok kaçırma bulmacası için çözücü. Oyunun ekran görüntüsü yüklenir, sayfa okları tanır ve hangi okun hangi sırayla çıkacağını tahtada gösterir. Bir oka dokununca onu çıkarmak için gereken en kısa hamle listesi çıkar. Krem tahta, mavi vurgu. Arrow puzzle solver, arrows escape helper.">
+<meta name="claude:search" content="Ok kaçırma bulmacası için çözücü. Oyunun ekran görüntüsü yüklenir, sayfa okları tanır ve hangi okun hangi sırayla çıkacağını tahtada gösterir. Bütün hamleler numaralı olarak tek seferde görünür, istenirse baştan sona oynatılır. Bir oka dokununca onu çıkarmak için gereken en kısa hamle listesi çıkar. Krem tahta, mavi vurgu. Arrow puzzle solver, arrows escape helper.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap">
 <style>
@@ -32,14 +32,14 @@ footer{padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));display:gr
 <div id="cubuk"><i></i></div>
 <p id="durum" aria-live="polite">Örnek açılıyor…</p>
 <div class="sira"><button id="geri">Geri al</button><button id="ileri">Çıktı, sonraki</button></div>
-<div class="sira ek"><button id="buyut">Yakınlaştır</button><button id="cevir" hidden>Yönü ters çevir</button><button id="hepsi" hidden>Tüm çözüme dön</button><button id="bastan">Baştan</button></div>
+<div class="sira ek"><button id="tum">Hepsini göster</button><button id="oynat">Oynat</button><button id="buyut">Yakınlaştır</button><button id="cevir" hidden>Yönü ters çevir</button><button id="hepsi" hidden>Tüm çözüme dön</button><button id="bastan">Baştan</button></div>
 </footer>
 <script src="cozucu.js"></script><script src="ornek.js"></script>
 <script>{
 const $ = i => document.getElementById(i), cv = $('tahta'), kutu = $('kutu'), g = cv.getContext('2d');
 const AD = { '0,1': 'sağa', '0,-1': 'sola', '1,0': 'aşağı', '-1,0': 'yukarı' }, ANAHTAR = 'ok-cozucu-1';
 const MAVI = '#0f7fdc', INK = '#3a2406', SOLUK = '#b9a88a';
-let oklar = [], cikan = [], hedef = null, buyuk = false, plan = [], engel = [], takili = false, mesaj = '', ornek = false;
+let oklar = [], cikan = [], hedef = null, buyuk = false, plan = [], engel = [], takili = false, mesaj = '', ornek = false, tumu = false, saat = 0;
 let min = [0, 0], boy = [1, 1], h = 10, anim = 0;
 
 const kaydet = () => { try { localStorage.setItem(ANAHTAR, JSON.stringify({ oklar, cikan, ornek })); } catch {} };
@@ -71,7 +71,7 @@ function yerlestir() {
   if (!oklar.length) a = b = c = d = 0;
   min = [a - 1, b - 1]; boy = [c - a + 2, d - b + 2];
   h = Math.min(kutu.clientWidth / boy[1], kutu.clientHeight / boy[0], 44);
-  if (buyuk) h = Math.max(24, h * 2);
+  if (buyuk) h = Math.max(tumu ? 30 : 24, h * 2);
   const k = devicePixelRatio || 1;
   cv.style.width = boy[1] * h + 'px'; cv.style.height = boy[0] * h + 'px';
   cv.width = Math.round(boy[1] * h * k); cv.height = Math.round(boy[0] * h * k);
@@ -90,7 +90,7 @@ function ciz(kayan) {
   const yok = new Set(cikan), ilk = plan[0];
   g.fillStyle = '#e0cfae';
   for (let r = 1; r < boy[0]; r++) for (let c = 1; c < boy[1]; c++) { g.beginPath(); g.arc(c * h, r * h, h * .07, 0, 7); g.fill(); }
-  const yakin = new Set(plan.slice(0, 5));
+  const gor = plan.slice(0, tumu ? plan.length : 5), taban = hedef === null ? cikan.length : 0, yakin = new Set(plan.slice(0, 5));
   oklar.forEach((o, i) => { if (!yok.has(i) && !yakin.has(i) && i !== hedef) okCiz(o.yol, yonu(o), hedef !== null && !plan.includes(i) ? SOLUK : INK, h * .2); });
   for (const i of [...yakin].slice(1)) if (i !== hedef) okCiz(oklar[i].yol, yonu(oklar[i]), INK, h * .2);
   if (hedef !== null && !yok.has(hedef) && hedef !== ilk) okCiz(oklar[hedef].yol, yonu(oklar[hedef]), '#e0601f', h * .3);
@@ -102,10 +102,10 @@ function ciz(kayan) {
     okCiz(o.yol, y, MAVI, h * .36);
   }
   if (kayan) okCiz(kayan.yol, yonu(kayan), MAVI, h * .36);
-  else plan.slice(0, 5).forEach((i, n) => { // sıradaki 5 hamlenin numarası, okun kuyruğunda
+  else gor.map((i, n) => [i, n]).reverse().forEach(([i, n]) => { // hamle numarası, okun kuyruğunda
     const [x, y] = N(oklar[i].yol[0]), q = Math.max(7.5, h * .5);
     g.beginPath(); g.arc(x, y, q, 0, 7); g.fillStyle = n ? '#cfe7fb' : MAVI; g.fill();
-    g.fillStyle = n ? INK : '#fff'; g.font = `700 ${q * 1.35}px Rubik,sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(n + 1, x, y + 1);
+    g.fillStyle = n ? INK : '#fff'; g.font = `700 ${q * [1.35, 1.35, 1.2, .98][String(n + 1 + taban).length]}px Rubik,sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(n + 1 + taban, x, y + 1);
   });
 }
 function yaz() {
@@ -114,6 +114,8 @@ function yaz() {
     if (!oklar.length) t = 'Oyunun ekran görüntüsünü yükle.';
     else if (hedef !== null && takili) t = 'Turuncu ok bu haliyle çıkamıyor. Oku yanlış yönde okuduysam yönünü çevir.';
     else if (!o) t = takili ? `Kalan ${oklar.length - cikan.length} ok birbirini kilitliyor. Büyük olasılıkla bir ok yanlış okundu: yanlış olana dokunup yönünü çevir.` : 'Tahta bitti, tüm oklar çıktı!';
+    else if (saat) t = `Oynatılıyor: ${cikan.length} / ${oklar.length} ok çıktı.`;
+    else if (tumu) t = `Çözümün tamamı: ${cikan.length + 1} numaradan ${cikan.length + plan.length} numaraya sırayla dokun. Tahtayı kaydırarak gez.${takili ? ' Dikkat: numarasız oklar çözülemedi, yanlış okunmuş olabilir.' : ''}`;
     else {
       t = `Mavi oka dokun, ${AD[yonu(o)]} çıkacak. `;
       t += hedef !== null ? (plan.length > 1 ? `Turuncu ok için ${plan.length} hamle var.` : 'Seçtiğin ok şimdi çıkabilir.') : `${cikan.length + 1}. hamle, toplam ${oklar.length}.`;
@@ -124,6 +126,7 @@ function yaz() {
   $('durum').textContent = t;
   $('ileri').disabled = !o; $('geri').disabled = $('bastan').disabled = !cikan.length;
   $('cevir').hidden = $('hepsi').hidden = hedef === null;
+  $('tum').textContent = tumu ? 'Adım adım' : 'Hepsini göster'; $('oynat').textContent = saat ? 'Durdur' : 'Oynat'; $('oynat').disabled = !o;
   $('buyut').textContent = buyuk ? 'Uzaklaştır' : 'Yakınlaştır';
   document.querySelector('#cubuk i').style.width = (oklar.length ? cikan.length / oklar.length * 100 : 0) + '%';
 }
@@ -149,6 +152,12 @@ function ilerle() {
   };
   anim = requestAnimationFrame(kare);
 }
+function dur() { clearInterval(saat); saat = 0; }
+function oynat() {
+  if (saat) { dur(); return yenile(); }
+  tumu = buyuk = false; hedef = null; mesaj = '';
+  saat = setInterval(() => { ilerle(); if (plan[0] === undefined) { dur(); yaz(); } }, 400); yenile();
+}
 function gorselOku(src, ornekMi) {
   const im = new Image();
   im.onerror = () => { mesaj = 'Bu dosya açılamadı. PNG veya JPG ekran görüntüsü dene.'; yaz(); };
@@ -159,7 +168,7 @@ function gorselOku(src, ornekMi) {
     const s = oklariOku(x.getImageData(0, 0, c.width, c.height).data, c.width, c.height);
     if (!ornekMi) URL.revokeObjectURL(src);
     if (!s.oklar.length) { mesaj = 'Bu görüntüde ok bulamadım. Tahtanın tamamı görünen, kırpılmamış bir ekran görüntüsü yükle.'; return yaz(); }
-    oklar = s.oklar.map(o => ({ yol: o.yol })); cikan = []; hedef = null; buyuk = false; ornek = !!ornekMi;
+    oklar = s.oklar.map(o => ({ yol: o.yol })); cikan = []; hedef = null; dur(); buyuk = tumu = true; ornek = !!ornekMi;
     mesaj = s.atlanan ? `${oklar.length} ok okudum, ${s.atlanan} şekli tanıyamadım. Hamlelerden önce tahtayı oyunla karşılaştır.` : '';
     yenile();
   };
@@ -170,18 +179,20 @@ $('dosya').onchange = e => { yukle(e.target.files[0]); e.target.value = ''; };
 addEventListener('paste', e => yukle([...e.clipboardData.files].find(f => f.type.startsWith('image/'))));
 addEventListener('dragover', e => e.preventDefault());
 addEventListener('drop', e => { e.preventDefault(); yukle(e.dataTransfer.files[0]); });
-$('ileri').onclick = ilerle;
-$('geri').onclick = () => { cikan.pop(); mesaj = ''; yenile(); };
-$('bastan').onclick = () => { cikan = []; hedef = null; mesaj = ''; yenile(); };
+$('ileri').onclick = () => { dur(); ilerle(); };
+$('oynat').onclick = oynat;
+$('tum').onclick = () => { dur(); tumu = buyuk = !tumu; hedef = null; mesaj = ''; yenile(); };
+$('geri').onclick = () => { dur(); cikan.pop(); mesaj = ''; yenile(); };
+$('bastan').onclick = () => { dur(); cikan = []; hedef = null; mesaj = ''; yenile(); };
 $('buyut').onclick = () => { buyuk = !buyuk; yenile(); };
 $('hepsi').onclick = () => { hedef = null; mesaj = ''; yenile(); };
 $('cevir').onclick = () => { oklar[hedef].yol.reverse(); mesaj = ''; yenile(); };
 cv.onclick = e => {
   const b = cv.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top; let iyi = null, u = Math.max(h, 14);
   oklar.forEach((o, i) => { if (!cikan.includes(i)) for (const n of o.yol) { const [p, q] = N(n), m = Math.hypot(p - x, q - y); if (m < u) { u = m; iyi = i; } } });
-  hedef = iyi; mesaj = ''; const l = kutu.scrollLeft, t = kutu.scrollTop; yenile(); kutu.scrollTo(l, t);
+  dur(); hedef = iyi; if (iyi !== null) tumu = false; mesaj = ''; const l = kutu.scrollLeft, t = kutu.scrollTop; yenile(); kutu.scrollTo(l, t);
 };
 const ro = new ResizeObserver(() => { if (oklar.length) { cancelAnimationFrame(anim); yerlestir(); ciz(); } }); ro.observe(kutu);
 let eski = null; try { eski = JSON.parse(localStorage.getItem(ANAHTAR)); } catch {}
-if (eski?.oklar?.length) { ({ oklar, cikan } = eski); ornek = !!eski.ornek; yenile(); } else gorselOku(ORNEK, true);
+if (eski?.oklar?.length) { ({ oklar, cikan } = eski); ornek = !!eski.ornek; tumu = buyuk = true; yenile(); } else gorselOku(ORNEK, true);
 }</script></body></html>
