@@ -77,7 +77,8 @@ class ReplyService : AccessibilityService() {
             val key = chat.pendingKey
             if (key != null && key != handledKey) {
                 handledKey = key
-                request(chat) { replies -> insert(chat, replies.first(), onlyIfEmpty = true) }
+                val result = QuickReplies(settings.customReplies).suggest(chat)
+                if (result.matched) insert(chat, result.replies.first(), onlyIfEmpty = true)
             }
         }
         // Servise yalnızca WhatsApp olayları geldiği için, uygulamadan çıkıldığını böyle anlarız.
@@ -90,23 +91,31 @@ class ReplyService : AccessibilityService() {
             overlay.showMessage("Ekranda okunabilen mesaj bulunamadı.")
             return
         }
-        overlay.showLoading()
-        request(chat) { replies ->
-            overlay.showReplies(
-                replies,
-                auto = settings.isAuto(chat.contact),
-                onPick = { reply ->
-                    overlay.hideCard()
-                    insert(chat, reply, onlyIfEmpty = false)
-                },
-                onAutoChanged = { enabled ->
-                    // Şu anki mesaj zaten cevaplandı; otomatik yazma bir sonrakinden başlar.
-                    handledKey = chat.pendingKey
-                    settings.setAuto(chat.contact, enabled)
-                },
-            )
-        }
+        // Bekleyen yapay zekâ isteği varsa sonucu artık bu kartın üstüne yazmasın.
+        requestId++
+        busy = false
+        showReplies(chat, QuickReplies(settings.customReplies).suggest(chat).replies, offerAi = engine.isInstalled)
     }
+
+    private fun askAi(chat: Chat) {
+        overlay.showLoading()
+        request(chat) { replies -> showReplies(chat, replies, offerAi = false) }
+    }
+
+    private fun showReplies(chat: Chat, replies: List<String>, offerAi: Boolean) = overlay.showReplies(
+        replies,
+        auto = settings.isAuto(chat.contact),
+        onPick = { reply ->
+            overlay.hideCard()
+            insert(chat, reply, onlyIfEmpty = false)
+        },
+        onAutoChanged = { enabled ->
+            // Şu anki mesaj zaten cevaplandı; otomatik yazma bir sonrakinden başlar.
+            handledKey = chat.pendingKey
+            settings.setAuto(chat.contact, enabled)
+        },
+        onAskAi = if (offerAi) ({ askAi(chat) }) else null,
+    )
 
     private fun request(chat: Chat, onReplies: (List<String>) -> Unit) {
         val notes = settings.notes

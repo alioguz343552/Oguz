@@ -43,7 +43,7 @@ class WhatsAppScreen private constructor(
             ChatMessage(
                 fromMe = isFromMe(row.find("status").isNotEmpty(), bounds.left, bounds.right, window.left, window.right),
                 text = body?.text?.toString()?.trim()?.takeIf { it.isNotEmpty() }
-                    ?: "[metin olmayan mesaj: ses, fotoğraf, belge vb.]",
+                    ?: NON_TEXT_MESSAGE,
                 time = time.text?.toString().orEmpty(),
             )
         }

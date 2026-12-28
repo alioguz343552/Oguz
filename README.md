@@ -1,20 +1,21 @@
 # Cevap Asistanı
 
-WhatsApp'ın üstünde baloncuk olarak duran, ücretsiz Android uygulaması. Ekrandaki sohbeti okur, telefonun içinde çalışan yapay zekâyla cevap önerir ve seçtiğin cevabı mesaj kutusuna yazar. **Göndermek her zaman sende.**
+WhatsApp'ın üstünde baloncuk olarak duran, ücretsiz Android uygulaması. Ekrandaki sohbeti okur, mesaja uyan hazır cevapları anında önerir ve seçtiğini mesaj kutusuna yazar. **Göndermek her zaman sende.**
 
 ## Kurulum
 
-Android 9 ve üzeri, 64 bit işlemci, 3 GB boş alan gerekir; en az 8 GB bellek önerilir.
+Android 9 ve üzeri, 64 bit işlemci gerekir.
 
 1. APK'yı telefona kur.
-2. Uygulamayı aç, Wi-Fi'a bağlıyken **İndir**'e dokun (bir kez, 2,5 GB). Hesap veya anahtar gerekmez.
-3. **Erişilebilirlik ayarlarını aç** düğmesinden Cevap Asistanı'nı etkinleştir.
+2. **Erişilebilirlik ayarlarını aç** düğmesinden Cevap Asistanı'nı etkinleştir.
    Android 13 ve üzerinde "Kısıtlanmış ayar" uyarısı çıkarsa: Uygulama bilgisi → ⋮ → *Kısıtlanmış ayarlara izin ver*, sonra tekrar dene.
 
 ## Kullanım
 
 - WhatsApp'ta bir sohbet aç, sağdaki baloncuğa dokun ve önerilerden birini seç.
-- **Bu sohbette otomatik yaz** açıksa, o sohbet ekrandayken yeni mesaj geldiğinde cevap kutuya kendiliğinden yazılır. Kutuda yazı varsa veya eski mesajlara kaydırıldıysa dokunulmaz.
+- Uygulamada kendi hazır cevaplarını ekleyebilirsin. Her satır: `adres, konum = Merkez Mah. No 5 | Konum atıyorum`. Bunlar yerleşik cevaplardan önce gelir.
+- **Bu sohbette otomatik yaz** açıksa, o sohbet ekrandayken tanınan bir mesaj geldiğinde cevap kutuya kendiliğinden yazılır. Kutuda yazı varsa veya eski mesajlara kaydırıldıysa dokunulmaz.
+- İsteğe bağlı: uygulamadan yapay zekâ modeli indirilirse (2,5 GB, en az 8 GB bellek önerilir) kartta **Yapay zekâya yazdır** düğmesi çıkar. Telefonun içinde çalışır ve yavaştır.
 
 ## Gizlilik
 

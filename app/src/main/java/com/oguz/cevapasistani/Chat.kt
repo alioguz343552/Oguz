@@ -1,5 +1,7 @@
 package com.oguz.cevapasistani
 
+const val NON_TEXT_MESSAGE = "[metin olmayan mesaj: ses, fotoğraf, belge vb.]"
+
 data class ChatMessage(val fromMe: Boolean, val text: String, val time: String)
 
 data class Chat(val contact: String, val messages: List<ChatMessage>) {

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Cevap Asistanı</string>
-    <string name="service_description">WhatsApp sohbeti açıkken ekrandaki mesajları okur, yapay zekâ ile cevap önerir ve seçtiğin cevabı mesaj kutusuna yazar. Mesajı kendisi göndermez.</string>
-    <string name="privacy">Ücretsizdir, hesap gerekmez. Yapay zekâ telefonun içinde çalışır: mesajların hiçbir yere gönderilmez ve kaydedilmez. Cevabı mesaj kutusuna yazar, göndermek sana kalır.</string>
+    <string name="service_description">WhatsApp sohbeti açıkken ekrandaki mesajları okur, cevap önerir ve seçtiğin cevabı mesaj kutusuna yazar. Mesajı kendisi göndermez.</string>
+    <string name="privacy">Ücretsizdir, hesap gerekmez. WhatsApp\'ta sağdaki baloncuğa dokun, hazır cevaplardan birini seç; mesaj kutusuna yazılır, göndermek sana kalır. Mesajların telefondan çıkmaz ve kaydedilmez.</string>
 </resources>

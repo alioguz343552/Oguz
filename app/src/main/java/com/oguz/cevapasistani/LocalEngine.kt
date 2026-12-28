@@ -25,6 +25,8 @@ class LocalEngine(context: Context) {
 
     private class Server(val process: Process, val url: String, val key: String)
 
+    val isInstalled get() = store.isReady
+
     fun suggest(chat: Chat, notes: String): List<String> {
         if (!store.isReady) throw ReplyException("Önce Cevap Asistanı uygulamasından yapay zekâyı indir.")
         return try {

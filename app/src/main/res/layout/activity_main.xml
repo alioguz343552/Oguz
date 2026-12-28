@@ -11,7 +11,24 @@
             android:layout_marginTop="8dp" android:text="@string/privacy" android:textColor="#4A5753" android:textSize="14sp" />
 
         <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="28dp" android:text="1. Yapay zekâyı indir" android:textColor="#14201D" android:textSize="17sp" android:textStyle="bold" />
+            android:layout_marginTop="24dp" android:text="1. Erişilebilirlik izni" android:textColor="#14201D" android:textSize="17sp" android:textStyle="bold" />
+        <TextView android:id="@+id/service_status" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="4dp" android:textColor="#4A5753" android:textSize="14sp" />
+        <Button android:id="@+id/open_accessibility" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" android:text="Erişilebilirlik ayarlarını aç" android:textAllCaps="false" />
+        <Button android:id="@+id/open_app_info" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="Uygulama bilgisini aç" android:textAllCaps="false" />
+
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="24dp" android:text="2. Kendi hazır cevapların" android:textColor="#14201D" android:textSize="17sp" android:textStyle="bold" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="4dp" android:text="İsteğe bağlı. Her satıra: mesajda geçen kelime = cevap | başka cevap" android:textColor="#4A5753" android:textSize="14sp" />
+        <EditText android:id="@+id/custom_replies" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:gravity="top" android:hint="adres, konum = Merkez Mah. No 5 | Konum atıyorum" android:importantForAutofill="no"
+            android:inputType="textMultiLine|textCapSentences" android:minLines="3" />
+
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="28dp" android:text="3. Yapay zekâ (isteğe bağlı)" android:textColor="#14201D" android:textSize="17sp" android:textStyle="bold" />
         <TextView android:id="@+id/model_status" android:layout_width="match_parent" android:layout_height="wrap_content"
             android:layout_marginTop="4dp" android:textColor="#4A5753" android:textSize="14sp" />
         <ProgressBar android:id="@+id/model_progress" style="?android:attr/progressBarStyleHorizontal"
@@ -19,18 +36,8 @@
         <Button android:id="@+id/download" android:layout_width="match_parent" android:layout_height="wrap_content"
             android:layout_marginTop="8dp" android:text="İndir" android:textAllCaps="false" />
 
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="24dp" android:text="2. Cevaplar nasıl olsun?" android:textColor="#14201D" android:textSize="17sp" android:textStyle="bold" />
         <EditText android:id="@+id/notes" android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:hint="İsteğe bağlı. Örnek: Kısa ve kibar yaz, müşterilere siz diye hitap et."
+            android:hint="Yapay zekâ nasıl yazsın? Örnek: Kısa ve kibar yaz."
             android:importantForAutofill="no" android:inputType="textMultiLine|textCapSentences" android:maxLines="6" android:minHeight="48dp" />
-        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="24dp" android:text="3. Erişilebilirlik izni" android:textColor="#14201D" android:textSize="17sp" android:textStyle="bold" />
-        <TextView android:id="@+id/service_status" android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="4dp" android:textColor="#4A5753" android:textSize="14sp" />
-        <Button android:id="@+id/open_accessibility" android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="8dp" android:text="Erişilebilirlik ayarlarını aç" android:textAllCaps="false" />
-        <Button android:id="@+id/open_app_info" android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:text="Uygulama bilgisini aç" android:textAllCaps="false" />
     </LinearLayout>
 </ScrollView>

@@ -29,6 +29,7 @@ class MainActivity : Activity() {
         setContentView(R.layout.activity_main)
         settings = Settings(this)
         store = ModelStore(this)
+        findViewById<EditText>(R.id.custom_replies).setText(settings.customReplies)
         findViewById<EditText>(R.id.notes).setText(settings.notes)
         findViewById<Button>(R.id.download).setOnClickListener { download() }
         findViewById<Button>(R.id.open_accessibility).setOnClickListener {
@@ -53,6 +54,7 @@ class MainActivity : Activity() {
 
     override fun onPause() {
         main.removeCallbacksAndMessages(null)
+        settings.customReplies = findViewById<EditText>(R.id.custom_replies).text.toString()
         settings.notes = findViewById<EditText>(R.id.notes).text.toString()
         super.onPause()
     }
@@ -72,7 +74,7 @@ class MainActivity : Activity() {
             running != null && running.percent == 100 -> "Dosya kontrol ediliyor…"
             running != null -> "İndiriliyor: %${running.percent}. Uygulamadan çıkabilirsin."
             state is DownloadService.State.Failed -> state.message
-            else -> "Bir kez indirilir, 2,5 GB. Wi-Fi'a bağlan." + memoryWarning()
+            else -> "Hazır cevaplar bunsuz da çalışır. Bir kez indirilir, 2,5 GB; cevabı birkaç dakika sürebilir." + memoryWarning()
         }
         findViewById<ProgressBar>(R.id.model_progress).apply {
             visibility = if (running != null) View.VISIBLE else View.GONE

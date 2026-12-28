@@ -88,7 +88,7 @@ class Overlay(private val context: Context, private val onBubbleTap: () -> Unit)
         }
     }
 
-    fun showLoading() = showCard("Cevap hazırlanıyor… İlk seferde uzun sürebilir.") { body ->
+    fun showLoading() = showCard("Yapay zekâ yazıyor… Birkaç dakika sürebilir.") { body ->
         body.addView(ProgressBar(context))
     }
 
@@ -99,6 +99,7 @@ class Overlay(private val context: Context, private val onBubbleTap: () -> Unit)
         auto: Boolean,
         onPick: (String) -> Unit,
         onAutoChanged: (Boolean) -> Unit,
+        onAskAi: (() -> Unit)?,
     ) = showCard("Yazmak için birine dokun") { body ->
         replies.forEach { reply ->
             body.addView(
@@ -114,6 +115,17 @@ class Overlay(private val context: Context, private val onBubbleTap: () -> Unit)
                 },
                 LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT)
                     .apply { bottomMargin = dp(8) },
+            )
+        }
+        if (onAskAi != null) {
+            body.addView(
+                text("Yapay zekâya yazdır (yavaş)").apply {
+                    textSize = 14f
+                    setTextColor(ACCENT)
+                    gravity = Gravity.CENTER_VERTICAL
+                    minHeight = dp(48)
+                    setOnClickListener { onAskAi() }
+                },
             )
         }
         body.addView(
@@ -190,6 +202,7 @@ class Overlay(private val context: Context, private val onBubbleTap: () -> Unit)
 
     private companion object {
         val INK = Color.parseColor("#14201D")
+        val ACCENT = Color.parseColor("#0B6E5B")
         val MUTED = Color.parseColor("#4A5753")
     }
 }

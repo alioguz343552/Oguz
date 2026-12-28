@@ -13,6 +13,11 @@ class Settings(context: Context) {
         get() = prefs.getString("notes", "").orEmpty()
         set(value) = prefs.edit().putString("notes", value).apply()
 
+    /** Kullanıcının kendi hazır cevapları; biçimi için bkz. [QuickReplies]. */
+    var customReplies: String
+        get() = prefs.getString("custom_replies", "").orEmpty()
+        set(value) = prefs.edit().putString("custom_replies", value).apply()
+
     fun isAuto(contact: String): Boolean = contact in autoContacts()
 
     fun setAuto(contact: String, enabled: Boolean) {
