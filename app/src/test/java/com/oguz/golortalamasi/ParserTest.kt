@@ -54,4 +54,22 @@ class ParserTest {
         assertEquals("A", Stats.mainTeams(ms, emptyList())[0])
         assertEquals("B", Stats.mainTeams(ms, listOf("b"))[0])
     }
+
+    @Test fun collectorAcceptsOnlyRowsStableAcrossTwoReads() {
+        val real = Match(5, "A", "B", 1, 0); val garbled = Match(5, "A", "B", 1, 4); val c = MatchCollector()
+        assertFalse(c.offer(mapOf(garbled to 300)))
+        assertFalse(c.offer(mapOf(real to 200)))
+        assertTrue(c.matches.isEmpty())
+        assertFalse(c.offer(mapOf(real to 150)))
+        assertTrue(c.matches.isEmpty())
+        assertTrue(c.offer(mapOf(real to 150)))
+        assertEquals(setOf(real), c.matches)
+    }
+
+    @Test fun collectorReplacesConflictingMatchOnSameDay() {
+        val wrong = Match(5, "A", "X", 9, 9); val real = Match(5, "A", "B", 1, 0); val c = MatchCollector()
+        repeat(2) { c.offer(mapOf(wrong to 1)) }
+        repeat(2) { c.offer(mapOf(real to 1)) }
+        assertEquals(setOf(real), c.matches)
+    }
 }

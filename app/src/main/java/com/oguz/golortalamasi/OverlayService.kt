@@ -36,7 +36,8 @@ class OverlayService : AccessibilityService() {
     private var bubbleY = -1
     private var panelAtTop = false
 
-    private val scanned = LinkedHashSet<Match>()
+    private val collector = MatchCollector()
+    private val scanned get() = collector.matches
     private val headings = LinkedHashSet<String>()
     /** Kullanıcının dokunarak seçtiği takımlar; null ise otomatik. */
     private val picked = arrayOfNulls<String>(2)
@@ -51,10 +52,13 @@ class OverlayService : AccessibilityService() {
     override fun onAccessibilityEvent(event: AccessibilityEvent) {
         if (event.packageName == packageName && event.eventType != AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED) return
         // Kaydırma sürerken de okunsun diye bekleyen iş ertelenmez.
-        if (!tickPending) {
-            tickPending = true
-            handler.postDelayed(tick, 200)
-        }
+        scheduleTick()
+    }
+
+    private fun scheduleTick() {
+        if (tickPending) return
+        tickPending = true
+        handler.postDelayed(tick, 200)
     }
 
     override fun onInterrupt() {}
@@ -93,14 +97,15 @@ class OverlayService : AccessibilityService() {
         val c = Calendar.getInstance()
         val today = c.get(Calendar.YEAR) * 10000 + (c.get(Calendar.MONTH) + 1) * 100 + c.get(Calendar.DAY_OF_MONTH)
         val result = MatchParser.parse(items, today)
-        val changed = scanned.addAll(result.matches) or headings.addAll(result.headingTeams)
-        if (changed) render()
+        if (!collector.offer(result.rows)) scheduleTick()
+        if (headings.addAll(result.headingTeams) or collector.changed) render()
     }
 
     private fun collect(node: AccessibilityNodeInfo, out: MutableList<TextItem>, depth: Int) {
         if (depth > 60 || !node.isVisibleToUser) return
         val text = node.text ?: node.contentDescription?.takeIf { node.childCount == 0 }
-        if (!text.isNullOrBlank()) {
+        // refresh(): önbellekteki eski konum yerine güncel olanı alır.
+        if (!text.isNullOrBlank() && node.refresh()) {
             val r = Rect().also(node::getBoundsInScreen)
             out += TextItem(text.toString(), r.left, r.top, r.right, r.bottom)
         }
@@ -178,7 +183,7 @@ class OverlayService : AccessibilityService() {
     }
 
     private fun clear() {
-        scanned.clear(); headings.clear(); picked.fill(null)
+        collector.clear(); headings.clear(); picked.fill(null)
         manualMatches.clear(); manualGoals.fill(0)
     }
 
@@ -314,7 +319,7 @@ class OverlayService : AccessibilityService() {
         const val AWAY = "Deplasman"
         val GREEN = Color.parseColor("#3DDC84")
         val DARK = Color.parseColor("#06281D")
-        val PANEL = Color.parseColor("#F2101A17")
+        val PANEL = Color.parseColor("#101A17")
         val CHIP = Color.parseColor("#2B3A35")
         val MUTED = Color.parseColor("#A9BBB4")
     }

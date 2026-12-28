@@ -11,7 +11,10 @@ data class TextItem(val text: String, val left: Int, val top: Int, val right: In
 /** [day] yyyymmdd biçimindedir. */
 data class Match(val day: Int, val home: String, val away: String, val homeGoals: Int, val awayGoals: Int)
 
-data class ParsedScreen(val matches: List<Match>, val headingTeams: List<String>)
+/** [rows]: maç → satırın ekrandaki dikey konumu. */
+data class ParsedScreen(val rows: Map<Match, Int>, val headingTeams: List<String>) {
+    val matches get() = rows.keys.toList()
+}
 
 /**
  * Flashscore'un H2H / sonuç listelerini konuma bakarak çözer. Her satırda bir tarih,
@@ -27,7 +30,7 @@ object MatchParser {
     fun parse(items: List<TextItem>, today: Int): ParsedScreen {
         val clean = items.map { it.copy(text = it.text.trim()) }.filter { it.text.isNotEmpty() }.distinct()
         val dates = clean.mapNotNull { i -> parseDate(i.text, today)?.let { i to it } }
-        val matches = ArrayList<Match>()
+        val rows = LinkedHashMap<Match, Int>()
         val used = HashSet<TextItem>()
         for ((homeScore, awayScore) in scorePairs(clean)) {
             val mid = (homeScore.cy + awayScore.cy) / 2
@@ -39,10 +42,10 @@ object MatchParser {
             val away = teamFor(clean, awayScore, dateItem, gap) ?: continue
             if (home == away) continue
             used += dateItem
-            matches += Match(day, home, away, homeScore.text.toInt(), awayScore.text.toInt())
+            rows[Match(day, home, away, homeScore.text.toInt(), awayScore.text.toInt())] = mid
         }
         val teams = clean.sortedBy { it.top }.mapNotNull { heading.find(it.text)?.groupValues?.get(1)?.trim() }
-        return ParsedScreen(matches, teams.distinct())
+        return ParsedScreen(rows, teams.distinct())
     }
 
     /** Aynı sütunda, birbirine en yakın duran rakamları ev/deplasman skoru olarak eşler. */
