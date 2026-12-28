@@ -13,6 +13,7 @@ class ReplyService : AccessibilityService() {
     private val worker = Executors.newSingleThreadExecutor()
     private lateinit var settings: Settings
     private lateinit var overlay: Overlay
+    private lateinit var engine: LocalEngine
 
     /** Sohbet değişince veya yeni istek başlayınca artar; geç gelen eski cevaplar atılır. */
     private var requestId = 0
@@ -20,12 +21,15 @@ class ReplyService : AccessibilityService() {
     private var checkPending = false
     private var currentContact: String? = null
     private var handledKey: String? = null
-    private var generator: Pair<String, ReplyGenerator>? = null
 
     private val check = Runnable(::checkScreen)
 
+    /** Model büyük olduğu için kullanılmayınca bellekten çıkarılır. */
+    private val unload = Runnable { worker.execute(engine::stop) }
+
     override fun onServiceConnected() {
         settings = Settings(this)
+        engine = LocalEngine(this)
         overlay = Overlay(this, ::suggest)
         scheduleCheck(0)
     }
@@ -37,6 +41,7 @@ class ReplyService : AccessibilityService() {
     override fun onUnbind(intent: Intent?): Boolean {
         main.removeCallbacksAndMessages(null)
         if (::overlay.isInitialized) overlay.hideAll()
+        if (::engine.isInitialized) engine.stop() // süren istek de böylece hemen biter
         worker.shutdownNow()
         return super.onUnbind(intent)
     }
@@ -104,17 +109,15 @@ class ReplyService : AccessibilityService() {
     }
 
     private fun request(chat: Chat, onReplies: (List<String>) -> Unit) {
-        val key = settings.apiKey
-        if (key == null) {
-            overlay.showMessage("Önce Cevap Asistanı uygulamasını açıp API anahtarını gir.")
-            return
-        }
         val notes = settings.notes
         val id = ++requestId
         busy = true
+        main.removeCallbacks(unload)
         worker.execute {
-            val result = runCatching { generatorFor(key).suggest(chat, notes) }
+            val result = runCatching { engine.suggest(chat, notes) }
             main.post {
+                main.removeCallbacks(unload)
+                main.postDelayed(unload, UNLOAD_DELAY_MS)
                 if (id != requestId) return@post
                 busy = false
                 result.onSuccess(onReplies).onFailure {
@@ -123,10 +126,6 @@ class ReplyService : AccessibilityService() {
             }
         }
     }
-
-    private fun generatorFor(key: String): ReplyGenerator =
-        generator?.takeIf { it.first == key }?.second
-            ?: ReplyGenerator(key).also { generator = key to it }
 
     /** Cevap beklerken sohbet değiştiyse yanlış kişiye yazmamak için kontrol eder. */
     private fun insert(chat: Chat, reply: String, onlyIfEmpty: Boolean) {
@@ -139,5 +138,6 @@ class ReplyService : AccessibilityService() {
     private companion object {
         const val CHECK_DELAY_MS = 500L
         const val POLL_MS = 1000L
+        const val UNLOAD_DELAY_MS = 3 * 60_000L
     }
 }

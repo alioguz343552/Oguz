@@ -11,20 +11,19 @@
             android:layout_marginTop="8dp" android:text="@string/privacy" android:textColor="#4A5753" android:textSize="14sp" />
 
         <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="28dp" android:text="1. Claude API anahtarı" android:textColor="#14201D" android:textSize="17sp" android:textStyle="bold" />
-        <EditText android:id="@+id/api_key" android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:hint="sk-ant-…" android:importantForAutofill="no" android:inputType="textPassword" android:minHeight="48dp" />
-        <TextView android:id="@+id/key_status" android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:textColor="#4A5753" android:textSize="14sp" />
+            android:layout_marginTop="28dp" android:text="1. Yapay zekâyı indir" android:textColor="#14201D" android:textSize="17sp" android:textStyle="bold" />
+        <TextView android:id="@+id/model_status" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="4dp" android:textColor="#4A5753" android:textSize="14sp" />
+        <ProgressBar android:id="@+id/model_progress" style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:visibility="gone" />
+        <Button android:id="@+id/download" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" android:text="İndir" android:textAllCaps="false" />
 
         <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
             android:layout_marginTop="24dp" android:text="2. Cevaplar nasıl olsun?" android:textColor="#14201D" android:textSize="17sp" android:textStyle="bold" />
         <EditText android:id="@+id/notes" android:layout_width="match_parent" android:layout_height="wrap_content"
             android:hint="İsteğe bağlı. Örnek: Kısa ve kibar yaz, müşterilere siz diye hitap et."
             android:importantForAutofill="no" android:inputType="textMultiLine|textCapSentences" android:maxLines="6" android:minHeight="48dp" />
-        <Button android:id="@+id/save" android:layout_width="match_parent" android:layout_height="wrap_content"
-            android:layout_marginTop="8dp" android:text="Kaydet ve dene" android:textAllCaps="false" />
-
         <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
             android:layout_marginTop="24dp" android:text="3. Erişilebilirlik izni" android:textColor="#14201D" android:textSize="17sp" android:textStyle="bold" />
         <TextView android:id="@+id/service_status" android:layout_width="match_parent" android:layout_height="wrap_content"

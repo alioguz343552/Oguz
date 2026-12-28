@@ -88,7 +88,7 @@ class Overlay(private val context: Context, private val onBubbleTap: () -> Unit)
         }
     }
 
-    fun showLoading() = showCard("Cevap hazırlanıyor…") { body ->
+    fun showLoading() = showCard("Cevap hazırlanıyor… İlk seferde uzun sürebilir.") { body ->
         body.addView(ProgressBar(context))
     }
 

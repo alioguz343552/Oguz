@@ -1,35 +1,36 @@
 package com.oguz.cevapasistani
 
+import android.Manifest
 import android.app.Activity
+import android.app.ActivityManager
 import android.content.ComponentName
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS
 import android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS
 import android.provider.Settings.Secure
+import android.view.View
 import android.widget.Button
 import android.widget.EditText
+import android.widget.ProgressBar
 import android.widget.TextView
-import kotlin.concurrent.thread
 
 class MainActivity : Activity() {
     private lateinit var settings: Settings
-    private lateinit var keyStatus: TextView
+    private lateinit var store: ModelStore
+    private val main = Handler(Looper.getMainLooper())
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
         settings = Settings(this)
-        keyStatus = findViewById(R.id.key_status)
-        keyStatus.text = if (settings.apiKey == null) {
-            "console.anthropic.com adresinden alabilirsin."
-        } else {
-            "Anahtar kayıtlı. Değiştirmek istersen yenisini yaz."
-        }
+        store = ModelStore(this)
         findViewById<EditText>(R.id.notes).setText(settings.notes)
-        findViewById<Button>(R.id.save).setOnClickListener { saveAndTest() }
+        findViewById<Button>(R.id.download).setOnClickListener { download() }
         findViewById<Button>(R.id.open_accessibility).setOnClickListener {
             startActivity(Intent(ACTION_ACCESSIBILITY_SETTINGS))
         }
@@ -40,6 +41,7 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        refreshDownload()
         findViewById<TextView>(R.id.service_status).text = when {
             isServiceEnabled() -> "Açık. WhatsApp'ta bir sohbet aç, baloncuk sağda görünecek."
             Build.VERSION.SDK_INT >= 33 ->
@@ -49,37 +51,54 @@ class MainActivity : Activity() {
         }
     }
 
+    override fun onPause() {
+        main.removeCallbacksAndMessages(null)
+        settings.notes = findViewById<EditText>(R.id.notes).text.toString()
+        super.onPause()
+    }
+
+    private fun download() {
+        if (Build.VERSION.SDK_INT >= 33) requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 0)
+        startForegroundService(Intent(this, DownloadService::class.java))
+        main.postDelayed(::refreshDownload, 300)
+    }
+
+    private fun refreshDownload() {
+        main.removeCallbacksAndMessages(null)
+        val state = DownloadService.state
+        val running = state as? DownloadService.State.Running
+        findViewById<TextView>(R.id.model_status).text = when {
+            store.isReady -> "Hazır. İnternet olmadan da çalışır."
+            running != null && running.percent == 100 -> "Dosya kontrol ediliyor…"
+            running != null -> "İndiriliyor: %${running.percent}. Uygulamadan çıkabilirsin."
+            state is DownloadService.State.Failed -> state.message
+            else -> "Bir kez indirilir, 2,5 GB. Wi-Fi'a bağlan." + memoryWarning()
+        }
+        findViewById<ProgressBar>(R.id.model_progress).apply {
+            visibility = if (running != null) View.VISIBLE else View.GONE
+            progress = running?.percent ?: 0
+        }
+        findViewById<Button>(R.id.download).visibility =
+            if (store.isReady || running != null) View.GONE else View.VISIBLE
+        if (running != null) main.postDelayed(::refreshDownload, 1_000)
+    }
+
+    private fun memoryWarning(): String {
+        val memory = ActivityManager.MemoryInfo().also(getSystemService(ActivityManager::class.java)::getMemoryInfo)
+        return if (memory.totalMem < MIN_COMFORTABLE_MEMORY) {
+            " Bu telefonun belleği az; cevaplar çok yavaş gelebilir veya hiç gelmeyebilir."
+        } else {
+            ""
+        }
+    }
+
     private fun isServiceEnabled(): Boolean =
         Secure.getString(contentResolver, Secure.ENABLED_ACCESSIBILITY_SERVICES).orEmpty()
             .split(':')
             .any { ComponentName.unflattenFromString(it) == ComponentName(this, ReplyService::class.java) }
 
-    private fun saveAndTest() {
-        val keyField = findViewById<EditText>(R.id.api_key)
-        keyField.text.toString().trim().takeIf { it.isNotEmpty() }?.let {
-            settings.apiKey = it
-            keyField.text.clear()
-        }
-        val notes = findViewById<EditText>(R.id.notes).text.toString()
-        settings.notes = notes
-        val key = settings.apiKey
-        if (key == null) {
-            keyStatus.text = "Önce API anahtarını yaz."
-            return
-        }
-        val button = findViewById<Button>(R.id.save)
-        button.isEnabled = false
-        keyStatus.text = "Kaydedildi, deneniyor…"
-        thread {
-            val sample = Chat("Deneme", listOf(ChatMessage(false, "Merhaba, nasılsın?", "12:00")))
-            val message = runCatching { ReplyGenerator(key).suggest(sample, notes) }.fold(
-                { "Çalışıyor. “Merhaba, nasılsın?” için örnek cevap: ${it.first()}" },
-                { (it as? ReplyException)?.message ?: "Beklenmeyen hata: $it" },
-            )
-            runOnUiThread {
-                keyStatus.text = message
-                button.isEnabled = true
-            }
-        }
+    private companion object {
+        /** "6 GB" telefonlar yaklaşık 5,5 GB bildirir. */
+        const val MIN_COMFORTABLE_MEMORY = 5_300_000_000L
     }
 }
