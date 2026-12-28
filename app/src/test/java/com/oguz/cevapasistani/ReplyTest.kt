@@ -9,6 +9,10 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.net.InetAddress
+import java.net.ServerSocket
+import java.nio.file.Files
+import kotlin.concurrent.thread
 
 class ReplyTest {
     private val chat = Chat(
@@ -65,6 +69,63 @@ class ReplyTest {
         val last = messages.getJSONObject(messages.length() - 1)
         assertEquals("user", last.getString("role"))
         assertTrue(last.getString("content").contains("Ben: Yarın geleyim mi dükkana\nKarşı taraf: Tamam\n"))
+    }
+
+    /** [answers] sırayla döner; gelen isteklerin modellerini döndürür. */
+    private fun withServer(vararg answers: Pair<Int, String>, block: (GroqClient) -> Unit): List<String> {
+        val models = mutableListOf<String>()
+        ServerSocket(0, 5, InetAddress.getByName("127.0.0.1")).use { server ->
+            val worker = thread {
+                for ((code, body) in answers) server.accept().use { socket ->
+                    val input = socket.getInputStream()
+                    val head = StringBuilder()
+                    while (!head.endsWith("\r\n\r\n")) head.append(input.read().toChar())
+                    val length = Regex("(?i)content-length: (\\d+)").find(head)!!.groupValues[1].toInt()
+                    val request = JSONObject(String(input.readNBytes(length)))
+                    models += if ("Bearer anahtar" in head) request.getString("model") else "anahtarsız"
+                    val bytes = body.toByteArray()
+                    socket.getOutputStream().write(
+                        "HTTP/1.1 $code X\r\nContent-Length: ${bytes.size}\r\nConnection: close\r\n\r\n".toByteArray() + bytes,
+                    )
+                }
+            }
+            block(GroqClient("anahtar", "http://127.0.0.1:${server.localPort}"))
+            worker.join(5_000)
+        }
+        assertFalse("anahtarsız" in models)
+        return models
+    }
+
+    @Test fun `sinir dolunca diger model denenir`() {
+        val ok = response("```json\n{\"replies\":[\"Olur\"]}\n```")
+        val models = withServer(429 to "{}", 200 to ok) { assertEquals(listOf("Olur"), it.suggest(chat, "", emptyList())) }
+        assertEquals(2, models.distinct().size)
+    }
+
+    @Test fun `gecersiz anahtar bir kez denenir ve anlasilir yazilir`() {
+        val models = withServer(401 to "{}") { client ->
+            val error = assertThrows(ReplyException::class.java) { client.suggest(chat, "", emptyList()) }
+            assertTrue(error.message!!.contains("geçersiz"))
+        }
+        assertEquals(1, models.size)
+    }
+
+    @Test fun `gecmis cakisan mesajlari tekrar yazmaz`() {
+        fun m(vararg texts: String) = texts.map { ChatMessage(false, it, "1") }
+        assertEquals(m("a", "b", "c", "d"), ChatHistory.merge(m("a", "b", "c"), m("b", "c", "d")))
+        assertEquals(m("a", "b"), ChatHistory.merge(m("a", "b"), m("b")))
+        assertEquals(m("a", "silindi", "c", "d"), ChatHistory.merge(m("a", "b", "c"), m("silindi", "c", "d")))
+        assertEquals(m("a", "x"), ChatHistory.merge(m("a"), m("x")))
+    }
+
+    @Test fun `gecmis kisiye gore saklanir ve silinir`() {
+        val history = ChatHistory(Files.createTempDirectory("gecmis").toFile())
+        history.remember(chat)
+        val next = Chat("Ayşe", listOf(ChatMessage(false, "Yeni", "23:00")))
+        assertEquals(chat.messages + next.messages, history.remember(next).messages)
+        assertEquals(1, history.remember(next.copy(contact = "Ali/Veli")).messages.size)
+        history.clear()
+        assertEquals(next.messages, history.remember(next).messages)
     }
 
     @Test fun `cevaplar okunur, bozuk cikti anlasilir hata verir`() {

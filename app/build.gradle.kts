@@ -10,15 +10,13 @@ android {
         applicationId = "com.oguz.cevapasistani"
         minSdk = 28
         targetSdk = 35
-        versionCode = 3
-        versionName = "3.0"
+        versionCode = 4
+        versionName = "4.0"
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
-    // llama-server ayrı süreç olarak çalıştırıldığı için diske açılmış olmalı.
-    packaging { jniLibs.useLegacyPackaging = true }
     lint { checkReleaseBuilds = false }
 }
 

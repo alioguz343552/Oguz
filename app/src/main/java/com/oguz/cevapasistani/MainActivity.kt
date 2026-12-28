@@ -1,8 +1,6 @@
 package com.oguz.cevapasistani
 
-import android.Manifest
 import android.app.Activity
-import android.app.ActivityManager
 import android.content.ComponentName
 import android.content.Intent
 import android.net.Uri
@@ -13,25 +11,33 @@ import android.os.Looper
 import android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS
 import android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS
 import android.provider.Settings.Secure
-import android.view.View
 import android.widget.Button
 import android.widget.EditText
-import android.widget.ProgressBar
 import android.widget.TextView
+import android.widget.Toast
+import java.io.File
+import kotlin.concurrent.thread
 
 class MainActivity : Activity() {
     private lateinit var settings: Settings
-    private lateinit var store: ModelStore
     private val main = Handler(Looper.getMainLooper())
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
         settings = Settings(this)
-        store = ModelStore(this)
         findViewById<EditText>(R.id.custom_replies).setText(settings.customReplies)
         findViewById<EditText>(R.id.notes).setText(settings.notes)
-        findViewById<Button>(R.id.download).setOnClickListener { download() }
+        findViewById<EditText>(R.id.groq_key).setText(settings.groqKey)
+        findViewById<Button>(R.id.get_key).setOnClickListener { browse("https://console.groq.com/keys") }
+        findViewById<Button>(R.id.data_controls).setOnClickListener { browse("https://console.groq.com/settings/data-controls") }
+        findViewById<Button>(R.id.test_key).setOnClickListener { testKey() }
+        findViewById<Button>(R.id.clear_history).setOnClickListener {
+            ChatHistory(ReplyService.historyDir(this)).clear()
+            Toast.makeText(this, "Saklanan mesajlar silindi", Toast.LENGTH_SHORT).show()
+        }
+        // 2.0 ve 3.0 sürümlerinin indirdiği 2,5 GB'lık model artık kullanılmıyor.
+        thread { File(noBackupFilesDir, "model").deleteRecursively() }
         findViewById<Button>(R.id.open_accessibility).setOnClickListener {
             startActivity(Intent(ACTION_ACCESSIBILITY_SETTINGS))
         }
@@ -42,7 +48,7 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
-        refreshDownload()
+        showKeyStatus()
         findViewById<TextView>(R.id.service_status).text = when {
             isServiceEnabled() -> "Açık. WhatsApp'ta bir sohbet aç, baloncuk sağda görünecek."
             Build.VERSION.SDK_INT >= 33 ->
@@ -54,43 +60,28 @@ class MainActivity : Activity() {
 
     override fun onPause() {
         main.removeCallbacksAndMessages(null)
+        settings.groqKey = findViewById<EditText>(R.id.groq_key).text.toString()
         settings.customReplies = findViewById<EditText>(R.id.custom_replies).text.toString()
         settings.notes = findViewById<EditText>(R.id.notes).text.toString()
         super.onPause()
     }
 
-    private fun download() {
-        if (Build.VERSION.SDK_INT >= 33) requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 0)
-        startForegroundService(Intent(this, DownloadService::class.java))
-        main.postDelayed(::refreshDownload, 300)
+    private fun browse(url: String) = startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+
+    private fun showKeyStatus() {
+        findViewById<TextView>(R.id.key_status).text =
+            if (settings.groqKey.isEmpty()) "Anahtar yok. Şimdilik yalnızca hazır cevaplar çıkar." else "Anahtar kayıtlı."
     }
 
-    private fun refreshDownload() {
-        main.removeCallbacksAndMessages(null)
-        val state = DownloadService.state
-        val running = state as? DownloadService.State.Running
-        findViewById<TextView>(R.id.model_status).text = when {
-            store.isReady -> "Hazır. İnternet olmadan da çalışır."
-            running != null && running.percent == 100 -> "Dosya kontrol ediliyor…"
-            running != null -> "İndiriliyor: %${running.percent}. Uygulamadan çıkabilirsin."
-            state is DownloadService.State.Failed -> state.message
-            else -> "Hazır cevaplar bunsuz da çalışır. Bir kez indirilir, 2,5 GB; cevabı birkaç dakika sürebilir." + memoryWarning()
-        }
-        findViewById<ProgressBar>(R.id.model_progress).apply {
-            visibility = if (running != null) View.VISIBLE else View.GONE
-            progress = running?.percent ?: 0
-        }
-        findViewById<Button>(R.id.download).visibility =
-            if (store.isReady || running != null) View.GONE else View.VISIBLE
-        if (running != null) main.postDelayed(::refreshDownload, 1_000)
-    }
-
-    private fun memoryWarning(): String {
-        val memory = ActivityManager.MemoryInfo().also(getSystemService(ActivityManager::class.java)::getMemoryInfo)
-        return if (memory.totalMem < MIN_COMFORTABLE_MEMORY) {
-            " Bu telefonun belleği az; cevaplar çok yavaş gelebilir veya hiç gelmeyebilir."
-        } else {
-            ""
+    private fun testKey() {
+        settings.groqKey = findViewById<EditText>(R.id.groq_key).text.toString()
+        val status = findViewById<TextView>(R.id.key_status)
+        if (settings.groqKey.isEmpty()) return showKeyStatus()
+        status.text = "Deneniyor…"
+        val client = GroqClient(settings.groqKey)
+        thread {
+            val error = runCatching { client.check() }.exceptionOrNull()
+            main.post { status.text = if (error == null) "Çalışıyor. WhatsApp'ta baloncuğa dokunabilirsin." else error.message }
         }
     }
 
@@ -98,9 +89,4 @@ class MainActivity : Activity() {
         Secure.getString(contentResolver, Secure.ENABLED_ACCESSIBILITY_SERVICES).orEmpty()
             .split(':')
             .any { ComponentName.unflattenFromString(it) == ComponentName(this, ReplyService::class.java) }
-
-    private companion object {
-        /** "6 GB" telefonlar yaklaşık 5,5 GB bildirir. */
-        const val MIN_COMFORTABLE_MEMORY = 5_300_000_000L
-    }
 }

@@ -6,8 +6,13 @@ class Settings(context: Context) {
     private val prefs = context.getSharedPreferences("settings", Context.MODE_PRIVATE)
 
     init {
-        prefs.edit().remove("api_key").apply() // 1.0 sürümünden kalan anahtar artık gerekmiyor
+        prefs.edit().remove("api_key").apply() // 1.0 sürümünden kalan, artık kullanılmayan anahtar
     }
+
+    /** Boşsa yapay zekâ kapalıdır ve telefondan hiçbir şey çıkmaz. */
+    var groqKey: String
+        get() = prefs.getString("groq_key", "").orEmpty()
+        set(value) = prefs.edit().putString("groq_key", value.filterNot(Char::isWhitespace)).apply()
 
     var notes: String
         get() = prefs.getString("notes", "").orEmpty()

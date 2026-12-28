@@ -88,19 +88,20 @@ class Overlay(private val context: Context, private val onBubbleTap: () -> Unit)
         }
     }
 
-    fun showLoading() = showCard("Yapay zekâ yazıyor… Birkaç dakika sürebilir.") { body ->
+    fun showLoading() = showCard("Yapay zekâ yazıyor…") { body ->
         body.addView(ProgressBar(context))
     }
 
     fun showMessage(message: String) = showCard("Cevap Asistanı") { body -> body.addView(text(message)) }
 
     fun showReplies(
+        title: String,
         replies: List<String>,
         auto: Boolean,
         onPick: (String) -> Unit,
         onAutoChanged: (Boolean) -> Unit,
-        onAskAi: (() -> Unit)?,
-    ) = showCard("Yazmak için birine dokun") { body ->
+        onAnother: (() -> Unit)?,
+    ) = showCard(title) { body ->
         replies.forEach { reply ->
             body.addView(
                 text(reply).apply {
@@ -117,20 +118,20 @@ class Overlay(private val context: Context, private val onBubbleTap: () -> Unit)
                     .apply { bottomMargin = dp(8) },
             )
         }
-        if (onAskAi != null) {
+        if (onAnother != null) {
             body.addView(
-                text("Yapay zekâya yazdır (yavaş)").apply {
+                text("Yapay zekâdan başka cevap iste").apply {
                     textSize = 14f
                     setTextColor(ACCENT)
                     gravity = Gravity.CENTER_VERTICAL
                     minHeight = dp(48)
-                    setOnClickListener { onAskAi() }
+                    setOnClickListener { onAnother() }
                 },
             )
         }
         body.addView(
             Switch(context).apply {
-                text = "Bu sohbette otomatik yaz"
+                text = "Bu sohbette hazır cevabı otomatik yaz"
                 textSize = 14f
                 setTextColor(MUTED)
                 minHeight = dp(48)

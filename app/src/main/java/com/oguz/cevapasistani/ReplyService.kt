@@ -1,11 +1,13 @@
 package com.oguz.cevapasistani
 
 import android.accessibilityservice.AccessibilityService
+import android.content.Context
 import android.content.Intent
 import android.os.Handler
 import android.os.Looper
 import android.view.accessibility.AccessibilityEvent
 import android.widget.Toast
+import java.io.File
 import java.util.concurrent.Executors
 
 class ReplyService : AccessibilityService() {
@@ -13,7 +15,7 @@ class ReplyService : AccessibilityService() {
     private val worker = Executors.newSingleThreadExecutor()
     private lateinit var settings: Settings
     private lateinit var overlay: Overlay
-    private lateinit var engine: LocalEngine
+    private lateinit var history: ChatHistory
 
     /** Sohbet değişince veya yeni istek başlayınca artar; geç gelen eski cevaplar atılır. */
     private var requestId = 0
@@ -24,12 +26,9 @@ class ReplyService : AccessibilityService() {
 
     private val check = Runnable(::checkScreen)
 
-    /** Model büyük olduğu için kullanılmayınca bellekten çıkarılır. */
-    private val unload = Runnable { worker.execute(engine::stop) }
-
     override fun onServiceConnected() {
         settings = Settings(this)
-        engine = LocalEngine(this)
+        history = ChatHistory(historyDir(this))
         overlay = Overlay(this, ::suggest)
         scheduleCheck(0)
     }
@@ -41,7 +40,7 @@ class ReplyService : AccessibilityService() {
     override fun onUnbind(intent: Intent?): Boolean {
         main.removeCallbacksAndMessages(null)
         if (::overlay.isInitialized) overlay.hideAll()
-        if (::engine.isInitialized) engine.stop() // süren istek de böylece hemen biter
+        requestId++ // süren isteğin sonucu artık gösterilmesin
         worker.shutdownNow()
         return super.onUnbind(intent)
     }
@@ -86,55 +85,61 @@ class ReplyService : AccessibilityService() {
     }
 
     private fun suggest() {
-        val chat = screen()?.read() ?: return
+        val screen = screen() ?: return
+        val chat = screen.read()
         if (chat.messages.isEmpty()) {
             overlay.showMessage("Ekranda okunabilen mesaj bulunamadı.")
             return
         }
-        // Bekleyen yapay zekâ isteği varsa sonucu artık bu kartın üstüne yazmasın.
-        requestId++
-        busy = false
-        showReplies(chat, QuickReplies(settings.customReplies).suggest(chat).replies, offerAi = engine.isInstalled)
+        // Yukarı kaydırılmışsa ekrandakiler son mesajlar değildir; kaydın sırasını bozmasın.
+        val full = if (screen.isAtBottom) history.remember(chat) else chat
+        if (settings.groqKey.isEmpty()) {
+            showReplies(full, "Hazır cevaplar. Yapay zekâ için uygulamaya Groq anahtarını ekle.", quickReplies(full), null)
+        } else {
+            askAi(full, emptyList())
+        }
     }
 
-    private fun askAi(chat: Chat) {
-        overlay.showLoading()
-        request(chat) { replies -> showReplies(chat, replies, offerAi = false) }
-    }
+    private fun quickReplies(chat: Chat) = QuickReplies(settings.customReplies).suggest(chat).replies
 
-    private fun showReplies(chat: Chat, replies: List<String>, offerAi: Boolean) = overlay.showReplies(
-        replies,
-        auto = settings.isAuto(chat.contact),
-        onPick = { reply ->
-            overlay.hideCard()
-            insert(chat, reply, onlyIfEmpty = false)
-        },
-        onAutoChanged = { enabled ->
-            // Şu anki mesaj zaten cevaplandı; otomatik yazma bir sonrakinden başlar.
-            handledKey = chat.pendingKey
-            settings.setAuto(chat.contact, enabled)
-        },
-        onAskAi = if (offerAi) ({ askAi(chat) }) else null,
-    )
-
-    private fun request(chat: Chat, onReplies: (List<String>) -> Unit) {
+    /** Sohbeti yalnızca kullanıcı dokununca gönderir. */
+    private fun askAi(chat: Chat, avoid: List<String>) {
+        val client = GroqClient(settings.groqKey)
         val notes = settings.notes
         val id = ++requestId
         busy = true
-        main.removeCallbacks(unload)
+        overlay.showLoading()
         worker.execute {
-            val result = runCatching { engine.suggest(chat, notes) }
+            val result = runCatching { client.suggest(chat, notes, avoid) }
             main.post {
-                main.removeCallbacks(unload)
-                main.postDelayed(unload, UNLOAD_DELAY_MS)
                 if (id != requestId) return@post
                 busy = false
-                result.onSuccess(onReplies).onFailure {
-                    overlay.showMessage((it as? ReplyException)?.message ?: "Beklenmeyen hata: $it")
+                result.onSuccess { replies ->
+                    showReplies(chat, "Yazmak için birine dokun", replies) { askAi(chat, avoid + replies) }
+                }.onFailure { error ->
+                    val reason = (error as? ReplyException)?.message ?: "Beklenmeyen hata: $error"
+                    showReplies(chat, "$reason Hazır cevaplar:", quickReplies(chat)) { askAi(chat, avoid) }
                 }
             }
         }
     }
+
+    private fun showReplies(chat: Chat, title: String, replies: List<String>, onAnother: (() -> Unit)?) =
+        overlay.showReplies(
+            title,
+            replies,
+            auto = settings.isAuto(chat.contact),
+            onPick = { reply ->
+                overlay.hideCard()
+                insert(chat, reply, onlyIfEmpty = false)
+            },
+            onAutoChanged = { enabled ->
+                // Şu anki mesaj zaten cevaplandı; otomatik yazma bir sonrakinden başlar.
+                handledKey = chat.pendingKey
+                settings.setAuto(chat.contact, enabled)
+            },
+            onAnother = onAnother,
+        )
 
     /** Cevap beklerken sohbet değiştiyse yanlış kişiye yazmamak için kontrol eder. */
     private fun insert(chat: Chat, reply: String, onlyIfEmpty: Boolean) {
@@ -144,9 +149,10 @@ class ReplyService : AccessibilityService() {
         if (!screen.write(reply)) Toast.makeText(this, "Mesaj kutusuna yazılamadı", Toast.LENGTH_SHORT).show()
     }
 
-    private companion object {
-        const val CHECK_DELAY_MS = 500L
-        const val POLL_MS = 1000L
-        const val UNLOAD_DELAY_MS = 3 * 60_000L
+    companion object {
+        fun historyDir(context: Context) = File(context.noBackupFilesDir, "history")
+
+        private const val CHECK_DELAY_MS = 500L
+        private const val POLL_MS = 1000L
     }
 }
