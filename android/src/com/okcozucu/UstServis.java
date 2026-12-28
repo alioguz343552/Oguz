@@ -31,8 +31,8 @@ public class UstServis extends Service {
     private int W, H;
     private TextView dugme; private Cizim cizim; private WindowManager.LayoutParams dp;
     private boolean etkin, mesgul;
-    private Cozucu.Izgara izgara;
-    private int tur; // eski işlerin sonucunu yok saymak için
+    private volatile Cozucu.Izgara izgara;
+    private volatile int tur; // eski işlerin sonucunu yok saymak için
 
     @Override public IBinder onBind(Intent i) { return null; }
 
@@ -126,18 +126,27 @@ public class UstServis extends Service {
         if (mesgul) return;
         mesgul = true; int t = ++tur;
         cizim.goster(null); dugme.setVisibility(View.INVISIBLE);
-        arka.postDelayed(() -> dene(t, elle, 0, ""), 180);
+        arka.postDelayed(() -> dene(t, elle, 0, null), 180);
     }
 
-    /** Ok kayarken okumamak için art arda iki kare aynı sonucu verene kadar bekler. */
-    private void dene(int t, boolean elle, int kac, String onceki) {
-        Cozucu.Sonuc s = null; String hata = null;
-        try { int[] px = kare(); if (px != null) s = Cozucu.coz(px, W, H, izgara); }
-        catch (RuntimeException e) { hata = String.valueOf(e); }
-        String imza = s == null ? "" : s.imza();
-        if (kac < 8 && (s == null || !imza.equals(onceki))) { arka.postDelayed(() -> dene(t, elle, kac + 1, imza), 150); return; }
+    /** Ok kayarken okumamak için art arda iki kare aynı olana kadar bekler, sonra bir kez çözer. */
+    private void dene(int t, boolean elle, int kac, int[] onceki) {
+        if (t != tur) return;
+        int[] px = null; Cozucu.Sonuc s = null; String hata = null;
+        try { px = kare(); } catch (RuntimeException e) { hata = String.valueOf(e); }
+        if (kac < 12 && !ayni(px, onceki)) { final int[] p = px; arka.postDelayed(() -> dene(t, elle, kac + 1, p), 130); return; }
+        ana.post(() -> { if (acik && t == tur) dugme.setVisibility(View.VISIBLE); });
+        try { if (px != null) s = Cozucu.coz(px, W, H, izgara); } catch (RuntimeException e) { hata = String.valueOf(e); }
         final Cozucu.Sonuc r = s; final String h = hata;
         ana.post(() -> bitti(t, elle, r, h));
+    }
+
+    /** Tahta bölgesinde binde birden az piksel değiştiyse ekran durmuştur. */
+    private boolean ayni(int[] a, int[] b) {
+        if (a == null || b == null) return false;
+        int fark = 0, n = 0;
+        for (int y = H * 16 / 100; y < H * 95 / 100; y += 3) for (int x = 0; x < W; x += 3, n++) if (a[y * W + x] != b[y * W + x]) fark++;
+        return fark * 1000L < n;
     }
 
     private void bitti(int t, boolean elle, Cozucu.Sonuc s, String hata) {

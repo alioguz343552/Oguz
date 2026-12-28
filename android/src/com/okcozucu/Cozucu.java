@@ -15,13 +15,6 @@ public final class Cozucu {
         public List<Integer> sira = new ArrayList<>();
         public Izgara izgara;
         public int atlanan;
-        /** İki karenin aynı tahtayı gösterip göstermediğini anlamak için */
-        public String imza() {
-            StringBuilder s = new StringBuilder();
-            for (Ok o : oklar) s.append(Arrays.deepToString(o.yol));
-            if (izgara != null) s.append(Math.round(izgara.p)).append(',').append(Math.round(izgara.x)).append(',').append(Math.round(izgara.y));
-            return s.toString();
-        }
     }
 
     private final byte[] m;
