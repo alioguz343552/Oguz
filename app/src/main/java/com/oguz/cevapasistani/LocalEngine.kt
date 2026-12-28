@@ -7,6 +7,7 @@ import java.io.File
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.InetAddress
+import java.net.Proxy
 import java.net.ServerSocket
 import java.net.URL
 import java.util.UUID
@@ -75,7 +76,7 @@ class LocalEngine(context: Context) {
         while (System.nanoTime() < deadline) {
             if (!server.process.isAlive) throw IOException("Sunucu kapandı: ${server.process.exitValue()}")
             val ready = try {
-                (URL("${server.url}/health").openConnection() as HttpURLConnection).run {
+                open(server, "/health").run {
                     connectTimeout = 1_000
                     readTimeout = 5_000
                     responseCode == HttpURLConnection.HTTP_OK // yüklenirken 503
@@ -89,8 +90,12 @@ class LocalEngine(context: Context) {
         throw IOException("Sunucu zamanında açılmadı")
     }
 
+    /** Wi-Fi'da vekil sunucu ayarlıysa bile telefonun içine doğrudan bağlanır. */
+    private fun open(server: Server, path: String) =
+        URL(server.url + path).openConnection(Proxy.NO_PROXY) as HttpURLConnection
+
     private fun post(server: Server, body: JSONObject): String =
-        (URL("${server.url}/v1/chat/completions").openConnection() as HttpURLConnection).run {
+        open(server, "/v1/chat/completions").run {
             connectTimeout = 5_000
             readTimeout = REPLY_TIMEOUT_MS
             doOutput = true
