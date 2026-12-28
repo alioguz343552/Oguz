@@ -2,11 +2,15 @@ package com.oguz.golortalamasi
 
 import android.accessibilityservice.AccessibilityService
 import android.annotation.SuppressLint
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Intent
 import android.graphics.Color
 import android.graphics.PixelFormat
 import android.graphics.Rect
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.view.Gravity
@@ -46,6 +50,7 @@ class OverlayService : AccessibilityService() {
     private val manualMatches = ArrayList<Match>()
     private val manualGoals = intArrayOf(0, 0)
 
+    private var status = ""
     private var tickPending = false
     private val tick = Runnable { tickPending = false; update() }
 
@@ -98,18 +103,44 @@ class OverlayService : AccessibilityService() {
         val today = c.get(Calendar.YEAR) * 10000 + (c.get(Calendar.MONTH) + 1) * 100 + c.get(Calendar.DAY_OF_MONTH)
         val result = MatchParser.parse(items, today)
         if (!collector.offer(result.rows)) scheduleTick()
-        if (headings.addAll(result.headingTeams) or collector.changed) render()
+        val newStatus = "Ekranda ${items.size} yazı, ${result.dateCount} tarih görüldü."
+        val statusChanged = scanned.isEmpty() && newStatus != status
+        status = newStatus
+        if (headings.addAll(result.headingTeams) or collector.changed or statusChanged) render()
     }
 
     private fun collect(node: AccessibilityNodeInfo, out: MutableList<TextItem>, depth: Int) {
-        if (depth > 60 || !node.isVisibleToUser) return
-        val text = node.text ?: node.contentDescription?.takeIf { node.childCount == 0 }
+        if (depth > 60) return
+        val text = node.text?.takeIf { it.isNotBlank() } ?: node.contentDescription
         // refresh(): önbellekteki eski konum yerine güncel olanı alır.
-        if (!text.isNullOrBlank() && node.refresh()) {
+        if (!text.isNullOrBlank() && node.refresh() && node.isVisibleToUser) {
             val r = Rect().also(node::getBoundsInScreen)
             out += TextItem(text.toString(), r.left, r.top, r.right, r.bottom)
         }
         for (i in 0 until node.childCount) node.getChild(i)?.let { collect(it, out, depth + 1) }
+    }
+
+    /** Ekranın metin yapısını kullanıcının seçtiği uygulamayla paylaşır; kendiliğinden bir yere gitmez. */
+    private fun shareReport() {
+        val root = targetRoot() ?: return
+        val sb = StringBuilder("Gol Ortalaması 1.1 · Android ${Build.VERSION.SDK_INT} · ${root.packageName} · yoğunluk $density\n")
+        dump(root, sb, 0)
+        val report = sb.toString().take(90_000)
+        (getSystemService(CLIPBOARD_SERVICE) as ClipboardManager).setPrimaryClip(ClipData.newPlainText("rapor", report))
+        val send = Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, report)
+        startActivity(Intent.createChooser(send, "Raporu paylaş").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+    }
+
+    private fun dump(node: AccessibilityNodeInfo, sb: StringBuilder, depth: Int) {
+        if (depth > 60) return
+        val r = Rect().also(node::getBoundsInScreen)
+        sb.append(" ".repeat(depth)).append(node.className?.toString()?.substringAfterLast('.') ?: "?")
+            .append(" [${r.left},${r.top},${r.right},${r.bottom}]")
+        if (!node.isVisibleToUser) sb.append(" gizli")
+        node.text?.let { sb.append(" t=\"$it\"") }
+        node.contentDescription?.let { sb.append(" d=\"$it\"") }
+        sb.append('\n')
+        for (i in 0 until node.childCount) node.getChild(i)?.let { dump(it, sb, depth + 1) }
     }
 
     // --- Pencereler ---
@@ -206,7 +237,8 @@ class OverlayService : AccessibilityService() {
 
     private fun renderScan(p: LinearLayout) {
         if (scanned.isEmpty()) {
-            p.addView(label("Skor bekleniyor. Maçın H2H sekmesini aç ve listeyi yavaşça kaydır.\nHiç maç eklenmezse \"Elle\" sekmesini kullan.", 14f, MUTED))
+            p.addView(label("Skor bekleniyor. Maçın H2H sekmesini aç ve listeyi yavaşça kaydır.\nHiç maç eklenmezse H2H listesi açıkken Rapor'a bas.\n$status", 14f, MUTED))
+            row(p).addView(chip("Rapor", true) { shareReport() })
             return
         }
         row(p).apply {
@@ -216,7 +248,10 @@ class OverlayService : AccessibilityService() {
         }
         val teams = Stats.mainTeams(scanned, headings)
         val a = picked[0] ?: teams[0]
-        val b = picked[1] ?: teams.firstOrNull { it != a }
+        // İkinci takım kesinleşmeden listedeki rastgele bir rakip gösterilmez.
+        val b = picked[1] ?: teams.firstOrNull { t ->
+            t != a && (headings.any { it.equals(t, ignoreCase = true) } || scanned.count { it.home == t || it.away == t } > 1)
+        }
         val sa = Stats.forTeam(a, scanned, limit)
         val sb = b?.let { Stats.forTeam(it, scanned, limit) }
         fun cycle(slot: Int, current: String, other: String?) {
@@ -228,7 +263,11 @@ class OverlayService : AccessibilityService() {
         if (sa != null) teamBlock(p, sa) { cycle(0, a, b) }
         if (sb != null) teamBlock(p, sb) { cycle(1, b, a) }
         if (sa != null && sb != null) summary(p, sa, sb)
-        p.addView(label("Takım yanlışsa adına dokunarak değiştir.", 11f, MUTED))
+        if (sb == null) p.addView(label("İkinci takım için listeyi aşağı kaydır.", 13f, GREEN))
+        row(p).apply {
+            addView(label("Takım yanlışsa adına dokunarak değiştir.", 11f, MUTED), LinearLayout.LayoutParams(0, -2, 1f))
+            addView(chip("Rapor", false) { shareReport() })
+        }
     }
 
     private fun teamBlock(p: LinearLayout, s: TeamStats, onName: (() -> Unit)?) {

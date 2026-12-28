@@ -72,4 +72,35 @@ class ParserTest {
         repeat(2) { c.offer(mapOf(real to 1)) }
         assertEquals(setOf(real), c.matches)
     }
+
+    @Test fun evenlySpacedRowsUseCenteredDate() {
+        fun compact(y: Int, date: String, h: String, a: String, hg: String, ag: String) = listOf(
+            TextItem(date, 30, y + 30, 160, y + 70), TextItem(h, 300, y, 500, y + 40), TextItem(a, 300, y + 60, 500, y + 100),
+            TextItem(hg, 900, y, 925, y + 40), TextItem(ag, 900, y + 60, 925, y + 100))
+        val r = parse(compact(0, "20.12.26", "Aaa", "Bbb", "3", "1"), compact(120, "14.12.26", "Ccc", "Aaa", "0", "2"),
+            compact(240, "07.12.26", "Aaa", "Ddd", "4", "5"))
+        assertEquals(setOf(Match(20261220, "Aaa", "Bbb", 3, 1), Match(20261214, "Ccc", "Aaa", 0, 2), Match(20261207, "Aaa", "Ddd", 4, 5)), r.rows.keys)
+    }
+
+    @Test fun inlineAndMergedRows() {
+        val inline = listOf(TextItem("20.12.", 0, 0, 90, 40), TextItem("Aaa", 100, 0, 200, 40), TextItem("2 - 1", 300, 0, 380, 40), TextItem("Bbb", 400, 0, 500, 40))
+        assertEquals(listOf(Match(20261220, "Aaa", "Bbb", 2, 1)), parse(inline).matches)
+        val merged = listOf(TextItem("14.12.26, SL, Konyaspor, Galatasaray, 0, 2, G", 0, 0, 900, 100))
+        assertEquals(listOf(Match(20261214, "Konyaspor", "Galatasaray", 0, 2)), parse(merged).matches)
+        assertTrue(parse(listOf(TextItem("14.12.26, Süper Lig, Konyaspor, Galatasaray, 0, 2", 0, 0, 900, 100))).matches.isEmpty())
+    }
+
+    /** Gerçek Flashscore H2H ekranının ölçüleri; ad kutuları skora taşsa da okunmalı. */
+    @Test fun realFlashscoreLayout() {
+        fun r(y: Int, d: String, h: String, a: String, hg: String, ag: String, res: String) = listOf(
+            TextItem(d, 39, y - 18, 180, y + 18), TextItem(h, 170, y - 56, 805, y - 12), TextItem(a, 170, y + 14, 805, y + 58),
+            TextItem(hg, 798, y - 52, 820, y - 14), TextItem(ag, 798, y + 14, 820, y + 52), TextItem(res, 895, y - 16, 918, y + 16))
+        val p = parse(listOf(TextItem("0-1", 434, 212, 548, 260), TextItem("2. yarı - 64:27", 389, 280, 592, 312)),
+            r(566, "18.12.", "Korofina", "Stade Malien", "0", "4", "G"), r(743, "13.12.", "Stade Malien", "USFAS Bamako", "2", "1", "G"),
+            r(919, "05.12.", "Stade Malien", "Djoliba", "3", "1", "G"), r(1095, "28.11.", "CS Bamako", "Stade Malien", "1", "1", "B"),
+            r(1272, "22.11.", "Stade Malien", "Binga", "1", "1", "B"), listOf(TextItem("Son karşılaşmaları: AS Kayes", 48, 1550, 706, 1600)))
+        assertEquals(listOf("AS Kayes"), p.headingTeams)
+        val s = Stats.forTeam("Stade Malien", p.matches, 5)!!
+        assertEquals(5, s.count); assertEquals(2.2, s.scored, 1e-9); assertEquals(0.8, s.conceded, 1e-9)
+    }
 }
