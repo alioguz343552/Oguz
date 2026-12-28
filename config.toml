@@ -1,0 +1,18 @@
+# Tüm tutarlar USDT cinsindendir. Oranlar ondalıktır: 0.01 = %1
+symbol = "BTCUSDT"
+capital = 1000.0        # toplam (sanal) sermaye
+levels = 20             # alım kademesi sayısı; her kademe capital / levels kullanır
+range_down = 0.10       # kademeler başlangıç fiyatının bu kadar altına yayılır
+profit_target = 0.005   # pozisyon başına NET kâr: 0.005 USDT = 0,5 cent
+stop_loss = 0.05        # en alt kademenin bu kadar altında her şey satılır, bot durur
+
+maker_fee = 0.0         # bekleyen limit emir komisyonu (Binance standart: 0.001)
+taker_fee = 0.0005      # stop-loss piyasa emri komisyonu
+slippage = 0.0005       # stop-loss satışında varsayılan fiyat kayması
+
+tick_size = 0.01        # borsanın fiyat adımı
+step_size = 0.00001     # borsanın miktar adımı
+min_notional = 5.0      # borsanın en küçük emir tutarı
+
+# Canlı fiyat kaynağı (herkese açık, anahtar gerekmez)
+api_base = "https://data-api.binance.vision"
