@@ -26,10 +26,15 @@ class WhatsAppScreen private constructor(
                 entry.text.toString() == entry.hintText?.toString()
         }
 
+    private val lists get() = root.findAccessibilityNodeInfosByViewId("android:id/list").orEmpty()
+
+    /** Geçmişe kaydırılmışsa ekrandaki son mesaj, sohbetin son mesajı değildir. */
+    val isAtBottom: Boolean
+        get() = lists.none { AccessibilityNodeInfo.AccessibilityAction.ACTION_SCROLL_FORWARD in it.actionList }
+
     fun read(): Chat {
         val window = Rect().also(root::getBoundsInScreen)
-        val rows = root.findAccessibilityNodeInfosByViewId("android:id/list").orEmpty()
-            .flatMap { list -> (0 until list.childCount).mapNotNull(list::getChild) }
+        val rows = lists.flatMap { list -> (0 until list.childCount).mapNotNull(list::getChild) }
         val messages = rows.mapNotNull { row ->
             val time = row.find("date").lastOrNull() ?: return@mapNotNull null // gün ayracı, sistem notu
             val body = row.find("message_text").lastOrNull()

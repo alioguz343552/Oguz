@@ -65,7 +65,9 @@ class ReplyService : AccessibilityService() {
             return // WhatsApp'tan yeni olay gelince tekrar bakılır.
         }
         overlay.showBubble()
-        if (!busy && !overlay.isCardShown && settings.isAuto(screen.contact) && screen.isEntryEmpty) {
+        if (!busy && !overlay.isCardShown && settings.isAuto(screen.contact) &&
+            screen.isAtBottom && screen.isEntryEmpty
+        ) {
             val chat = screen.read()
             val key = chat.pendingKey
             if (key != null && key != handledKey) {
