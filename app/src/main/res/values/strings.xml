@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Cevap Asistanı</string>
+    <string name="service_description">WhatsApp sohbeti açıkken ekrandaki mesajları okur, yapay zekâ ile cevap önerir ve seçtiğin cevabı mesaj kutusuna yazar. Mesajı kendisi göndermez.</string>
+    <string name="privacy">Baloncuğa dokunduğunda, o an ekranda görünen mesajlar ve kişi adı cevap üretmek için Anthropic\'in Claude servisine gönderilir. Otomatik yazma açtığın sohbetlerde bu, yeni mesaj geldikçe kendiliğinden olur. Uygulama mesajları telefona kaydetmez ve hiçbir mesajı senin yerine göndermez.</string>
+</resources>
