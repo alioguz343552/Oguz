@@ -5,16 +5,18 @@ package com.oguz.golortalamasi
  * birbirini tutmayabilir; bu yüzden bir satır ancak art arda iki okumada aynı yerde
  * ve aynı içerikte görülürse kabul edilir.
  */
-class MatchCollector {
-    val matches = LinkedHashSet<Match>()
+class MatchCollector(val matches: MutableSet<Match> = LinkedHashSet()) {
     private var previous: Map<Match, Int> = emptyMap()
     var changed = false
         private set
 
-    /** Son iki okuma aynıysa true döner; false ise kısa süre sonra yeniden okunmalıdır. */
-    fun offer(rows: Map<Match, Int>): Boolean {
+    /**
+     * Son iki okuma aynıysa true döner; false ise kısa süre sonra yeniden okunmalıdır.
+     * [snapshot]: okuma tek bir ekran görüntüsünden geldi, satır konumları tutarlı demektir.
+     */
+    fun offer(rows: Map<Match, Int>, snapshot: Boolean = false): Boolean {
         changed = false
-        for ((match, y) in rows) if (previous[match] == y && match !in matches) {
+        for ((match, y) in rows) if ((previous[match] == y || (snapshot && match in previous)) && match !in matches) {
             // Bir takım aynı gün iki maç yapmaz: çelişkide son doğrulanan okuma geçerli.
             matches.removeAll { it.day == match.day && sharesTeam(it, match) }
             matches += match

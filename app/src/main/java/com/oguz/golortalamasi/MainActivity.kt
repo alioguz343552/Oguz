@@ -31,8 +31,9 @@ class MainActivity : Activity() {
         status = text("", 18f)
         text("1. Aşağıdaki düğmeyle erişilebilirlik ayarlarını aç, \"Gol Ortalaması\"nı bul ve etkinleştir.\n" +
             "Android \"kısıtlanmış ayar\" uyarısı verirse: Uygulama bilgisi → sağ üstte ⋮ → Kısıtlanmış ayarlara izin ver, sonra tekrar dene.\n\n" +
-            "2. Flashscore'da bir maçın H2H sekmesini aç.\n\n" +
-            "3. Yeşil GOL düğmesine dokun ve listeyi yavaşça aşağı kaydır. Görünen maçlar otomatik eklenir.", 15f)
+            "2. Flashscore'da bir maç aç ve yeşil GOL düğmesine dokun.\n\n" +
+            "3. PUAN DURUMU altında Genel, İç saha, Dış saha ve Form'u, sonra H2H'yi gez. Her sekmede 2-3 saniye dur, iki takım da görünsün.\n\n" +
+            "4. Panelde Rapor'a bas.", 15f)
         button("Erişilebilirlik ayarlarını aç") { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
         button("Uygulama bilgisi") {
             startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)))

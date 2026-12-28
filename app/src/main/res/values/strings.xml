@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Gol Ortalaması</string>
-    <string name="service_description">Flashscore açıkken ekranda görünen maç skorlarını okur ve gol ortalamasını yüzen bir panelde gösterir. İnternet izni yoktur, okunan hiçbir veri telefondan çıkmaz.</string>
+    <string name="service_description">Flashscore açıkken ekranda görünen skorları ve puan durumunu okur, gerekirse ekran görüntüsünden yazıya çevirir ve maç raporunu yüzen bir panelde gösterir. İnternet izni yoktur, okunan hiçbir veri telefondan çıkmaz.</string>
 </resources>

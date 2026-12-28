@@ -3,7 +3,7 @@ package com.oguz.golortalamasi
 import kotlin.math.abs
 
 /** Ekrandaki bir metin parçası ve piksel konumu. */
-data class TextItem(val text: String, val left: Int, val top: Int, val right: Int, val bottom: Int) {
+data class TextItem(val text: String, val left: Int, val top: Int, val right: Int, val bottom: Int, val selected: Boolean = false) {
     val cx get() = (left + right) / 2
     val cy get() = (top + bottom) / 2
 }
@@ -123,6 +123,8 @@ object MatchParser {
             it.cx > date.cx && it.left > date.left && it.cx < score.cx && it.left < score.left &&
                 abs(it.cy - score.cy) <= gap / 3 && letters.containsMatchIn(it.text)
         }.maxByOrNull { it.right - it.left }?.text
+
+    fun isDate(text: String) = parseDate(text.trim(), 20000101) != null
 
     private fun parseDate(text: String, today: Int): Int? {
         val m = date.find(text) ?: return null
