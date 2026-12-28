@@ -7,3 +7,9 @@ Oyunun ekran görüntüsündeki okları okur ve hangi sırayla çıkacaklarını
 - `ornek.js`: örnek tahta (Seviye 21)
 
 Çözüm yöntemi: önü boş olan ok çıkarılır, tahta güncellenir, tekrar edilir. Çıkan ok yalnızca yol açtığı için yanlış sıra seçilemez; çözüm varsa bulunur.
+
+## Android uygulaması (`android/`)
+
+Oyunun üstünde duran sürüm. ÇÖZ düğmesine dokununca ekranı okur, sıradaki 10 hamleyi oyunun üstüne çizer. Oyuna her dokunuştan sonra kendini tazeler. Oyuna kendisi dokunmaz; internet izni yoktur.
+
+Derleme: `ANDROID_HOME=/yol/sdk android/derle.sh` (platform 34, build-tools 35). Çıktı: `android/cikti/ok-cozucu.apk`. İmza anahtarı `~/.ok-cozucu.keystore` dosyasında üretilir; güncellemenin eski sürümün üstüne kurulması için aynı anahtar gerekir.

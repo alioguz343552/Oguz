@@ -1,0 +1,207 @@
+package com.okcozucu;
+
+import android.app.*;
+import android.content.Intent;
+import android.content.pm.ServiceInfo;
+import android.graphics.*;
+import android.graphics.drawable.GradientDrawable;
+import android.hardware.display.DisplayManager;
+import android.hardware.display.VirtualDisplay;
+import android.media.Image;
+import android.media.ImageReader;
+import android.media.projection.MediaProjection;
+import android.media.projection.MediaProjectionManager;
+import android.os.*;
+import android.util.DisplayMetrics;
+import android.view.*;
+import android.widget.TextView;
+import android.widget.Toast;
+import java.nio.ByteBuffer;
+
+/** Oyunun üstünde duran düğme ve çözüm çizimi. Dokunuşlar çizimin içinden oyuna geçer. */
+public class UstServis extends Service {
+    static volatile boolean acik;
+    private static final int DOLU = 10; // aynı anda numarası gösterilen hamle
+
+    private final Handler ana = new Handler(Looper.getMainLooper());
+    private HandlerThread is; private Handler arka;
+    private WindowManager wm;
+    private MediaProjection yansit; private VirtualDisplay ekran; private ImageReader okuyucu;
+    private Image sonKare; // yalnızca arka iş parçacığı kullanır
+    private int W, H;
+    private TextView dugme; private Cizim cizim; private WindowManager.LayoutParams dp;
+    private boolean etkin, mesgul;
+    private Cozucu.Izgara izgara;
+    private int tur; // eski işlerin sonucunu yok saymak için
+
+    @Override public IBinder onBind(Intent i) { return null; }
+
+    @Override public int onStartCommand(Intent i, int f, int id) {
+        if (yansit != null) return START_NOT_STICKY;
+        NotificationManager nm = getSystemService(NotificationManager.class);
+        nm.createNotificationChannel(new NotificationChannel("k", "Çözücü açık", NotificationManager.IMPORTANCE_LOW));
+        Notification n = new Notification.Builder(this, "k").setSmallIcon(android.R.drawable.ic_menu_view)
+            .setContentTitle("Ok çözücü açık").setContentText("Kapatmak için ÇÖZ düğmesine uzun bas")
+            .setContentIntent(PendingIntent.getActivity(this, 0, new Intent(this, AnaEkran.class), PendingIntent.FLAG_IMMUTABLE)).build();
+        if (Build.VERSION.SDK_INT >= 29) startForeground(1, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION);
+        else startForeground(1, n);
+        Intent veri = i == null ? null : (Intent) i.getParcelableExtra("veri");
+        if (veri == null) { stopSelf(); return START_NOT_STICKY; }
+
+        acik = true;
+        wm = getSystemService(WindowManager.class);
+        is = new HandlerThread("cozucu"); is.start(); arka = new Handler(is.getLooper());
+        yansit = getSystemService(MediaProjectionManager.class).getMediaProjection(i.getIntExtra("kod", 0), veri);
+        yansit.registerCallback(new MediaProjection.Callback() { @Override public void onStop() { stopSelf(); } }, ana);
+        DisplayMetrics m = new DisplayMetrics();
+        getSystemService(DisplayManager.class).getDisplay(Display.DEFAULT_DISPLAY).getRealMetrics(m);
+        W = m.widthPixels; H = m.heightPixels;
+        okuyucu = ImageReader.newInstance(W, H, PixelFormat.RGBA_8888, 3);
+        okuyucu.setOnImageAvailableListener(r -> {
+            Image k = r.acquireLatestImage(); if (k == null) return;
+            if (sonKare != null) sonKare.close();
+            sonKare = k;
+        }, arka);
+        ekran = yansit.createVirtualDisplay("cozucu", W, H, m.densityDpi, DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR, okuyucu.getSurface(), null, null);
+        pencereler(m.density);
+        return START_NOT_STICKY;
+    }
+
+    private void pencereler(float d) {
+        int tip = WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY;
+        cizim = new Cizim();
+        WindowManager.LayoutParams cp = new WindowManager.LayoutParams(W, H, tip,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
+            | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS, PixelFormat.TRANSLUCENT);
+        cp.gravity = Gravity.TOP | Gravity.LEFT;
+        cp.alpha = 0.78f; // Android 12+: 0.8 üstünde dokunuşlar oyuna geçmez
+        if (Build.VERSION.SDK_INT >= 28) cp.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
+        if (Build.VERSION.SDK_INT >= 30) cp.setFitInsetsTypes(0);
+        wm.addView(cizim, cp);
+
+        dugme = new TextView(this);
+        dugme.setGravity(Gravity.CENTER); dugme.setTextColor(Color.WHITE); dugme.setTextSize(15); dugme.setTypeface(Typeface.DEFAULT_BOLD);
+        int b = (int) (58 * d);
+        dp = new WindowManager.LayoutParams(b, b, tip, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
+            | WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH | WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL, PixelFormat.TRANSLUCENT);
+        dp.gravity = Gravity.TOP | Gravity.LEFT; dp.x = W - b - (int) (12 * d); dp.y = (int) (H * 0.17);
+        dugme.setOnTouchListener(new Surukle(ViewConfiguration.get(this).getScaledTouchSlop()));
+        yaz(); wm.addView(dugme, dp);
+    }
+
+    private void yaz() {
+        dugme.setText(etkin ? "GİZLE" : "ÇÖZ"); dugme.setTextSize(etkin ? 13 : 16);
+        GradientDrawable g = new GradientDrawable(); g.setShape(GradientDrawable.OVAL); g.setColor(etkin ? 0xFF2F1C04 : 0xFF0F7FDC);
+        g.setStroke(4, Color.WHITE); dugme.setBackground(g);
+    }
+
+    private final class Surukle implements View.OnTouchListener {
+        private final int esik; private float bx, by; private int px, py; private boolean suruk, uzun;
+        private final Runnable kapat = () -> { uzun = true; stopSelf(); };
+        Surukle(int e) { esik = e; }
+        @Override public boolean onTouch(View v, MotionEvent e) {
+            switch (e.getActionMasked()) {
+                case MotionEvent.ACTION_OUTSIDE: // oyuna dokunuldu: ok çıkınca çözümü tazele
+                    if (etkin) { ana.removeCallbacks(tazele); ana.postDelayed(tazele, 900); }
+                    return false;
+                case MotionEvent.ACTION_DOWN:
+                    bx = e.getRawX(); by = e.getRawY(); px = dp.x; py = dp.y; suruk = uzun = false; ana.postDelayed(kapat, 800); break;
+                case MotionEvent.ACTION_MOVE:
+                    if (!suruk && Math.hypot(e.getRawX() - bx, e.getRawY() - by) > esik) { suruk = true; ana.removeCallbacks(kapat); }
+                    if (suruk) { dp.x = px + (int) (e.getRawX() - bx); dp.y = py + (int) (e.getRawY() - by); wm.updateViewLayout(dugme, dp); }
+                    break;
+                case MotionEvent.ACTION_CANCEL: ana.removeCallbacks(kapat); break;
+                case MotionEvent.ACTION_UP:
+                    ana.removeCallbacks(kapat);
+                    if (!suruk && !uzun) { etkin = !etkin; yaz(); if (etkin) coz(true); else { tur++; mesgul = false; ana.removeCallbacks(tazele); dugme.setVisibility(View.VISIBLE); cizim.goster(null); } }
+            }
+            return true;
+        }
+    }
+
+    private final Runnable tazele = () -> { if (etkin) coz(false); };
+
+    /** Kendi çizimimiz görüntüye girmesin diye önce gizlenir, sonra ekran okunur. */
+    private void coz(boolean elle) {
+        if (mesgul) return;
+        mesgul = true; int t = ++tur;
+        cizim.goster(null); dugme.setVisibility(View.INVISIBLE);
+        arka.postDelayed(() -> dene(t, elle, 0, ""), 180);
+    }
+
+    /** Ok kayarken okumamak için art arda iki kare aynı sonucu verene kadar bekler. */
+    private void dene(int t, boolean elle, int kac, String onceki) {
+        Cozucu.Sonuc s = null; String hata = null;
+        try { int[] px = kare(); if (px != null) s = Cozucu.coz(px, W, H, izgara); }
+        catch (RuntimeException e) { hata = String.valueOf(e); }
+        String imza = s == null ? "" : s.imza();
+        if (kac < 8 && (s == null || !imza.equals(onceki))) { arka.postDelayed(() -> dene(t, elle, kac + 1, imza), 150); return; }
+        final Cozucu.Sonuc r = s; final String h = hata;
+        ana.post(() -> bitti(t, elle, r, h));
+    }
+
+    private void bitti(int t, boolean elle, Cozucu.Sonuc s, String hata) {
+        if (t != tur || !acik) return;
+        mesgul = false; dugme.setVisibility(View.VISIBLE);
+        boolean var = s != null && !s.sira.isEmpty() && s.izgara.guc > 0.8;
+        if (var) { izgara = s.izgara; cizim.goster(s); }
+        if (elle && !var) {
+            etkin = false; yaz();
+            Toast.makeText(this, hata != null ? "Okunamadı: " + hata : s == null ? "Ekran görüntüsü alınamadı, tekrar dene" : "Bu ekranda çıkabilecek ok bulamadım", Toast.LENGTH_LONG).show();
+        } else if (elle && s.sira.size() < s.oklar.size())
+            Toast.makeText(this, (s.oklar.size() - s.sira.size()) + " ok çözülemedi. Tahtanın tamamı ekranda mı?", Toast.LENGTH_LONG).show();
+    }
+
+    private int[] kare() {
+        Image k = sonKare; if (k == null) return null;
+        Image.Plane p = k.getPlanes()[0]; ByteBuffer b = p.getBuffer(); int adim = p.getRowStride(), ps = p.getPixelStride();
+        byte[] satir = new byte[adim]; int[] px = new int[W * H];
+        for (int y = 0; y < H; y++) {
+            b.position(y * adim); b.get(satir, 0, Math.min(adim, b.remaining()));
+            for (int x = 0, j = 0; x < W; x++, j += ps)
+                px[y * W + x] = 0xFF000000 | (satir[j] & 255) << 16 | (satir[j + 1] & 255) << 8 | satir[j + 2] & 255;
+        }
+        return px;
+    }
+
+    @Override public void onDestroy() {
+        acik = false; tur++; ana.removeCallbacksAndMessages(null);
+        if (dugme != null) { wm.removeView(dugme); wm.removeView(cizim); }
+        if (ekran != null) ekran.release();
+        if (yansit != null) yansit.stop();
+        if (arka != null) arka.post(() -> { if (sonKare != null) sonKare.close(); okuyucu.close(); is.quitSafely(); });
+        super.onDestroy();
+    }
+
+    private final class Cizim extends View {
+        private Cozucu.Sonuc s; private final Paint k = new Paint(Paint.ANTI_ALIAS_FLAG); private final int[] yer = new int[2];
+        Cizim() { super(UstServis.this); }
+        void goster(Cozucu.Sonuc y) { s = y; invalidate(); }
+        private float X(double c) { return (float) (s.izgara.x + c * s.izgara.p); }
+        private float Y(double r) { return (float) (s.izgara.y + r * s.izgara.p); }
+
+        @Override protected void onDraw(Canvas c) {
+            if (s == null) return;
+            getLocationOnScreen(yer); c.translate(-yer[0], -yer[1]);
+            float p = (float) s.izgara.p; int n = Math.min(DOLU, s.sira.size());
+            for (int i = n - 1; i >= 0; i--) {
+                Cozucu.Ok o = s.oklar.get(s.sira.get(i)); int[] b = o.bas(), d = o.yon();
+                k.setStyle(Paint.Style.STROKE); k.setStrokeJoin(Paint.Join.ROUND); k.setStrokeCap(Paint.Cap.ROUND);
+                if (i == 0) {
+                    k.setColor(0xFF0F7FDC); k.setStrokeWidth(p * 0.16f); k.setPathEffect(new DashPathEffect(new float[]{p * 0.3f, p * 0.45f}, 0));
+                    c.drawLine(X(b[1]), Y(b[0]), X(b[1] + d[1] * 200), Y(b[0] + d[0] * 200), k); k.setPathEffect(null);
+                    k.setStrokeWidth(p * 0.42f);
+                    Path y = new Path(); y.moveTo(X(o.yol[0][1]), Y(o.yol[0][0])); for (int[] q : o.yol) y.lineTo(X(q[1]), Y(q[0])); c.drawPath(y, k);
+                    k.setStyle(Paint.Style.FILL); float x = X(b[1]), yy = Y(b[0]);
+                    Path u = new Path(); u.moveTo(x + d[1] * p * .7f, yy + d[0] * p * .7f);
+                    u.lineTo(x - d[1] * p * .15f + d[0] * p * .5f, yy - d[0] * p * .15f + d[1] * p * .5f);
+                    u.lineTo(x - d[1] * p * .15f - d[0] * p * .5f, yy - d[0] * p * .15f - d[1] * p * .5f); c.drawPath(u, k);
+                }
+                float x = X(o.yol[0][1]), y = Y(o.yol[0][0]), q = Math.max(p * 0.5f, W * (i == 0 ? 0.024f : 0.018f));
+                k.setStyle(Paint.Style.FILL); k.setColor(i == 0 ? 0xFF0F7FDC : 0xFFFFD23F); c.drawCircle(x, y, q, k);
+                k.setColor(i == 0 ? Color.WHITE : 0xFF2F1C04); k.setTextAlign(Paint.Align.CENTER); k.setTypeface(Typeface.DEFAULT_BOLD);
+                k.setTextSize(q * 1.4f); c.drawText(String.valueOf(i + 1), x, y + q * 0.5f, k);
+            }
+        }
+    }
+}
