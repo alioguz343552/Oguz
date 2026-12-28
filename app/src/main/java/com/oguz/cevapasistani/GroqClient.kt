@@ -33,7 +33,7 @@ class GroqClient(private val key: String, private val baseUrl: String = "https:/
 
     private fun ask(body: JSONObject, model: String) = call(
         "/chat/completions",
-        body.put("model", model).put("reasoning_effort", "low").put("include_reasoning", false),
+        body.put("model", model).put("reasoning_effort", "medium").put("include_reasoning", false),
     )
 
     private fun call(path: String, body: JSONObject?): String {
