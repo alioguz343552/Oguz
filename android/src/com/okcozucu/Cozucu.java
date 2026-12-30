@@ -21,13 +21,14 @@ public final class Cozucu {
         public List<Ok> oklar = new ArrayList<>();
         public List<Integer> sira = new ArrayList<>();
         public Izgara izgara;
-        public int atlanan;
+        public int atlanan, zemin; // zemin: arka plan rengi
     }
 
     private final byte[] m, yesil;
     private final int[] px;
     private final int W, H, y0, y1;
-    private double[] hx, hy;
+    private double[][] hx, hy; // {yer, ağırlık}
+    private int zemin;
     private Izgara g;
 
     private Cozucu(int[] px, int W, int H) {
@@ -48,12 +49,15 @@ public final class Cozucu {
     public static Sonuc coz(int[] px, int W, int H, Izgara onceki) {
         Cozucu c = new Cozucu(px, W, H);
         c.sayimYap();
-        Sonuc s = c.oku(c.izgaraBul());
-        if (s.oklar.size() < 8 && onceki != null) {
-            Izgara e = c.oturt(onceki.p);
-            Sonuc t = c.oku(e);
-            if (e.guc > 0.85 && t.oklar.size() >= s.oklar.size() && t.atlanan <= s.atlanan) s = t;
-        }
+        Sonuc s = null;
+        if (onceki != null) { // tahta yerinden oynamadıysa eski ızgara tutar, arama gerekmez
+            Izgara e = c.oturt(onceki.p); s = c.oku(e);
+            if (e.guc < 0.9 || s.oklar.size() < 8 || s.atlanan > 2) {
+                Sonuc y = c.oku(c.izgaraBul());
+                if (e.guc < 0.85 || y.oklar.size() > s.oklar.size() || y.atlanan < s.atlanan) s = y;
+            }
+        } else s = c.oku(c.izgaraBul());
+        s.zemin = c.zemin;
         s.sira = sirala(s.oklar, s.borular);
         return s;
     }
@@ -73,33 +77,43 @@ public final class Cozucu {
         int[] s = say[0];
         for (int[] t : say) if (t[0] > s[0]) s = t;
         int R = s[1] / s[0], G = s[2] / s[0], B = s[3] / s[0];
+        zemin = R << 16 | G << 8 | B;
         byte[] o = new byte[W * H];
-        for (int i = 0; i < o.length; i++) {
-            int q = d[i];
-            if (Math.abs((q >> 16 & 255) - R) + Math.abs((q >> 8 & 255) - G) + Math.abs((q & 255) - B) > 80) o[i] = 1;
-        }
+        for (int i = 0; i < o.length; i++) if (farkli(d[i], zemin)) o[i] = 1;
         return o;
+    }
+
+    static boolean farkli(int q, int z) {
+        return Math.abs((q >> 16 & 255) - (z >> 16 & 255)) + Math.abs((q >> 8 & 255) - (z >> 8 & 255)) + Math.abs((q & 255) - (z & 255)) > 80;
+    }
+
+    private static double[][] sik(double[] h) {
+        int n = 0; for (double v : h) if (v != 0) n++;
+        double[][] s = new double[2][n]; n = 0;
+        for (int i = 0; i < h.length; i++) if (h[i] != 0) { s[0][n] = i; s[1][n++] = h[i]; }
+        return s;
     }
 
     private void sayimYap() {
         double kalin = Math.max(4, W * 0.014);
-        hx = new double[2 * W]; hy = new double[2 * H];
+        double[] ax = new double[2 * W], ay = new double[2 * H];
         for (int y = y0; y < y1; y++) for (int x = 0, b = -1; x <= W; x++) {
             boolean v = x < W && m[y * W + x] != 0;
             if (v && b < 0) b = x;
-            if (!v && b >= 0) { if (x - b <= kalin && x - b > 1) hx[b + x - 1]++; b = -1; }
+            if (!v && b >= 0) { if (x - b <= kalin && x - b > 1) ax[b + x - 1]++; b = -1; }
         }
         for (int x = 0; x < W; x++) for (int y = y0, b = -1; y <= y1; y++) {
             boolean v = y < y1 && m[y * W + x] != 0;
             if (v && b < 0) b = y;
-            if (!v && b >= 0) { if (y - b <= kalin && y - b > 1) hy[b + y - 1]++; b = -1; }
+            if (!v && b >= 0) { if (y - b <= kalin && y - b > 1) ay[b + y - 1]++; b = -1; }
         }
+        hx = sik(ax); hy = sik(ay);
     }
 
-    private static double[] faz(double[] h, double p) {
+    private static double[] faz(double[][] h, double p) {
         double a = 0, b = 0, n = 0;
-        for (int i = 0; i < h.length; i++) if (h[i] != 0) {
-            double t = Math.PI * i / p; a += h[i] * Math.cos(t); b += h[i] * Math.sin(t); n += h[i];
+        for (int i = 0; i < h[0].length; i++) {
+            double t = Math.PI * h[0][i] / p, w = h[1][i]; a += w * Math.cos(t); b += w * Math.sin(t); n += w;
         }
         return new double[]{n > 0 ? Math.hypot(a, b) / n : 0, Math.atan2(b, a) / (2 * Math.PI) * p};
     }
@@ -112,13 +126,17 @@ public final class Cozucu {
 
     private Izgara izgaraBul() {
         List<double[]> aday = new ArrayList<>(); double enIyi = 0;
-        for (double p = W * 0.012; p < W * 0.2; p *= 1.0007) {
+        for (double p = W * 0.012; p < W * 0.2; p *= 1.0025) {
             double q = faz(hx, p)[0] + faz(hy, p)[0]; aday.add(new double[]{p, q}); enIyi = Math.max(enIyi, q);
         }
         int i = aday.size() - 1;
         while (i > 0 && aday.get(i)[1] < enIyi * 0.88) i--;
         while (i > 0 && aday.get(i - 1)[1] > aday.get(i)[1]) i--;
-        return izgara(aday.get(i)[0]);
+        Izgara e = izgara(aday.get(i)[0]); // kaba tepenin çevresinde ince arama
+        for (double adim = 0.00125; adim > 0.00001; adim /= 2) for (int k = -1; k <= 1; k += 2) {
+            Izgara y = izgara(e.p * (1 + k * adim)); if (y.guc > e.guc) e = y;
+        }
+        return e;
     }
 
     /** Bilinen adımın çok yakınında en iyi oturan ızgara */
@@ -332,10 +350,12 @@ public final class Cozucu {
         void cikar(int i, List<Integer> gecti) { cikti[i] = true; for (int x : gecti) kalan[x]--; }
     }
 
-    /** Okun başından ekranın dışına kadar izleyeceği yol */
-    static List<int[]> cikisYolu(Sonuc s, int i) {
-        List<int[]> iz = new ArrayList<>(); iz.add(s.oklar.get(i).bas());
-        new Tahta(s.oklar, s.borular).yolu(i, iz); return iz;
+    /** Sıradaki n. ok (önündekiler çıktıktan sonra) başından ekranın dışına kadar hangi yolu izler */
+    static List<int[]> cikisYolu(Sonuc s, int n) {
+        Tahta t = new Tahta(s.oklar, s.borular);
+        for (int k = 0; k < n; k++) { int o = s.sira.get(k); t.cikar(o, t.yolu(o, null)); }
+        int i = s.sira.get(n); List<int[]> iz = new ArrayList<>(); iz.add(s.oklar.get(i).bas());
+        t.yolu(i, iz); return iz;
     }
 
     /**

@@ -30,7 +30,11 @@ public class UstServis extends Service {
     private Image sonKare; // yalnızca arka iş parçacığı kullanır
     private int W, H;
     private TextView dugme; private Cizim cizim; private WindowManager.LayoutParams dp;
-    private boolean etkin, mesgul;
+    private boolean etkin, mesgul, tekrar;
+    private Cozucu.Sonuc plan; private int adim; // plan.sira içinde sıradaki hamle
+    private int teyit; // gerçekten çıktığı görülen hamle sayısı
+    private long sonDokunus; private int bozuk;
+    private volatile int kareNo;
     private volatile Cozucu.Izgara izgara;
     private volatile int tur; // eski işlerin sonucunu yok saymak için
 
@@ -60,7 +64,7 @@ public class UstServis extends Service {
         okuyucu.setOnImageAvailableListener(r -> {
             Image k = r.acquireLatestImage(); if (k == null) return;
             if (sonKare != null) sonKare.close();
-            sonKare = k;
+            sonKare = k; kareNo++;
         }, arka);
         ekran = yansit.createVirtualDisplay("cozucu", W, H, m.densityDpi, DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR, okuyucu.getSurface(), null, null);
         pencereler(m.density);
@@ -101,8 +105,8 @@ public class UstServis extends Service {
         Surukle(int e) { esik = e; }
         @Override public boolean onTouch(View v, MotionEvent e) {
             switch (e.getActionMasked()) {
-                case MotionEvent.ACTION_OUTSIDE: // oyuna dokunuldu: ok çıkınca çözümü tazele
-                    if (etkin) { ana.removeCallbacks(tazele); ana.postDelayed(tazele, 900); }
+                case MotionEvent.ACTION_OUTSIDE: // oyuna dokunuldu
+                    if (etkin) dokunuldu();
                     return false;
                 case MotionEvent.ACTION_DOWN:
                     bx = e.getRawX(); by = e.getRawY(); px = dp.x; py = dp.y; suruk = uzun = false; ana.postDelayed(kapat, 800); break;
@@ -113,47 +117,108 @@ public class UstServis extends Service {
                 case MotionEvent.ACTION_CANCEL: ana.removeCallbacks(kapat); break;
                 case MotionEvent.ACTION_UP:
                     ana.removeCallbacks(kapat);
-                    if (!suruk && !uzun) { etkin = !etkin; yaz(); if (etkin) coz(true); else { tur++; mesgul = false; ana.removeCallbacks(tazele); dugme.setVisibility(View.VISIBLE); cizim.goster(null); } }
+                    if (!suruk && !uzun) { etkin = !etkin; yaz(); if (etkin) coz(true); else { tur++; mesgul = false; birak(); dugme.setVisibility(View.VISIBLE); } }
             }
             return true;
         }
     }
 
+    private void birak() { plan = null; tekrar = false; ana.removeCallbacks(denetle); ana.removeCallbacks(tazele); cizim.goster(null, 0); }
+
     private final Runnable tazele = () -> { if (etkin) coz(false); };
+
+    /**
+     * Mavi oka dokunulduğu varsayılır ve sıradaki hamle hemen gösterilir. Okun gerçekten
+     * çıktığını denetle() arkada, çizimi gizlemeden doğrular.
+     */
+    private void dokunuldu() {
+        sonDokunus = SystemClock.uptimeMillis();
+        if (mesgul) { tekrar = true; return; }
+        if (plan == null) { ana.removeCallbacks(tazele); ana.postDelayed(tazele, 500); return; }
+        if (adim < plan.sira.size()) { adim++; bozuk = 0; }
+        cizim.goster(plan, adim);
+        ana.removeCallbacks(denetle); ana.postDelayed(denetle, 150);
+    }
+
+    private final Runnable denetle = () -> {
+        final Cozucu.Sonuc p = plan; final int a = adim, t = teyit; final boolean[] ortu = cizim.ortulu();
+        if (p != null) arka.post(() -> { final int s = bak(p, t, a, ortu); ana.post(() -> karar(p, a, s)); });
+    };
+
+    private void karar(Cozucu.Sonuc p, int a, int s) {
+        if (!etkin || mesgul || p != plan || a != adim) return; // bu arada yeni dokunuş oldu
+        long gecen = SystemClock.uptimeMillis() - sonDokunus;
+        bozuk = s < 0 ? bozuk + 1 : 0;
+        if (s >= 0) teyit = s;
+        if (teyit == a && s >= 0) { if (a == p.sira.size()) { ana.removeCallbacks(tazele); ana.postDelayed(tazele, 300); } return; }
+        // Tahta kaydı ya da ok çıkmadı: baştan oku
+        if (bozuk >= 3 || gecen > 1300) coz(false); else ana.postDelayed(denetle, 100);
+    }
+
+    /**
+     * Ekrana yalnızca birkaç noktadan bakar. Çıkması beklenen oklar gittiyse yeni teyit sayısını,
+     * kalması gereken oklar yerinde değilse -1 döndürür. Çizimimizin örttüğü noktalara bakılmaz.
+     */
+    private int bak(Cozucu.Sonuc p, int teyit, int adim, boolean[] ortu) {
+        Image k = sonKare; if (k == null) return teyit;
+        try {
+            Image.Plane pl = k.getPlanes()[0]; ByteBuffer b = pl.getBuffer(); int sa = pl.getRowStride(), ps = pl.getPixelStride();
+            int[] dolu = new int[p.sira.size()], n = new int[p.sira.size()];
+            for (int i = teyit; i < dolu.length; i++) {
+                int[][] y = p.oklar.get(p.sira.get(i)).yol;
+                for (int j = 1; j < y.length; j++) {
+                    if (ortuluMu(ortu, y[j]) || ortuluMu(ortu, y[j - 1])) continue;
+                    int X = (int) Math.round(p.izgara.x + (y[j][1] + y[j - 1][1]) * p.izgara.p / 2), Y = (int) Math.round(p.izgara.y + (y[j][0] + y[j - 1][0]) * p.izgara.p / 2);
+                    if (X < 0 || Y < 0 || X >= W || Y >= H) continue;
+                    int o = Y * sa + X * ps, q = (b.get(o) & 255) << 16 | (b.get(o + 1) & 255) << 8 | b.get(o + 2) & 255;
+                    n[i]++; if (Cozucu.farkli(q, p.zemin)) dolu[i]++;
+                }
+            }
+            int kalan = 0, yerinde = 0;
+            for (int i = adim; i < n.length; i++) if (n[i] > 0) { kalan++; if (dolu[i] * 10 >= n[i] * 8) yerinde++; }
+            if (kalan - yerinde > kalan / 20) return -1; // yerinden oynayan ok var
+            // Tamamı çizimin altında kalan ok (n=0) çıkmış sayılmaz; süre dolunca tahta baştan okunur
+            int t = teyit; while (t < adim && n[t] > 0 && dolu[t] == 0) t++;
+            return t;
+        } catch (RuntimeException e) { return teyit; }
+    }
+
+    private static boolean ortuluMu(boolean[] o, int[] p) { int i = p[0] * 512 + p[1]; return i < 0 || i >= o.length || o[i]; }
 
     /** Kendi çizimimiz görüntüye girmesin diye önce gizlenir, sonra ekran okunur. */
     private void coz(boolean elle) {
         if (mesgul) return;
-        mesgul = true; int t = ++tur;
-        cizim.goster(null); dugme.setVisibility(View.INVISIBLE);
-        arka.postDelayed(() -> dene(t, elle, 0, null), 180);
+        birak(); mesgul = true; int t = ++tur, no = kareNo;
+        dugme.setVisibility(View.INVISIBLE);
+        arka.postDelayed(() -> dene(t, elle, 0, no, null), 100);
     }
 
     /** Ok kayarken okumamak için art arda iki kare aynı olana kadar bekler, sonra bir kez çözer. */
-    private void dene(int t, boolean elle, int kac, int[] onceki) {
+    private void dene(int t, boolean elle, int kac, int no, int[] onceki) {
         if (t != tur) return;
         int[] px = null; Cozucu.Sonuc s = null; String hata = null;
-        try { px = kare(); } catch (RuntimeException e) { hata = String.valueOf(e); }
-        if (kac < 25 && !ayni(px, onceki)) { final int[] p = px; arka.postDelayed(() -> dene(t, elle, kac + 1, p), 130); return; }
+        try { if (kareNo != no || kac > 6) px = kare(); } catch (RuntimeException e) { hata = String.valueOf(e); }
+        if (kac < 25 && !ayni(px, onceki)) { final int[] p = px; arka.postDelayed(() -> dene(t, elle, kac + 1, no, p), 60); return; }
         ana.post(() -> { if (acik && t == tur) dugme.setVisibility(View.VISIBLE); });
         try { if (px != null) s = Cozucu.coz(px, W, H, izgara); } catch (RuntimeException e) { hata = String.valueOf(e); }
         final Cozucu.Sonuc r = s; final String h = hata;
         ana.post(() -> bitti(t, elle, r, h));
     }
 
-    /** Tahta bölgesinde binde birden az piksel değiştiyse ekran durmuştur. */
+    /** Tahta bölgesinde beş binde birden az piksel değiştiyse ekran durmuştur. */
     private boolean ayni(int[] a, int[] b) {
         if (a == null || b == null) return false;
         int fark = 0, n = 0;
         for (int y = H * 16 / 100; y < H * 95 / 100; y += 3) for (int x = 0; x < W; x += 3, n++) if (a[y * W + x] != b[y * W + x]) fark++;
-        return fark * 1000L < n;
+        return fark * 5000L < n;
     }
 
     private void bitti(int t, boolean elle, Cozucu.Sonuc s, String hata) {
         if (t != tur || !acik) return;
         mesgul = false; dugme.setVisibility(View.VISIBLE);
         boolean var = s != null && !s.sira.isEmpty() && s.izgara.guc > 0.8;
-        if (var) { izgara = s.izgara; cizim.goster(s); }
+        if (var) { izgara = s.izgara; plan = s; adim = teyit = bozuk = 0; cizim.goster(s, 0); }
+        if (tekrar) { tekrar = false; ana.postDelayed(tazele, 300); }
         if (elle && !var) {
             etkin = false; yaz();
             Toast.makeText(this, hata != null ? "Okunamadı: " + hata : s == null ? "Ekran görüntüsü alınamadı, tekrar dene" : "Bu ekranda çıkabilecek ok bulamadım", Toast.LENGTH_LONG).show();
@@ -165,11 +230,12 @@ public class UstServis extends Service {
     private int[] kare() {
         Image k = sonKare; if (k == null) return null;
         Image.Plane p = k.getPlanes()[0]; ByteBuffer b = p.getBuffer(); int adim = p.getRowStride(), ps = p.getPixelStride();
-        byte[] satir = new byte[adim]; int[] px = new int[W * H];
+        int[] px = new int[W * H], satir = new int[W];
+        if (ps != 4) throw new IllegalStateException("piksel biçimi");
+        b.order(java.nio.ByteOrder.LITTLE_ENDIAN);
         for (int y = 0; y < H; y++) {
-            b.position(y * adim); b.get(satir, 0, Math.min(adim, b.remaining()));
-            for (int x = 0, j = 0; x < W; x++, j += ps)
-                px[y * W + x] = 0xFF000000 | (satir[j] & 255) << 16 | (satir[j + 1] & 255) << 8 | satir[j + 2] & 255;
+            b.position(y * adim); b.asIntBuffer().get(satir, 0, W);
+            for (int x = 0, o = y * W; x < W; x++) { int q = satir[x]; px[o + x] = 0xFF000000 | (q & 255) << 16 | q & 0xFF00 | q >> 16 & 255; }
         }
         return px;
     }
@@ -186,17 +252,32 @@ public class UstServis extends Service {
     private final class Cizim extends View {
         private Cozucu.Sonuc s; private final Paint k = new Paint(Paint.ANTI_ALIAS_FLAG); private final int[] yer = new int[2];
         Cizim() { super(UstServis.this); }
-        private java.util.List<int[]> iz;
-        void goster(Cozucu.Sonuc y) { s = y; if (y != null) iz = Cozucu.cikisYolu(y, y.sira.get(0)); invalidate(); }
+        private java.util.List<int[]> iz; private int bas;
+        void goster(Cozucu.Sonuc y, int a) {
+            s = y != null && a < y.sira.size() ? y : null; bas = a;
+            if (s != null) iz = Cozucu.cikisYolu(s, a);
+            invalidate();
+        }
+        /** Çizimin örttüğü ızgara noktaları (satır * 512 + sütun) */
+        boolean[] ortulu() {
+            boolean[] o = new boolean[512 * 512]; if (s == null) return o;
+            for (int[] q : iz) isaret(o, q, 0);
+            for (int[] q : s.oklar.get(s.sira.get(bas)).yol) isaret(o, q, 0);
+            for (int i = bas; i < Math.min(bas + DOLU, s.sira.size()); i++) isaret(o, s.oklar.get(s.sira.get(i)).yol[0], i == bas ? 1 : 0);
+            return o;
+        }
+        private void isaret(boolean[] o, int[] q, int g) {
+            for (int r = q[0] - g; r <= q[0] + g; r++) for (int c = q[1] - g; c <= q[1] + g; c++) if (r >= 0 && c >= 0 && r < 512 && c < 512) o[r * 512 + c] = true;
+        }
         private float X(double c) { return (float) (s.izgara.x + c * s.izgara.p); }
         private float Y(double r) { return (float) (s.izgara.y + r * s.izgara.p); }
 
         @Override protected void onDraw(Canvas c) {
             if (s == null) return;
             getLocationOnScreen(yer); c.translate(-yer[0], -yer[1]);
-            float p = (float) s.izgara.p; int n = Math.min(DOLU, s.sira.size());
+            float p = (float) s.izgara.p; int n = Math.min(DOLU, s.sira.size() - bas);
             for (int i = n - 1; i >= 0; i--) {
-                Cozucu.Ok o = s.oklar.get(s.sira.get(i)); int[] b = o.bas(), d = o.yon();
+                Cozucu.Ok o = s.oklar.get(s.sira.get(bas + i)); int[] b = o.bas(), d = o.yon();
                 k.setStyle(Paint.Style.STROKE); k.setStrokeJoin(Paint.Join.ROUND); k.setStrokeCap(Paint.Cap.ROUND);
                 if (i == 0) {
                     k.setColor(0xFF0F7FDC); k.setStrokeWidth(p * 0.16f); k.setPathEffect(new DashPathEffect(new float[]{p * 0.3f, p * 0.45f}, 0));
