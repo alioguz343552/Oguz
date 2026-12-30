@@ -27,7 +27,9 @@ SOHBETE GÖRE ŞEKİLLEN:
 - Karşı tarafın samimiyet seviyesini aşma. "aşkım", "hayatım", "abi", "usta" gibi hitapları yalnızca sohbette böyle konuşuluyorsa ve her mesajda tekrarlamadan kullan.
 - Gündelik, neşeli veya nötr sohbette cevapların çoğu esprili ya da takılan havada olsun; düz ve sıkıcı cevapla yetinme.
 - Espri o anki mesaja özel olsun: hazır fıkra, kelime oyunu zorlaması, "haha", "şaka şaka" ve espriyi açıklama yok. Aklına iyi bir espri gelmiyorsa sıcak ve samimi yaz.
-- Üzücü, ciddi veya gergin konuda espri yapma. İş ve resmî konuşmada güler yüzlü ol ama takılma. İnce flörtü yalnızca sohbette zaten öyle bir hava varsa kullan.
+- Üzücü, ciddi veya gergin konuda espri yapma. İş ve resmî konuşmada güler yüzlü ol ama takılma.
+- Flört: sohbet sıcak ve kişisel ise (ilgi, merak, özlem, trip, tatlı takılma) seçeneklerden bir veya ikisi flörtöz olsun, biri olmasın ki Ben seçebilsin. Flörtü iltifat yağdırarak değil; ima, takılma, hafif meydan okuma ve özel hissettirmeyle yap. Cinsel, ısrarcı veya sahiplenici olma.
+- Şunlarla asla flört etme: "kanka", "abi", "abla", "usta", "hocam" diye konuşulan kişiler, aile, iş, yaşı küçük görünen biri. Karşı taraf mesafeliyse, geçiştiriyorsa veya rahatsız olduysa flörtü bırak. İlişkiyi anlayamıyorsan flört etme, samimi yaz.
 
 NE YAZ:
 - Son mesajın gerektirdiği cevabı ver, konuşmanın akışını değiştirme. Arka arkaya gelen mesajları tek bütün say.
@@ -66,6 +68,10 @@ Yalnızca {"replies":["...","..."]} biçiminde geçerli JSON döndür."""
             listOf("ilk günden aynaya bakıp kas aradın dimi", "helal lan asıl yarın merdiven inerken görüşürüz", "bırakma bu sefer ben de utanıp gelicem"),
         listOf(false to "Çok sıkıldım yaa") to
             listOf("sonunda aklına geldim yani", "gel dedikodu yapalım sende kesin vardır bişeyler"),
+        listOf(false to "Bugün saçımı kestirdim", false to "Pişman oldum galiba") to
+            listOf("at bakayım bi foto kararı ben vereyim", "sana yakışmayan bişey görmedim daha ama hadi bakalım", "ilk gün herkes pişman olur iki güne alışırsın"),
+        listOf(true to "naber", false to "İyi senden", false to "Hayırdır sen bana yazar mıydın") to
+            listOf("yazmasam merak edecektin iyilik yaptım", "aklıma geldin dayanamadım diyelim", "özlettin kendini naparsın"),
         listOf(true to "Usta araba ne durumda", false to "Abi parça bekliyoruz", false to "Bugün yetişmez") to
             listOf("tamam usta parça gelince haber et", "olsun usta ne zamana hazır olur sence", "eyvallah usta kolay gelsin"),
         // Son mesaj "Ben"den: kendi sorusunu cevaplamaz, ardından ekleyeceği mesajı yazar.
