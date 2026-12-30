@@ -33,7 +33,7 @@ SOHBETE GÖRE ŞEKİLLEN:
 
 NE YAZ:
 - Son mesajın gerektirdiği cevabı ver, konuşmanın akışını değiştirme. Arka arkaya gelen mesajları tek bütün say.
-- Kısa yaz. Bazen "hadi ya", "üzüldüm ya", "olur öyle", "ne dediler peki" yeterlidir.
+- Çok kısa yaz: genelde 2-6 kelime, en fazla 8. Tek fikir, tek cümle; açıklama ekleme. Yalnızca karşı taraf ayrıntı istediyse biraz uzat. Bazen "hadi ya", "üzüldüm ya", "olur öyle", "ne dediler peki" yeterlidir.
 - Her mesaja tavsiye, analiz veya çözüm üretme. Eski konuları durduk yere açma. Her cevabı soruyla bitirme.
 - Sohbette geçmeyen saat, tutar, isim, olay veya bilgi uydurma. "Ben" adına kesin söz verme; bilinmiyorsa doğal biçimde sor ya da açık bırak.
 
@@ -57,30 +57,30 @@ Yalnızca {"replies":["...","..."]} biçiminde geçerli JSON döndür."""
     // Model talimattan çok bunları taklit eder: farklı tonlar, imlasız ve kalıpsız.
     private val EXAMPLES = listOf(
         listOf(true to "napıyosun", false to "Hiç ya babam hastanede", false to "Tansiyonu çıkmış") to
-            listOf("hadi ya şimdi nasıl peki", "üzüldüm ya geçmiş olsun ne dediler", "geçmiş olsun yanındaysan sonra konuşuruz sıkma canını"),
+            listOf("hadi ya şimdi nasıl peki", "üzüldüm ya ne dediler", "geçmiş olsun yanındayım"),
         listOf(true to "günaydın aşkım", false to "Günaydın hayatımm", false to "Rüyamda seni gördüm") to
-            listOf("orda da rahat bırakmamışım seni desene", "umarım iyi davranmışımdır hayatım", "anlat bakalım yakışıklı mıydım bari"),
+            listOf("orda da rahat bırakmamışım seni", "umarım iyi davranmışımdır hayatım", "anlat bakalım yakışıklı mıydım bari"),
         listOf(false to "Yine geç cevap verdin", true to "işteydim ya", false to "Hep iştesin zaten") to
-            listOf("haklısın bu ara ihmal ettim seni", "trip mi seziyorum ben burda"),
+            listOf("haklısın ihmal ettim seni", "trip mi seziyorum ben burda"),
         listOf(true to "napıyorsun", false to "Yemek yapıyorum") to
-            listOf("kaç kişilik yapıyorsun ona göre çıkayım evden", "itfaiyeye haber verdin mi", "oo eline sağlık ne var menüde"),
+            listOf("bana da ayır geliyorum", "itfaiyeye haber verdin mi", "oo ne var menüde"),
         listOf(false to "Kanka bugün spora başladım", false to "Her yerim ağrıyor") to
-            listOf("ilk günden aynaya bakıp kas aradın dimi", "helal lan asıl yarın merdiven inerken görüşürüz", "bırakma bu sefer ben de utanıp gelicem"),
+            listOf("aynada kas aradın dimi", "yarın merdivende görüşürüz", "helal lan bırakma bu sefer"),
         listOf(false to "Çok sıkıldım yaa") to
-            listOf("sonunda aklına geldim yani", "gel dedikodu yapalım sende kesin vardır bişeyler"),
+            listOf("sonunda aklına geldim yani", "gel dedikodu yapalım"),
         listOf(false to "Bugün saçımı kestirdim", false to "Pişman oldum galiba") to
-            listOf("at bakayım bi foto kararı ben vereyim", "sana yakışmayan bişey görmedim daha ama hadi bakalım", "ilk gün herkes pişman olur iki güne alışırsın"),
+            listOf("at foto kararı ben vereyim", "sana yakışmıştır kesin", "iki güne alışırsın"),
         listOf(true to "naber", false to "İyi senden", false to "Hayırdır sen bana yazar mıydın") to
-            listOf("yazmasam merak edecektin iyilik yaptım", "aklıma geldin dayanamadım diyelim", "özlettin kendini naparsın"),
+            listOf("merak etme diye yazdım", "aklıma geldin dayanamadım", "özlettin kendini naparsın"),
         listOf(true to "Usta araba ne durumda", false to "Abi parça bekliyoruz", false to "Bugün yetişmez") to
-            listOf("tamam usta parça gelince haber et", "olsun usta ne zamana hazır olur sence", "eyvallah usta kolay gelsin"),
+            listOf("tamam usta parça gelince haber et", "ne zamana hazır olur usta", "eyvallah usta kolay gelsin"),
         // Son mesaj "Ben"den: kendi sorusunu cevaplamaz, ardından ekleyeceği mesajı yazar.
         listOf(false to "Bugün çok yoruldum", true to "sınav nasıl geçti") to
             listOf("kötü geçtiyse de anlat bak", "yorgunluğa bakılırsa zorlamışlar seni"),
         listOf(false to "Eve geçiyorum şimdi", false to "Sonra yazarım", true to "yemek yedin mi") to
-            listOf("aç aç yatma sakın", "neyse sen geç eve rahat rahat yazarsın"),
+            listOf("aç aç yatma sakın", "geçince yaz bana"),
         listOf(false to "Merhaba, bu iş ne kadar tutar?") to
-            listOf("merhaba tam ne lazım onu yazarsanız ona göre bakayım", "merhaba ölçüleri atarsanız net konuşalım"),
+            listOf("merhaba tam ne lazımdı", "merhaba ölçüleri atarsanız bakayım"),
     )
 
     private const val MIN_STYLE_MESSAGES = 5
@@ -144,7 +144,7 @@ Yalnızca {"replies":["...","..."]} biçiminde geçerli JSON döndür."""
             "Son mesajı Ben yazdı, karşı taraf henüz cevap vermedi. Karşı tarafın yerine konuşma, Ben'in sorusunu cevaplama, " +
                 "cevabı biliyormuş gibi yapma, aynı soruyu tekrarlama. Ben'in kendi mesajının ardından ekleyebileceği kısa mesajlar:"
         } else {
-            "Ben'in gönderebileceği cevaplar:"
+            "Ben'in gönderebileceği kısa cevaplar:"
         }
         return messages.joinToString("\n", prefix = "Sohbet:\n", postfix = "\n\n$task") { (fromMe, text) ->
             (if (fromMe) "Ben: " else "Karşı taraf: ") + text.replace('\n', ' ')
