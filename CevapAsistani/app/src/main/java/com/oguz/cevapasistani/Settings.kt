@@ -7,6 +7,11 @@ class Settings(context: Context) {
 
     init {
         prefs.edit().remove("api_key").apply() // 1.0 sürümünden kalan, artık kullanılmayan anahtar
+        // Bir kez doldurulur; kullanıcı değiştirir veya silerse geri gelmez.
+        if (!prefs.getBoolean("notes_filled", false)) {
+            if (notes.isBlank()) notes = DEFAULT_NOTES
+            prefs.edit().putBoolean("notes_filled", true).apply()
+        }
     }
 
     /** Boşsa yapay zekâ kapalıdır ve telefondan hiçbir şey çıkmaz. */
@@ -31,4 +36,14 @@ class Settings(context: Context) {
     }
 
     private fun autoContacts(): Set<String> = prefs.getStringSet("auto_contacts", emptySet()).orEmpty()
+
+    private companion object {
+        const val DEFAULT_NOTES =
+            "Zeki, sempatik, cana yakın ve kendine güvenen bir erkeğim. Rahat ve kısa yazarım, imla kullanmam. " +
+                "Karşımdakini dinlerim, küçük ayrıntıları yakalarım, ilgimi belli ederim ama yapışmam. " +
+                "Yeri gelince espri yapar, tatlı tatlı takılır, ince flört ederim; karşımdaki üzgünse şakayı bırakırım. " +
+                "Samimiyeti karşımdakine göre ayarlarım, aşkım hayatım gibi hitapları yeri gelince kullanırım. " +
+                "Nasihat vermem, lafı uzatmam, eski konuları açmam. " +
+                "Cevaplarım hoşuna gitsin, vay be dedirtsin ama yapmacık durmasın."
+    }
 }
