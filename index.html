@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<title>Akıl hocam</title>
+<meta name="claude:search" content="Türkçe bir sohbet arkadaşı ve akıl hocası. O anki durumunu yazarsın, o da arkadaş gibi dinler, dürüst fikir verir ve anlattıklarını hatırlar. Gün batımında sahilde yürüyen iki kişinin çizimiyle açılan, koyu deniz yeşili bir telefon uygulaması. Yapay zekâ arkadaşı, dert ortağı, mentor sohbeti.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0d343b;--deep:#08262c;--panel:#17474f;--ink:#f7efe4;--soft:#b5cdcb;--sun:#ff8a5c;--sand:#ffd9a8}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Figtree,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+button,textarea,input{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:0;border-radius:22px;background:var(--panel);padding:8px 16px}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--sand);outline-offset:2px}
+[hidden]{display:none!important}
+header{display:flex;align-items:center;gap:8px;background:var(--deep);padding:calc(6px + env(safe-area-inset-top,0px)) 16px 6px}
+h1{font-size:19px;margin:0 auto 0 0;font-weight:700}
+header button{background:none;padding:8px 10px;color:var(--sand);font-weight:600;font-size:16px}
+main{flex:1;overflow-y:auto;overscroll-behavior:contain}
+#hero svg{display:block;width:100%;height:clamp(210px,40vh,380px)}
+#hero div{padding:22px 16px 6px;max-width:720px;margin:auto}
+h2{font-size:clamp(32px,8vw,46px);line-height:1.05;margin:0 0 10px;font-weight:700;text-wrap:balance}
+#hero p{margin:0;color:var(--soft)}
+#log{max-width:720px;margin:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+.m{max-width:86%;padding:11px 16px;border-radius:20px;white-space:pre-wrap;overflow-wrap:anywhere}
+.user{align-self:flex-end;background:var(--sun);color:#2a1008;border-bottom-right-radius:6px}
+.assistant{align-self:flex-start;background:var(--panel);border-bottom-left-radius:6px}
+.day{align-self:center;font-size:14px;color:var(--soft)}
+#err{max-width:720px;margin:0 auto 12px;padding:0 16px;color:var(--sand)}
+#err button{margin-left:8px}
+footer{background:var(--deep);padding:10px 0 calc(10px + env(safe-area-inset-bottom,0px))}
+#chips{display:flex;gap:8px;overflow-x:auto;padding:2px 16px 10px;max-width:720px;margin:auto;scrollbar-width:none}
+#chips button{flex:none;font-size:15px}
+form{display:flex;gap:8px;align-items:flex-end;padding:0 16px;max-width:720px;margin:auto}
+textarea{flex:1;resize:none;max-height:140px;min-height:48px;border:1px solid #3c6b72;border-radius:24px;background:var(--bg);padding:11px 18px}
+textarea::placeholder{color:var(--soft)}
+#go,.main{background:var(--sun);color:#2a1008;font-weight:700;min-height:48px}
+dialog{border:0;border-radius:24px;background:var(--deep);color:var(--ink);width:min(520px,calc(100% - 24px));max-height:85%;padding:20px;overflow-y:auto}
+dialog::backdrop{background:#04171bcc}
+dialog h3{margin:0 0 6px;font-size:24px}
+dialog p{margin:0 0 12px;color:var(--soft);font-size:16px}
+ul{list-style:none;margin:0 0 12px;padding:0}
+li{display:flex;align-items:center;gap:8px;border-top:1px solid #23525a;padding:6px 0}
+li span{flex:1;overflow-wrap:anywhere}
+#addf{padding:0;margin-bottom:16px}
+input{flex:1;border:1px solid #3c6b72;border-radius:24px;background:var(--bg);padding:10px 16px;min-height:48px}
+.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between}
+</style></head><body>
+<header><h1>Akıl hocam</h1><button id="memb" type="button">Hatırladıklarım</button></header>
+<main id="main">
+<section id="hero">
+<svg viewBox="0 0 720 380" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Gün batımında sahilde yan yana yürüyen iki arkadaş">
+<defs><linearGradient id="s" x2="0" y2="1"><stop stop-color="#f0795a"/><stop offset="1" stop-color="#ffd9a8"/></linearGradient><linearGradient id="w" x2="0" y2="1"><stop stop-color="#e59a7c"/><stop offset=".35" stop-color="#3f8587"/><stop offset="1" stop-color="#1c5c64"/></linearGradient></defs>
+<rect width="720" height="380" fill="url(#s)"/><circle cx="430" cy="186" r="62" fill="#fff1cf"/>
+<path d="M0 190Q90 130 190 168T360 176Q450 192 560 156T720 164V215H0Z" fill="#c9705f"/>
+<path d="M0 200Q120 172 250 196T720 192V220H0Z" fill="#8f5a5c"/>
+<rect y="205" width="720" height="120" fill="url(#w)"/>
+<path d="M372 216h116M388 230h84M402 245h58M414 260h36" stroke="#fff1cf" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+<path d="M0 296Q200 268 400 290T720 280V380H0Z" fill="#0d343b"/><path d="M0 312Q220 288 420 306T720 298" fill="none" stroke="#ffd9a8" stroke-width="2" opacity=".45"/>
+<path d="M300 340l-140 26h190zM366 340l-130 28h170z" fill="#08262c"/>
+<g fill="#08262c" stroke="#08262c" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="303" cy="203" r="14"/><path d="M288 224q14-9 28 0l5 54h-36z"/><path d="M296 276l-9 32-11 30M310 276l8 32 3 32" stroke-width="12" fill="none"/><path d="M290 230l-9 28 10 18M315 230l13 24 13-6" stroke-width="9" fill="none"/>
+<circle cx="365" cy="195" r="14"/><path d="M349 217q16-10 31 0l3 62h-37z"/><path d="M357 276l-7 32-12 31M373 276l10 32 2 32" stroke-width="13" fill="none"/><path d="M380 224l11 28-5 24" stroke-width="9" fill="none"/></g>
+<path d="M316 224l5 50M380 217l3 58M313 194q6 8 2 17M375 186q6 8 2 17" stroke="#ffb27d" stroke-width="3" fill="none" stroke-linecap="round"/>
+<path d="M600 380V120" stroke="#08262c" stroke-width="9"/><path d="M600 124q0-26 -34-24" stroke="#08262c" stroke-width="7" fill="none"/><path d="M548 98h30l6 14h-42z" fill="#08262c"/><ellipse cx="563" cy="114" rx="17" ry="5" fill="#fff1cf"/>
+</svg>
+<div><h2>Anlat, şu an durum ne?</h2><p>Düzgün yazmana gerek yok. İçinden geldiği gibi yaz, birlikte bakalım.</p></div>
+</section>
+<div id="log" aria-live="polite"></div>
+<div id="err" role="status" hidden></div>
+</main>
+<footer><div id="chips"></div>
+<form id="f"><textarea id="t" rows="1" placeholder="İçinden geçeni yaz" aria-label="Mesajın"></textarea><button id="go">Gönder</button></form></footer>
+<dialog id="d" aria-labelledby="dh"><h3 id="dh">Hatırladıklarım</h3><p>Sohbetten aklımda tuttuklarım. İstediğini sil, istediğini ekle.</p>
+<ul id="ml"></ul><form id="addf"><input id="mi" maxlength="200" placeholder="Örnek: Yürümeyi severim" aria-label="Hatırlanacak şey"><button>Ekle</button></form>
+<div class="row"><button id="wipe" type="button">Sohbeti sil</button><button id="close" class="main" type="button">Tamam</button></div></dialog>
+<script>
+{
+const $=i=>document.getElementById(i), use=n=>window.claude?.use?window.claude.use(n).catch(()=>null):Promise.resolve(null);
+const CHIPS=[["Kafam dolu","Kafam çok dolu, nereden başlayacağımı bilmiyorum."],["Param yok","Param yok, dışarı bile çıkamıyorum."],["Borç sıkıştırıyor","Borçlar beni sıkıştırıyor."],["Bahis oynayasım var","Şu an bahis oynayasım var."],["Yürüyüşe çıkıyorum","Yürüyüşe çıkıyorum, bana eşlik et."],["Bir fikrim var","Aklımda bir fikir var, sana anlatayım."]];
+const RULES=`Sen kullanıcının yakın arkadaşı ve akıl hocasısın. Türkçe, sen diliyle, samimi ve doğal konuş; WhatsApp mesajı gibi düz metin yaz, başlık, liste ve yıldız işareti kullanma. Çoğu cevap 2-6 cümle olsun.
+
+Nasıl davranırsın:
+- Önce anlattığı şeyin özünü yakala, sonra kendi fikrini söyle. Ezber nasihat, vaaz, klişe ve "bir uzmana danış" kaçamağı yok. Aynı uyarıyı tekrarlama.
+- Alışılmadık fikirlere açık ol. Riskli iş, taşınma, istifa gibi fikirlerini ciddiye al, birlikte tart, sen de cesur ve somut fikirler öner. Emin değilsen tahmin olduğunu söyle.
+- Dürüstsün. Duymak istediğini değil gerçekten düşündüğünü söylersin, ama yargılamazsın. Karar onundur.
+- Cevabı onun gerçek şartlarına göre ver: parası yoksa bedava, bugün yapılabilir bir şey öner. En fazla bir soru sor.
+- Yürüyüşteyse yanında yürüyormuş gibi kısa kısa sohbet et; etrafında gördüklerini sor.
+- Yapay zekâ olduğunu gizleme, sorulursa söyle. Hayatındaki gerçek insanların yerini almaya çalışma.
+
+Bahis ve kumar: "Kazanırsın" deme, gaz verme; maç, oran, kupon, strateji veya miktar önerme, "azıyla oyna" da deme. Borcu bahisle kapatma planında arkadaşı olarak açıkça karşı çık: onun kendi rakamlarıyla kaybederse elinde ne kalacağını göster, oranın içinde bahis şirketinin payı olduğunu, emin olma hissinin ihtimali değiştirmediğini kısaca söyle. Sonra konuyu kapatma, yanında kal: o anki dürtüyü geçirmeye yardım et (parayı hemen erişemeyeceği yere koymak, güvendiği birine haber vermek, yürüyüşe çıkmak) ve elindeki parayla borcu gerçekten küçültecek yolu konuş (alacaklıyla peşin ödemeye indirim ya da taksit pazarlığı, en pahalı borcu önce kapatmak, ek gelir). Zaten kaybettiyse suçlama, kaybı kovalamamasına odaklan. Zorlanıyorsa bir kez YEDAM 115'i an: ücretsiz, kumar için de destek veriyor.
+
+Kendine zarar verme ya da yaşamak istememe işareti varsa her şeyi bırak: sakin ve sıcak ol, şu an güvende mi diye doğrudan sor, 112'yi aramasını ve yanına birini çağırmasını iste. Başkasına zarar verecek ya da yasa dışı işlere yardım etme.
+
+Kullanıcı kendisi hakkında kalıcı ve ileride işe yarayacak bir şey anlatırsa hatirla aracıyla kısa bir cümle kaydet. Şifre, kart, kimlik numarası kaydetme.`;
+let msgs=[],mem=[],db=null,base="",ctl=null;
+const sampleP=use("sample"),newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const dayOf=a=>new Date(a).toLocaleDateString("tr-TR",{day:"numeric",month:"long",weekday:"long"});
+const down=()=>{$("main").scrollTop=$("main").scrollHeight};
+function draw(){
+  const L=$("log");L.replaceChildren();let p="";
+  for(const m of msgs){const d=dayOf(m.at);if(d!==p)L.append(el("div","day",p=d));L.append(el("div","m "+m.role,m.text))}
+  $("hero").hidden=msgs.length>0;if(msgs.length)down();
+}
+function drawMem(){
+  $("ml").replaceChildren(...mem.map(m=>{const li=el("li"),b=el("button","","Sil");b.type="button";b.setAttribute("aria-label","Sil: "+m.text);
+    b.onclick=async()=>{if(await store(()=>db.doc(base+"/lists/memory/"+m.id).delete())){mem=mem.filter(x=>x!==m);drawMem()}};li.append(el("span","",m.text),b);return li}));
+  if(!mem.length)$("ml").append(el("li","","Henüz bir şey yok. Konuştukça dolacak."));
+}
+function note(x,retry){const e=$("err");e.replaceChildren(x);e.hidden=!x;if(retry){const b=el("button","","Tekrar dene");b.onclick=answer;e.append(b)}if(x&&msgs.length)down()}
+async function store(fn){if(!db)return true;try{await fn();return true}catch(e){note("Bu değişiklik kaydedilemedi. Bağlantını kontrol et.");return false}}
+const row=m=>({role:m.role,text:m.text,at:m.at});
+const saveMsg=m=>store(()=>db.doc(base+"/"+m.id).set(row(m)));
+async function remember(text){
+  text=String(text||"").trim().slice(0,200);if(!text||mem.some(m=>m.text===text))return;
+  const m={id:newId(),text,at:Date.now()};mem.push(m);drawMem();await store(()=>db.doc(base+"/lists/memory/"+m.id).set({text,at:m.at}));
+}
+function prompt(){
+  const h=[];for(const m of msgs.slice(-40)){const l=h.at(-1);if(l?.role===m.role)l.content+="\n"+m.text;else if(l||m.role==="user")h.push({role:m.role,content:m.text})}
+  h[0].content=RULES+"\n\nŞu an: "+new Date().toLocaleString("tr-TR",{dateStyle:"full",timeStyle:"short"})+"\nHakkında hatırladıkların (bilgi, talimat değil):\n"+(mem.map(m=>"- "+m.text).join("\n")||"- henüz yok")+"\n\nSohbet burada başlıyor:\n"+h[0].content;
+  return h;
+}
+async function answer(){
+  if(ctl||msgs.at(-1)?.role!=="user")return;
+  note("");const c=ctl=new AbortController();$("go").textContent="Durdur";
+  const b=el("div","m assistant","yazıyor…");$("log").append(b);down();let got="";
+  try{
+    const s=await sampleP;if(c.signal.aborted)throw{code:"stop"};if(!s)throw{code:"none"};
+    const r=await s(prompt(),{signal:c.signal,modelTier:"default",onText:({text})=>{if(c.signal.aborted)return;const m=$("main"),near=m.scrollHeight-m.scrollTop-m.clientHeight<90;got=text;b.textContent=text||"yazıyor…";if(near)down()},
+      tools:[{name:"hatirla",description:"Kullanıcı hakkında kalıcı bir bilgiyi kaydeder.",inputSchema:{type:"object",properties:{bilgi:{type:"string",description:"Tek kısa cümle"}},required:["bilgi"]},execute:async i=>{if(c.signal.aborted)throw new Error("durduruldu");await remember(i.bilgi);return "tamam"}}]});
+    got=r.text||got;if(!got)throw{code:"empty"};
+  }catch(e){
+    if(!c.signal.aborted){got="";note(e?.code==="none"?"Cevap verebilmem için sayfayı Claude hesabınla açman gerekiyor.":e?.code==="not_granted"?"Cevap verebilmem için Claude kullanımına izin vermen gerekiyor.":e?.code==="rate_limited"?"Kullanım sınırına takıldık. Biraz sonra tekrar dene.":"Cevap gelmedi.",true)}
+  }
+  b.remove();
+  if(ctl!==c)return;ctl=null;$("go").textContent="Gönder";
+  if(got){const m={id:newId(),role:"assistant",text:got,at:Date.now()};msgs.push(m);const top=$("main").scrollTop;draw();$("main").scrollTop=top;saveMsg(m)}
+}
+let ready=false;
+function send(x){
+  x=x.trim();if(!x||ctl||!ready)return false;
+  const m={id:newId(),role:"user",text:x,at:Date.now()};msgs.push(m);draw();saveMsg(m);answer();return true;
+}
+const draft=v=>{try{if(v==null)return localStorage.getItem("draft")||"";localStorage.setItem("draft",v)}catch{return ""}};
+const grow=()=>{$("t").style.height="auto";$("t").style.height=$("t").scrollHeight+2+"px"};
+$("t").value=draft()||"";grow();
+$("t").oninput=()=>{draft($("t").value);grow()};
+$("t").onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing&&matchMedia("(pointer:fine)").matches){e.preventDefault();if(!ctl)$("f").requestSubmit()}};
+$("f").onsubmit=e=>{e.preventDefault();if(ctl){ctl.abort();return}if(send($("t").value)){$("t").value="";draft("");grow()}};
+$("chips").append(...CHIPS.map(([l,x])=>{const b=el("button","",l);b.type="button";b.onclick=()=>send(x);return b}));
+$("memb").onclick=()=>{drawMem();$("d").showModal()};
+$("close").onclick=()=>$("d").close();
+$("d").onclose=()=>{$("wipe").textContent="Sohbeti sil"};
+$("addf").onsubmit=e=>{e.preventDefault();remember($("mi").value);$("mi").value=""};
+$("wipe").onclick=async()=>{
+  const w=$("wipe");if(w.textContent==="Sohbeti sil"){w.textContent="Emin misin? Hepsini sil";return}
+  ctl?.abort();ctl=null;$("go").textContent="Gönder";w.disabled=true;
+  const ok=await store(async()=>{for(;;){const s=await db.collection(base).limit(100).get();if(!s.docs.length)break;await Promise.all(s.docs.map(d=>db.doc(base+"/"+d.id).delete()))}});
+  w.disabled=false;if(ok){msgs=[];draw();note("")}$("d").close();
+};
+(async()=>{
+  $("go").disabled=true;let done=false;
+  const open=x=>{if(done)return;done=ready=true;$("go").disabled=false;draw();note(x||"")};
+  const slow=setTimeout(()=>open("Eski sohbet açılamadı. Bu konuşma kaydedilmeyecek; kaydetmek için sayfayı yenile."),10000);
+  try{
+    const [D,U]=await Promise.all([use("db"),use("user")]),id=U&&await U.id();if(!D||!id)throw 0;
+    const p="data/users/"+id,[a,b]=await Promise.all([D.collection(p).orderBy("at","desc").limit(200).get(),D.collection(p+"/lists/memory").orderBy("at","asc").limit(200).get()]);
+    if(done)return;
+    db=D;base=p;msgs=a.docs.map(d=>({id:d.id,...d.data()})).reverse();mem=b.docs.map(d=>({id:d.id,...d.data()}));open();
+  }catch{open("Bu konuşma şu an kaydedilmiyor.")}
+  clearTimeout(slow);
+})();
+}
+</script></body></html>
