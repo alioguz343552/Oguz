@@ -17,7 +17,7 @@ import kotlin.concurrent.thread
 class ReplyTest {
     private val chat = Chat(
         "Ayşe",
-        listOf(ChatMessage(true, "Yarın geleyim mi\ndükkana", "20:12"), ChatMessage(false, "Tamam", "22:26")),
+        listOf(ChatMessage(true, "Akşam uğrayayım mı\neve", "20:00"), ChatMessage(false, "Tamam", "21:00")),
     )
 
     private fun response(content: String) = JSONObject()
@@ -25,7 +25,7 @@ class ReplyTest {
         .toString()
 
     @Test fun `gonderen dogru bulunur`() {
-        // Ekran görüntüsündeki ölçüler (genişlik 982)
+        // Gerçek ekran ölçüleri (genişlik 982)
         assertFalse(isFromMe(false, 70, 511, 0, 982))
         assertFalse(isFromMe(false, 70, 759, 0, 982))
         assertTrue(isFromMe(false, 271, 925, 0, 982))
@@ -41,8 +41,8 @@ class ReplyTest {
         QuickReplies(custom).suggest(Chat("x", texts.map { ChatMessage(false, it, "1") }))
 
     @Test fun `hazir cevap mesaja uyar`() {
-        assertEquals("İyiyim, sen nasılsın?", quick("Aslan abimm nasılsınn? napıyosun?").replies.first())
-        assertEquals("Tamamdır, konuşunca haber ver", quick("Sabah avukatla konuşayım").replies.first())
+        assertEquals("İyiyim, sen nasılsın?", quick("Kankaa nasılsınn? napıyosun?").replies.first())
+        assertEquals("Tamamdır, konuşunca haber ver", quick("Avukata sorayım").replies.first())
         assertEquals("Bakıp fiyatı yazayım", quick("Son ne olur?").replies.first())
         assertEquals("Olur, gelirim", quick("Oğlum akşam yemeğe GELİYOR MUSUN").replies.first())
         assertEquals("Bakıp haber vereyim", quick("Kanka bana 2 bin lira atabilir misin").replies.first())
@@ -68,7 +68,7 @@ class ReplyTest {
         assertTrue(messages.getJSONObject(0).getString("content").endsWith("Kısa yaz"))
         val last = messages.getJSONObject(messages.length() - 1)
         assertEquals("user", last.getString("role"))
-        assertTrue(last.getString("content").contains("Ben: Yarın geleyim mi dükkana\nKarşı taraf: Tamam\n"))
+        assertTrue(last.getString("content").contains("Ben: Akşam uğrayayım mı eve\nKarşı taraf: Tamam\n"))
     }
 
     /** [answers] sırayla döner; gelen isteklerin modellerini döndürür. */
