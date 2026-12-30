@@ -18,13 +18,16 @@ public final class Cozucu {
     }
     public static final class Sonuc {
         public List<Boru> borular = new ArrayList<>();
+        int puan() { return 2 * oklar.size() - atlanan; }
         public List<Ok> oklar = new ArrayList<>();
         public List<Integer> sira = new ArrayList<>();
         public Izgara izgara;
+        /** Tanınmayan şekillerin noktaları; yolu kapatır sayılır */
+        public Set<Long> engel = new HashSet<>();
         public int atlanan, zemin; // zemin: arka plan rengi
     }
 
-    private final byte[] m, yesil;
+    private final byte[] m, ham, yesil; // m: borular silinmiş hali
     private final int[] px;
     private final int W, H, y0, y1;
     private double[][] hx, hy; // {yer, ağırlık}
@@ -40,9 +43,7 @@ public final class Cozucu {
         m = maskele(px);
         yesil = new byte[W * H];
         for (int y = y0; y < y1; y++) for (int x = 0; x < W; x++) if (yesilMi(px[y * W + x])) yesil[y * W + x] = 1;
-        // Boru pikselleri (iki piksellik kenarıyla) ok çizgisi sayılmasın
-        for (int y = y0 + 2; y < y1 - 2; y++) for (int x = 2; x < W - 2; x++) if (yesil[y * W + x] != 0)
-            for (int j = -2; j <= 2; j++) for (int i = -2; i <= 2; i++) m[(y + j) * W + x + i] = 0;
+        ham = m.clone();
     }
 
     /** px: ARGB pikseller. onceki: az ok kaldığında kullanılacak son ızgara (null olabilir). */
@@ -51,14 +52,14 @@ public final class Cozucu {
         c.sayimYap();
         Sonuc s = null;
         if (onceki != null) { // tahta yerinden oynamadıysa eski ızgara tutar, arama gerekmez
-            Izgara e = c.oturt(onceki.p); s = c.oku(e);
-            if (e.guc < 0.9 || s.oklar.size() < 8 || s.atlanan > 2) {
-                Sonuc y = c.oku(c.izgaraBul());
-                if (e.guc < 0.85 || y.oklar.size() > s.oklar.size() || y.atlanan < s.atlanan) s = y;
+            s = c.oku(c.oturt(onceki.p));
+            if (s.izgara.guc < 0.9 || s.oklar.size() < 8 || s.atlanan > 2) {
+                // Az ok kalınca ızgara ölçülemez; eskisini olduğu gibi de dene, en çok ok okuyanı al
+                for (Sonuc y : new Sonuc[]{c.oku(onceki), c.oku(c.izgaraBul())}) if (y.puan() > s.puan() || y.puan() == s.puan() && y.izgara.guc > s.izgara.guc) s = y;
             }
         } else s = c.oku(c.izgaraBul());
         s.zemin = c.zemin;
-        s.sira = sirala(s.oklar, s.borular);
+        s.sira = sirala(s);
         return s;
     }
 
@@ -171,8 +172,34 @@ public final class Cozucu {
         return s;
     }
 
+    /** Yalnızca gerçek boruların yeşilini siler; ince yeşil oklar yerinde kalır. */
+    private void boruSil(List<Boru> l) {
+        System.arraycopy(ham, 0, m, 0, m.length);
+        int q = (int) Math.ceil(g.p * 0.62);
+        for (Boru b : l) for (int[] n : b.yol) {
+            int cx = (int) Math.round(g.x + n[1] * g.p), cy = (int) Math.round(g.y + n[0] * g.p);
+            for (int y = Math.max(2, cy - q); y <= Math.min(H - 3, cy + q); y++) for (int x = Math.max(2, cx - q); x <= Math.min(W - 3, cx + q); x++) {
+                if (yesil[y * W + x] == 0) continue;
+                for (int j = -2; j <= 2; j++) for (int i = -2; i <= 2; i++) m[(y + j) * W + x + i] = 0;
+            }
+        }
+    }
+
+    /** Okların kapladığı alanın içinde, ok da boru da olmayan dolu noktalar */
+    private void engelBul(Sonuc s, int C) {
+        int r0 = 1 << 20, r1 = -1, c0 = 1 << 20, c1 = -1; Set<Long> bilinen = new HashSet<>();
+        for (Ok o : s.oklar) for (int[] p : o.yol) {
+            r0 = Math.min(r0, p[0]); r1 = Math.max(r1, p[0]); c0 = Math.min(c0, p[1]); c1 = Math.max(c1, p[1]); bilinen.add((long) p[0] << 32 | p[1]);
+        }
+        for (Boru b : s.borular) for (int[] p : b.yol) bilinen.add((long) p[0] << 32 | p[1]);
+        for (int r = r0; r <= r1; r++) for (int c = c0; c <= c1; c++) {
+            long n = (long) r << 32 | c;
+            if (!bilinen.contains(n) && alan(r, c) > g.p * g.p * 0.1) s.engel.add(n);
+        }
+    }
+
     private Sonuc oku(Izgara iz) {
-        g = iz; Sonuc s = new Sonuc(); s.izgara = iz;
+        g = iz; Sonuc s = new Sonuc(); s.izgara = iz; s.borular = borulariOku(); boruSil(s.borular);
         final int C = (int) Math.ceil(W / g.p) + 1, R = (int) Math.ceil(H / g.p) + 1;
         Map<Integer, List<Integer>> kom = new LinkedHashMap<>();
         for (int r = 0; r < R; r++) for (int c = 0; c < C; c++) for (int t = 0; t < 2; t++) {
@@ -205,7 +232,7 @@ public final class Cozucu {
             }
             Ok o = new Ok(); o.yol = yol.toArray(new int[0][]); s.oklar.add(o);
         }
-        s.borular = borulariOku();
+        engelBul(s, C);
         return s;
     }
 
@@ -317,8 +344,9 @@ public final class Cozucu {
         final List<Ok> oklar; final List<Boru> borular; final Map<Long, Integer> yer = new HashMap<>();
         final Map<Long, List<Integer>> govde = new HashMap<>(); final int[] kalan; final boolean[] cikti; int R, C;
         static long no(int r, int c) { return (long) r << 32 | c; }
-        Tahta(List<Ok> o, List<Boru> b) {
-            oklar = o; borular = b; kalan = new int[b.size()]; cikti = new boolean[o.size()];
+        final Set<Long> engel;
+        Tahta(Sonuc s) {
+            List<Ok> o = s.oklar; List<Boru> b = s.borular; engel = s.engel; oklar = o; borular = b; kalan = new int[b.size()]; cikti = new boolean[o.size()];
             for (int i = 0; i < o.size(); i++) for (int[] p : o.get(i).yol) { yer.put(no(p[0], p[1]), i); sinir(p); }
             for (int i = 0; i < b.size(); i++) { kalan[i] = b.get(i).sayi;
                 for (int[] p : b.get(i).yol) { govde.computeIfAbsent(no(p[0], p[1]), k -> new ArrayList<>()).add(i); sinir(p); } }
@@ -329,6 +357,7 @@ public final class Cozucu {
             int[] d = oklar.get(i).yon(), b = oklar.get(i).bas(); int r = b[0] + d[0], c = b[1] + d[1];
             List<Integer> gecti = new ArrayList<>();
             while (r >= 0 && c >= 0 && r <= R && c <= C) {
+                if (engel.contains(no(r, c))) return null;
                 Integer k = yer.get(no(r, c)); if (k != null && k != i && !cikti[k]) return null;
                 List<Integer> g = govde.get(no(r, c)); int giren = -1; boolean engel = false;
                 if (g != null) for (int x : g) if (kalan[x] > 0) {
@@ -352,7 +381,7 @@ public final class Cozucu {
 
     /** Sıradaki n. ok (önündekiler çıktıktan sonra) başından ekranın dışına kadar hangi yolu izler */
     static List<int[]> cikisYolu(Sonuc s, int n) {
-        Tahta t = new Tahta(s.oklar, s.borular);
+        Tahta t = new Tahta(s);
         for (int k = 0; k < n; k++) { int o = s.sira.get(k); t.cikar(o, t.yolu(o, null)); }
         int i = s.sira.get(n); List<int[]> iz = new ArrayList<>(); iz.add(s.oklar.get(i).bas());
         t.yolu(i, iz); return iz;
@@ -362,17 +391,18 @@ public final class Cozucu {
      * Önü boş olanı çıkar, tekrarla; yakın oklar art arda gelir. Borular yüzünden sıra önemli
      * olabilir: takılırsa başka sıralar dener, en çok ok çıkaranı döndürür.
      */
-    static List<Integer> sirala(List<Ok> oklar, List<Boru> borular) {
-        List<Integer> iyi = dene(oklar, borular, null);
+    static List<Integer> sirala(Sonuc s) {
+        List<Ok> oklar = s.oklar; List<Boru> borular = s.borular;
+        List<Integer> iyi = dene(s, null);
         Random z = new Random(1); long son = System.nanoTime() + 700_000_000L;
         for (int k = 0; k < 200 && !borular.isEmpty() && iyi.size() < oklar.size() && System.nanoTime() < son; k++) {
-            List<Integer> l = dene(oklar, borular, z); if (l.size() > iyi.size()) iyi = l;
+            List<Integer> l = dene(s, z); if (l.size() > iyi.size()) iyi = l;
         }
         return iyi;
     }
 
-    private static List<Integer> dene(List<Ok> oklar, List<Boru> borular, Random z) {
-        Tahta t = new Tahta(oklar, borular); List<Integer> sira = new ArrayList<>(); int[] son = {0, 0};
+    private static List<Integer> dene(Sonuc s, Random z) {
+        List<Ok> oklar = s.oklar; Tahta t = new Tahta(s); List<Integer> sira = new ArrayList<>(); int[] son = {0, 0};
         for (;;) {
             int iyi = -1, u = Integer.MAX_VALUE; List<Integer> yol = null;
             for (int i = 0; i < oklar.size(); i++) {
