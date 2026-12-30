@@ -116,7 +116,7 @@ class ReplyTest {
         assertTrue(messages.getJSONObject(0).getString("content").endsWith("Kısa yaz"))
         val last = messages.getJSONObject(messages.length() - 1)
         assertEquals("user", last.getString("role"))
-        assertTrue(last.getString("content").contains("Ben: Akşam uğrayayım mı eve\nKarşı taraf: Tamam\n"))
+        assertTrue(last.getString("content").contains("Ben (20:00): Akşam uğrayayım mı eve\nKarşı taraf (21:00): Tamam\n"))
     }
 
     /** [answers] sırayla döner; gelen isteklerin modellerini döndürür. */

@@ -21,7 +21,7 @@ Android 9 ve üzeri gerekir.
 
 ## Gizlilik
 
-- Baloncuğa dokunulduğunda o sohbetin en çok son 30 mesajı Groq'a gönderilir; kişi adı gönderilmez. Yanında, kayıtlı mesajlarından hesaplanan yazım özeti (ortalama uzunluk, emoji sıklığı) de gider. Dokunulmadan hiçbir şey gönderilmez.
+- Baloncuğa dokunulduğunda o sohbetin en çok son 30 mesajı saatleriyle birlikte Groq'a gönderilir; kişi adı gönderilmez. Yanında, kayıtlı mesajlarından hesaplanan yazım özeti (ortalama uzunluk, emoji sıklığı) de gider. Dokunulmadan hiçbir şey gönderilmez.
 - Baloncuğa dokunulan sohbetlerin son 200 mesajı uygulamanın kendi klasöründe tutulur, yedeklenmez ve uygulamadan silinebilir.
 - Groq'un saklamaması için hesabın [Data Controls](https://console.groq.com/settings/data-controls) ayarından Zero Data Retention açılmalıdır.
 - Android, servise yalnızca `com.whatsapp` ve `com.whatsapp.w4b` olaylarını iletir.

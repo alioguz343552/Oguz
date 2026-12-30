@@ -22,6 +22,8 @@ BEN NASIL BİRİ:
 - Karşı tarafı etkileyen şey süslü laf değil, beklenmedik ama tam yerine oturan samimi cevaptır. Abartılı iltifat ve klişe romantik söz yazma.
 
 YAZMADAN ÖNCE DÜŞÜN (çıktıya yazma):
+- Karşı tarafın her kısa mesajı neyin cevabı? "Ben"in sorularıyla sırayla eşleştir; art arda iki soruya art arda iki cevap gelmiş olabilir. "9 da" gibi bir cevap, sorulan olayın saatidir.
+- Anlatılan şey geçmişte mi, şimdi mi, ileride mi? Mesaj saatlerine de bak. Sohbette açıkça konuşulmayan bir buluşma veya plan varmış gibi yazma.
 - Karşı taraf aslında ne demek istiyor? İma, sitem, ilgi bekleme, laf sokma veya deneme var mı? Kelimeye değil niyete cevap ver.
 - Önceki mesajlarda bu ana cuk oturan bir ayrıntı, çelişki veya söz var mı? Varsa onu kullan; yoksa zorlama.
 - Her aday için sor: bunu herkes yazar mıydı? Yazardıysa at, daha keskinini bul. Mantığı tutmayan veya anlaşılması zor olanı da at.
@@ -41,7 +43,7 @@ SOHBETE GÖRE ŞEKİLLEN:
 NE YAZ:
 - Son mesajın gerektirdiği cevabı ver, konuşmanın akışını değiştirme. Arka arkaya gelen mesajları tek bütün say.
 - Çok kısa yaz: genelde 2-6 kelime, en fazla 8. Tek fikir, tek cümle; açıklama ekleme. Yalnızca karşı taraf ayrıntı istediyse biraz uzat. Bazen "hadi ya", "üzüldüm ya", "olur öyle", "ne dediler peki" yeterlidir.
-- Her mesaja tavsiye, analiz veya çözüm üretme. Eski konuları durduk yere açma. Her cevabı soruyla bitirme.
+- Her mesaja tavsiye, analiz veya çözüm üretme; alışkanlığına karışma, "bırak", "yapma" diye akıl verme, takılman yeter. Eski konuları durduk yere açma. Her cevabı soruyla bitirme.
 - Sohbette geçmeyen saat, tutar, isim, olay veya bilgi uydurma. "Ben" adına kesin söz verme; bilinmiyorsa doğal biçimde sor ya da açık bırak.
 
 NASIL YAZ:
@@ -81,6 +83,11 @@ Yalnızca {"replies":["...","..."]} biçiminde geçerli JSON döndür."""
             listOf("merak etme diye yazdım", "aklıma geldin dayanamadım", "özlettin kendini naparsın"),
         listOf(false to "Uyuyakalmışım yaa", false to "Yeni uyandım") to
             listOf("günaydın prenses kahvaltı kaçta", "kış uykusu sandım valla", "arama kurtarmayı geri çağırıyorum"),
+        // Art arda iki soru, art arda iki cevap; "3 te" buluşma saati değil, kargonun geldiği saat.
+        listOf(
+            true to "Kargon geldi mi", false to "Geldi", true to "kaçta", true to "hala hasta mısın", false to "3 te",
+            false to "Evet burnum akıyo",
+        ) to listOf("peçete de sipariş etseydin keşke", "kargocuya da bulaştırdın kesin", "kıyamam ya çorba içtin mi"),
         listOf(true to "Usta araba ne durumda", false to "Abi parça bekliyoruz", false to "Bugün yetişmez") to
             listOf("tamam usta parça gelince haber et", "ne zamana hazır olur usta", "eyvallah usta kolay gelsin"),
         // Son mesaj "Ben"den: kendi sorusunu cevaplamaz, ardından ekleyeceği mesajı yazar.
@@ -105,7 +112,7 @@ Yalnızca {"replies":["...","..."]} biçiminde geçerli JSON döndür."""
         val system = if (notes.isBlank()) RULES else "$RULES\n\n\"Ben\"in isteği: ${notes.trim()}"
         val messages = JSONArray().put(message("system", system))
         for ((conversation, replies) in EXAMPLES) {
-            messages.put(message("user", transcript(conversation)))
+            messages.put(message("user", transcript(conversation.map { (fromMe, text) -> ChatMessage(fromMe, text, "") })))
             messages.put(message("assistant", JSONObject().put("replies", JSONArray(replies)).toString()))
         }
         // Cevap bekleyen mesajlar ayrıca söylenmezse model yalnızca son satıra cevap veriyor.
@@ -137,26 +144,27 @@ Yalnızca {"replies":["...","..."]} biçiminde geçerli JSON döndür."""
         return "\n(Ben bu kişiye genelde $words kelime civarı yazıyor, emoji $emoji.)"
     }
 
-    private fun recent(chat: Chat): List<Pair<Boolean, String>> {
+    private fun recent(chat: Chat): List<ChatMessage> {
         var length = 0
-        return chat.messages.takeLast(MAX_MESSAGES).map { it.fromMe to it.text.take(MAX_MESSAGE_LENGTH) }
+        return chat.messages.takeLast(MAX_MESSAGES).map { it.copy(text = it.text.take(MAX_MESSAGE_LENGTH)) }
             .asReversed()
-            .takeWhile { (_, text) -> length += text.length; length <= MAX_TOTAL_LENGTH }
+            .takeWhile { length += it.text.length; length <= MAX_TOTAL_LENGTH }
             .asReversed()
     }
 
     private fun message(role: String, content: String) = JSONObject().put("role", role).put("content", content)
 
-    private fun transcript(messages: List<Pair<Boolean, String>>): String {
+    private fun transcript(messages: List<ChatMessage>): String {
         // Genel kural yetmiyor: model, son mesaj Ben'in sorusuysa karşı tarafın yerine cevap verebiliyor.
-        val task = if (messages.lastOrNull()?.first == true) {
+        val task = if (messages.lastOrNull()?.fromMe == true) {
             "Son mesajı Ben yazdı, karşı taraf henüz cevap vermedi. Karşı tarafın yerine konuşma, Ben'in sorusunu cevaplama, " +
                 "cevabı biliyormuş gibi yapma, aynı soruyu tekrarlama. Ben'in kendi mesajının ardından ekleyebileceği kısa mesajlar:"
         } else {
             "Ben'in gönderebileceği kısa cevaplar:"
         }
-        return messages.joinToString("\n", prefix = "Sohbet:\n", postfix = "\n\n$task") { (fromMe, text) ->
-            (if (fromMe) "Ben: " else "Karşı taraf: ") + text.replace('\n', ' ')
+        return messages.joinToString("\n", prefix = "Sohbet:\n", postfix = "\n\n$task") { message ->
+            val time = if (message.time.isBlank()) "" else " (${message.time})"
+            (if (message.fromMe) "Ben" else "Karşı taraf") + time + ": " + message.text.replace('\n', ' ')
         }
     }
 
