@@ -120,7 +120,7 @@ class ReplyTest {
     }
 
     /** [answers] sırayla döner; gelen isteklerin modellerini döndürür. */
-    private fun withServer(vararg answers: Pair<Int, String>, block: (GroqClient) -> Unit): List<String> {
+    private fun withServer(vararg answers: Pair<Int, String>, gemini: Boolean = false, block: (AiClient) -> Unit): List<String> {
         val models = mutableListOf<String>()
         ServerSocket(0, 5, InetAddress.getByName("127.0.0.1")).use { server ->
             val worker = thread {
@@ -137,7 +137,8 @@ class ReplyTest {
                     )
                 }
             }
-            block(GroqClient("anahtar", "http://127.0.0.1:${server.localPort}"))
+            val url = "http://127.0.0.1:${server.localPort}"
+            block(AiClient(if (gemini) "anahtar" else "", "anahtar", url, url))
             worker.join(5_000)
         }
         assertFalse("anahtarsız" in models)
@@ -149,9 +150,22 @@ class ReplyTest {
         val models = withServer(429 to "{}", 200 to ok) { 
             val suggestion = it.suggest(chat, "", emptyList())
             assertEquals(listOf("olur"), suggestion.replies)
-            assertTrue("sınırı doldu" in suggestion.note)
+            assertTrue("sınırı şimdilik doldu" in suggestion.note)
         }
         assertEquals(2, models.distinct().size)
+    }
+
+    @Test fun `gemini once denenir, olmazsa groq cevaplar`() {
+        val ok = response("""{"anlam":"x","replies":["Olur","Peki"]}""")
+        assertEquals(listOf("gemini-3.6-flash"), withServer(200 to ok, gemini = true) { assertEquals("", it.suggest(chat, "", emptyList()).note) })
+        val badKey = """[{"error":{"code":400,"message":"Please pass a valid API key"}}]"""
+        val models = withServer(400 to badKey, 200 to ok, gemini = true) {
+            assertTrue("Gemini anahtarı geçersiz" in it.suggest(chat, "", emptyList()).note)
+        }
+        assertEquals(listOf("gemini-3.6-flash", "openai/gpt-oss-120b"), models)
+        withServer(400 to badKey, 200 to ok, gemini = true) {
+            assertEquals("Gemini anahtarı geçersiz, uygulamadan kontrol et.\nGroq çalışıyor (gpt-oss-120b).", it.check())
+        }
     }
 
     @Test fun `gecersiz anahtar bir kez denenir ve anlasilir yazilir`() {

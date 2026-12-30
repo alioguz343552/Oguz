@@ -105,18 +105,20 @@ class ReplyService : AccessibilityService() {
         }
         // Yukarı kaydırılmışsa ekrandakiler son mesajlar değildir; kaydın sırasını bozmasın.
         val full = if (screen.isAtBottom) history.remember(chat) else chat
-        if (settings.groqKey.isEmpty()) {
-            showReplies(full, "Hazır cevaplar. Yapay zekâ için uygulamaya Groq anahtarını ekle.", quickReplies(full), null)
+        if (!aiClient().isConfigured) {
+            showReplies(full, "Hazır cevaplar. Yapay zekâ için uygulamaya Gemini veya Groq anahtarı ekle.", quickReplies(full), null)
         } else {
             askAi(full, emptyList())
         }
     }
 
+    private fun aiClient() = AiClient(settings.geminiKey, settings.groqKey)
+
     private fun quickReplies(chat: Chat) = QuickReplies(settings.customReplies).suggest(chat).replies
 
     /** Sohbeti yalnızca kullanıcı dokununca gönderir. */
     private fun askAi(chat: Chat, avoid: List<String>) {
-        val client = GroqClient(settings.groqKey)
+        val client = aiClient()
         val notes = settings.notes
         val id = ++requestId
         busy = true

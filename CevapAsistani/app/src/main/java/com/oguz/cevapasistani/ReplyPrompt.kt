@@ -7,8 +7,8 @@ import org.json.JSONObject
 /** Mesajı doğrudan kullanıcıya gösterilebilen hata. */
 class ReplyException(message: String, cause: Throwable? = null) : Exception(message, cause)
 
-/** [meaning]: modelin sohbetten anladığı. [note]: ana model cevap veremediyse nedeni. */
-data class Suggestion(val replies: List<String>, val meaning: String, val note: String = "")
+/** [meaning]: modelin sohbetten anladığı. [model]: cevabı yazan. [note]: ana model cevap veremediyse nedeni. */
+data class Suggestion(val replies: List<String>, val meaning: String, val model: String = "", val note: String = "")
 
 object ReplyPrompt {
     private const val RULES =

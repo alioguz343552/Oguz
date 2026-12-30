@@ -28,7 +28,9 @@ class MainActivity : Activity() {
         settings = Settings(this)
         findViewById<EditText>(R.id.custom_replies).setText(settings.customReplies)
         findViewById<EditText>(R.id.notes).setText(settings.notes)
+        findViewById<EditText>(R.id.gemini_key).setText(settings.geminiKey)
         findViewById<EditText>(R.id.groq_key).setText(settings.groqKey)
+        findViewById<Button>(R.id.get_gemini_key).setOnClickListener { browse("https://aistudio.google.com/apikey") }
         findViewById<Button>(R.id.get_key).setOnClickListener { browse("https://console.groq.com/keys") }
         findViewById<Button>(R.id.data_controls).setOnClickListener { browse("https://console.groq.com/settings/data-controls") }
         findViewById<Button>(R.id.test_key).setOnClickListener { testKey() }
@@ -60,7 +62,7 @@ class MainActivity : Activity() {
 
     override fun onPause() {
         main.removeCallbacksAndMessages(null)
-        settings.groqKey = findViewById<EditText>(R.id.groq_key).text.toString()
+        saveKeys()
         settings.customReplies = findViewById<EditText>(R.id.custom_replies).text.toString()
         settings.notes = findViewById<EditText>(R.id.notes).text.toString()
         super.onPause()
@@ -70,18 +72,25 @@ class MainActivity : Activity() {
 
     private fun showKeyStatus() {
         findViewById<TextView>(R.id.key_status).text =
-            if (settings.groqKey.isEmpty()) "Anahtar yok. Şimdilik yalnızca hazır cevaplar çıkar." else "Anahtar kayıtlı."
+            listOfNotNull("Gemini".takeIf { settings.geminiKey.isNotEmpty() }, "Groq".takeIf { settings.groqKey.isNotEmpty() })
+                .joinToString(" ve ").ifEmpty { null }?.let { "$it anahtarı kayıtlı." }
+                ?: "Anahtar yok. Şimdilik yalnızca hazır cevaplar çıkar."
+    }
+
+    private fun saveKeys() {
+        settings.geminiKey = findViewById<EditText>(R.id.gemini_key).text.toString()
+        settings.groqKey = findViewById<EditText>(R.id.groq_key).text.toString()
     }
 
     private fun testKey() {
-        settings.groqKey = findViewById<EditText>(R.id.groq_key).text.toString()
+        saveKeys()
         val status = findViewById<TextView>(R.id.key_status)
-        if (settings.groqKey.isEmpty()) return showKeyStatus()
+        val client = AiClient(settings.geminiKey, settings.groqKey)
+        if (!client.isConfigured) return showKeyStatus()
         status.text = "Deneniyor…"
-        val client = GroqClient(settings.groqKey)
         thread {
-            val error = runCatching { client.check() }.exceptionOrNull()
-            main.post { status.text = if (error == null) "Çalışıyor. WhatsApp'ta baloncuğa dokunabilirsin." else error.message }
+            val result = runCatching { client.check() }.getOrElse { "Beklenmeyen hata: $it" }
+            main.post { status.text = result }
         }
     }
 

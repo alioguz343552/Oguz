@@ -1,6 +1,6 @@
 # Cevap Asistanı
 
-WhatsApp'ın üstünde baloncuk olarak duran, ücretsiz Android uygulaması. Sohbeti okur, Groq'un ücretsiz yapay zekâsıyla cevap önerir ve seçtiğini mesaj kutusuna yazar. **Göndermek her zaman sende.**
+WhatsApp'ın üstünde baloncuk olarak duran, ücretsiz Android uygulaması. Sohbeti okur, ücretsiz yapay zekâyla (Gemini, yedekte Groq) cevap önerir ve seçtiğini mesaj kutusuna yazar. **Göndermek her zaman sende.**
 
 ## Kurulum
 
@@ -9,7 +9,7 @@ Android 9 ve üzeri gerekir.
 1. APK'yı telefona kur.
 2. **Erişilebilirlik ayarlarını aç** düğmesinden Cevap Asistanı'nı etkinleştir.
    Android 13 ve üzerinde "Kısıtlanmış ayar" uyarısı çıkarsa: Uygulama bilgisi → ⋮ → *Kısıtlanmış ayarlara izin ver*, sonra tekrar dene.
-3. [Groq'tan](https://console.groq.com/keys) ücretsiz anahtar al, uygulamaya yapıştır, **Kaydet ve dene**'ye dokun. Anahtar yoksa yalnızca hazır cevaplar çıkar.
+3. [Gemini](https://aistudio.google.com/apikey) için ücretsiz anahtar al (istersen yedek olarak [Groq](https://console.groq.com/keys) da), uygulamaya yapıştır, **Kaydet ve dene**'ye dokun. Anahtar yoksa yalnızca hazır cevaplar çıkar.
 
 ## Kullanım
 
@@ -22,8 +22,9 @@ Android 9 ve üzeri gerekir.
 
 ## Gizlilik
 
-- Baloncuğa dokunulduğunda o sohbetin en çok son 30 mesajı saatleriyle birlikte Groq'a gönderilir; kişi adı gönderilmez. Yanında, kayıtlı mesajlarından hesaplanan yazım özeti (ortalama uzunluk, emoji sıklığı) de gider. Dokunulmadan hiçbir şey gönderilmez.
+- Baloncuğa dokunulduğunda o sohbetin en çok son 30 mesajı saatleriyle birlikte Gemini'ye, o cevap veremezse Groq'a gönderilir (anahtarı girilmeyene gönderilmez); kişi adı gönderilmez. Yanında, kayıtlı mesajlarından hesaplanan yazım özeti (ortalama uzunluk, emoji sıklığı) de gider. Dokunulmadan hiçbir şey gönderilmez.
 - Baloncuğa dokunulan sohbetlerin son 200 mesajı uygulamanın kendi klasöründe tutulur, yedeklenmez ve uygulamadan silinebilir.
+- Gemini'nin ücretsiz sürümünde Google, gönderilen mesajları ürünlerini geliştirmek için kullanabilir. İstemiyorsan yalnızca Groq anahtarı gir.
 - Groq'un saklamaması için hesabın [Data Controls](https://console.groq.com/settings/data-controls) ayarından Zero Data Retention açılmalıdır.
 - Android, servise yalnızca `com.whatsapp` ve `com.whatsapp.w4b` olaylarını iletir.
 

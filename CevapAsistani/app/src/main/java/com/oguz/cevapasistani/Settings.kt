@@ -14,7 +14,11 @@ class Settings(context: Context) {
         }
     }
 
-    /** Boşsa yapay zekâ kapalıdır ve telefondan hiçbir şey çıkmaz. */
+    /** İki anahtar da boşsa yapay zekâ kapalıdır ve telefondan hiçbir şey çıkmaz. */
+    var geminiKey: String
+        get() = prefs.getString("gemini_key", "").orEmpty()
+        set(value) = prefs.edit().putString("gemini_key", value.filterNot(Char::isWhitespace)).apply()
+
     var groqKey: String
         get() = prefs.getString("groq_key", "").orEmpty()
         set(value) = prefs.edit().putString("groq_key", value.filterNot(Char::isWhitespace)).apply()
