@@ -59,6 +59,11 @@ Yalnızca {"replies":["...","..."]} biçiminde geçerli JSON döndür."""
             listOf("haklısın bu ara ihmal ettim seni", "trip mi seziyorum ben burda"),
         listOf(true to "Usta araba ne durumda", false to "Abi parça bekliyoruz", false to "Bugün yetişmez") to
             listOf("tamam usta parça gelince haber et", "olsun usta ne zamana hazır olur sence", "eyvallah usta kolay gelsin"),
+        // Son mesaj "Ben"den: kendi sorusunu cevaplamaz, ardından ekleyeceği mesajı yazar.
+        listOf(false to "Bugün çok yoruldum", true to "sınav nasıl geçti") to
+            listOf("kötü geçtiyse de anlat bak", "yorgunluğa bakılırsa zorlamışlar seni"),
+        listOf(false to "Eve geçiyorum şimdi", false to "Sonra yazarım", true to "yemek yedin mi") to
+            listOf("aç aç yatma sakın", "neyse sen geç eve rahat rahat yazarsın"),
         listOf(false to "Merhaba, bu iş ne kadar tutar?") to
             listOf("merhaba tam ne lazım onu yazarsanız ona göre bakayım", "merhaba ölçüleri atarsanız net konuşalım"),
     )
@@ -118,10 +123,18 @@ Yalnızca {"replies":["...","..."]} biçiminde geçerli JSON döndür."""
 
     private fun message(role: String, content: String) = JSONObject().put("role", role).put("content", content)
 
-    private fun transcript(messages: List<Pair<Boolean, String>>): String =
-        messages.joinToString("\n", prefix = "Sohbet:\n", postfix = "\n\nBen'in gönderebileceği cevaplar:") { (fromMe, text) ->
+    private fun transcript(messages: List<Pair<Boolean, String>>): String {
+        // Genel kural yetmiyor: model, son mesaj Ben'in sorusuysa karşı tarafın yerine cevap verebiliyor.
+        val task = if (messages.lastOrNull()?.first == true) {
+            "Son mesajı Ben yazdı, karşı taraf henüz cevap vermedi. Karşı tarafın yerine konuşma, Ben'in sorusunu cevaplama, " +
+                "cevabı biliyormuş gibi yapma, aynı soruyu tekrarlama. Ben'in kendi mesajının ardından ekleyebileceği kısa mesajlar:"
+        } else {
+            "Ben'in gönderebileceği cevaplar:"
+        }
+        return messages.joinToString("\n", prefix = "Sohbet:\n", postfix = "\n\n$task") { (fromMe, text) ->
             (if (fromMe) "Ben: " else "Karşı taraf: ") + text.replace('\n', ' ')
         }
+    }
 
     fun parse(response: String): List<String> {
         val replies = try {

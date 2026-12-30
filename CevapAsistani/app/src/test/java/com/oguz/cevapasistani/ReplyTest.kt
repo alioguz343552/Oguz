@@ -62,6 +62,12 @@ class ReplyTest {
         assertEquals("If you want", casual("If you want."))
     }
 
+    @Test fun `son mesaj bizdense karsi taraf yerine cevap istenmez`() {
+        fun last(chat: Chat) = ReplyPrompt.request(chat, "").getJSONArray("messages").let { it.getJSONObject(it.length() - 1).getString("content") }
+        assertTrue("Karşı tarafın yerine konuşma" in last(chat.copy(messages = chat.messages.take(1))))
+        assertFalse("Karşı tarafın yerine konuşma" in last(chat))
+    }
+
     @Test fun `yazim ozeti yeterli mesaj olunca eklenir`() {
         fun last(chat: Chat) = ReplyPrompt.request(chat, "").getJSONArray("messages").let { it.getJSONObject(it.length() - 1).getString("content") }
         assertFalse("genelde" in last(chat))
