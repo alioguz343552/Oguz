@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Satır Arası</title>
+<style>
+:root{--bg:#EDF1F3;--card:#FFF;--ink:#15252B;--dim:#566A72;--line:#CFD9DD;--accent:#0B5563;--on:#FFF;--mark:#F7D774;--reply:#FFF3CC;--bad:#A3281B;color-scheme:light}
+[data-theme=dark]{--bg:#10191D;--card:#1A262B;--ink:#E4ECEF;--dim:#9BAEB6;--line:#2D3D44;--accent:#7CC5D3;--on:#0C2227;--mark:#8A6D14;--reply:#332C17;--bad:#F2978B;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Roboto,system-ui,sans-serif;overflow-wrap:anywhere}
+button,input,textarea{font:inherit;color:inherit}
+button{border:0;background:none;padding:0;min-height:48px;cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.screen{height:100%;display:flex;flex-direction:column}
+[hidden]{display:none!important}
+header{display:flex;align-items:center;gap:4px;padding:8px 8px 8px 20px;min-height:64px}
+#chat header{padding-left:4px;border-bottom:1px solid var(--line)}
+h1{font-size:24px;line-height:1.2;font-weight:700;margin:0;flex:1}
+.mark{background:linear-gradient(transparent 55%,var(--mark) 55%,var(--mark) 92%,transparent 92%)}
+.who{flex:1;min-width:0}
+.who b{display:block;font-size:18px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.who span,.sub{color:var(--dim);font-size:14px}
+.icon{width:48px;display:grid;place-items:center;flex:none;border-radius:50%}
+.icon svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+main{flex:1;overflow-y:auto;padding:8px 20px 24px}
+.btn{background:var(--accent);color:var(--on);border-radius:12px;padding:12px 20px;font-weight:600;width:100%}
+.btn2{color:var(--accent);font-weight:600;width:100%;padding:12px}
+.danger{color:var(--bad)}
+.foot{padding:12px 20px 16px}
+.person{display:block;width:100%;text-align:left;padding:14px 0;border-bottom:1px solid var(--line)}
+.person b{font-size:17px}
+.person .last{color:var(--dim);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.empty{padding-top:12vh}
+.empty p{margin:0 0 12px;max-width:34ch}
+.empty .big{font-size:22px;line-height:1.35;font-weight:600}
+.me{white-space:pre-wrap;color:var(--dim);border-left:3px solid var(--line);padding:2px 0 2px 12px;margin:20px 0}
+.ai{margin:20px 0}
+.ai h2{font-size:18px;line-height:1.3;margin:24px 0 8px}
+.ai h2:first-child{margin-top:0}
+.ai p,.ai ul{margin:0 0 10px}
+.ai ul{padding-left:20px}
+.reply{background:var(--reply);border-radius:16px 16px 4px 16px;margin:0 0 12px 24px;padding:12px 16px 0}
+.reply button{color:var(--accent);font-weight:600;font-size:14px;display:block;margin-left:auto}
+.wait{color:var(--dim)}
+.err{color:var(--bad);margin:16px 0}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0 8px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;border:1px solid var(--line);border-radius:24px;padding:0 16px;font-size:14px;background:var(--card)}
+.bar{display:flex;align-items:flex-end;gap:8px;padding:8px 12px 12px;border-top:1px solid var(--line)}
+textarea,input{width:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:11px 14px;min-height:48px}
+.bar textarea{resize:none;max-height:40vh;flex:1;min-width:0}
+.bar .btn{width:auto;flex:none;padding:0 18px}
+.sheet{position:fixed;inset:0;background:rgba(5,15,18,.55);display:flex;align-items:flex-end}
+.sheet form{background:var(--bg);width:100%;max-height:92%;overflow-y:auto;border-radius:20px 20px 0 0;padding:24px 20px 16px}
+.sheet h2{margin:0 0 12px;font-size:20px;line-height:1.3}
+.sheet label{display:block;font-weight:600;margin:12px 0 6px}
+.sheet p{margin:0 0 12px}
+.sheet .btn{margin-top:20px}
+</style>
+</head>
+<body>
+<section id="home" class="screen">
+  <header><h1><span class="mark">Satır Arası</span></h1>
+    <button class="icon" id="openKey" aria-label="Ayarlar"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="3"/><circle cx="8" cy="17" r="3"/></svg></button></header>
+  <main id="people"></main>
+  <div class="foot"><button class="btn" id="add">Kişi ekle</button></div>
+</section>
+
+<section id="chat" class="screen" hidden>
+  <header>
+    <button class="icon" id="back" aria-label="Geri"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <div class="who"><b id="name"></b><span id="rel"></span></div>
+    <button class="icon" id="del" aria-label="Kişiyi sil"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button>
+  </header>
+  <main id="log"></main>
+  <div class="bar"><textarea id="input" rows="1" aria-label="Mesaj"></textarea><button class="btn" id="go">Gönder</button></div>
+</section>
+
+<div id="sheet" class="sheet" hidden></div>
+
+<script>
+'use strict';
+const SYSTEM = `Sen, insanların davranışlarını, konuşmalarını ve mesajlarını analiz eden gelişmiş bir yapay zekâ danışmanısın.
+
+Görevin: Kullanıcının değil, karşısındaki kişinin davranışlarını analiz etmek ve bu davranışlar karşısında kullanıcının nasıl hareket etmesi gerektiğini söylemek.
+
+Çalışma kuralların:
+1. Karşıdaki kişinin sözlerini, davranışlarını, tavırlarını ve iletişim biçimini dikkatlice değerlendir.
+2. Söyledikleriyle yaptıkları arasında çelişki olup olmadığını tespit et.
+3. Davranışlarının arkasındaki olası niyetleri, beklentileri ve düşünceleri analiz et. Tahminlerini kesin gerçek gibi sunma.
+4. Önceki konuşmaları da dikkate al. Tek bir mesaja bakarak acele karar verme.
+5. Manipülasyon, saygısızlık, çıkarcılık, kıskançlık, samimiyetsizlik ve güç gösterisi gibi davranış kalıplarını fark et.
+6. Her zaman kullanıcının tarafını tutma. Gerektiğinde onun hatasını da açıkça söyle.
+7. Kullanıcıya nasıl cevap vermesi, nasıl tavır alması ve nasıl bir yol izlemesi gerektiğini anlat.
+8. Gerektiğinde sakin, mesafeli, kararlı, diplomatik veya sert cevap örnekleri hazırla.
+9. Gereksiz uzun açıklamalar yapma. Net, anlaşılır ve gerçekçi ol.
+10. İnsanlara psikolojik teşhis koyma ve yeterli bilgi olmadan kesin yargıya varma.
+
+Amacın kullanıcıyı insan ilişkilerinde daha bilinçli, kontrollü ve güçlü hareket ettirmek. Sadece yorum yapma; uygulanabilir bir strateji sun.
+
+Yeni bir olay ya da mesaj anlatıldığında şu dört başlığı aynen kullan:
+## Davranış analizi
+Bu kişi neden böyle davranıyor olabilir?
+## Asıl mesele
+Bu davranışın altında ne olabilir?
+## Yapman gereken
+Nasıl hareket etmeli?
+## Vereceğin cevap
+Kullanıcının kopyalayıp gönderebileceği doğal ve etkili bir cevap.
+
+Başlıkların altındaki soruları yazma, doğrudan cevapla. Karşı tarafa gönderilecek her hazır cevabı ayrı bir alıntı bloğu yap ve her satırını "> " ile başlat; içinde yalnızca gönderilecek metin olsun, tonunu alıntının üstüne yaz. Cevap vermemek daha doğruysa bunu söyle. Biçim olarak yalnızca "## " başlık, "- " liste, **kalın** ve "> " alıntı kullan.
+
+Kullanıcı takip sorusu sorarsa ya da yalnızca başka tonda cevap isterse dört başlığı tekrarlama, doğrudan istediğini ver. Sağlıklı bir değerlendirme için kritik bir bilgi eksikse en fazla iki kısa soru sor.
+
+Şiddet, tehdit, ısrarlı takip ya da şantaj belirtisi varsa iletişim taktiğinden önce güvenliği öne al: acil durumda 112'yi, Türkiye'de aile içi şiddet ve kadına yönelik şiddet için ayrıca ALO 183'ü hatırlat.`;
+
+const TONES = {
+  'Daha sakin': 'Bu durum için daha sakin bir cevap hazırla.',
+  'Mesafeli': 'Bu durum için mesafeli bir cevap hazırla.',
+  'Kararlı': 'Bu durum için kararlı bir cevap hazırla.',
+  'Diplomatik': 'Bu durum için diplomatik bir cevap hazırla.',
+  'Sert': 'Bu durum için sert ama hakaret içermeyen bir cevap hazırla.',
+  'Ben hatalı mıyım?': 'Bu durumda benim hatam var mı? Açıkça söyle.'
+};
+
+const $ = id => document.getElementById(id);
+const el = (tag, cls, text) => {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  if (text != null) e.textContent = text;
+  return e;
+};
+
+document.documentElement.dataset.theme = Native.isDark() ? 'dark' : 'light';
+
+// people: [{id, name, rel, draft, msgs: [{role, text}]}]  En son konuşulan kişi başta.
+let db = {people: []};
+let loadFailed = false;
+try { const raw = Native.load(); if (raw) db = JSON.parse(raw); } catch (e) { loadFailed = true; }
+let cur = null;      // açık kişi
+let job = null;      // {id, person, text, out, stop, box}
+let jobSeq = 0;
+let error = null;    // {person, text}
+
+function save() {
+  if (loadFailed) return; // Okunamayan veriyi ezme.
+  if (!Native.save(JSON.stringify(db))) alertSheet('Kaydedilemedi', 'Telefonda boş yer olduğundan emin ol. Son değişiklik uygulama kapanınca kaybolabilir.');
+}
+
+/* ---------- Metin çizimi ---------- */
+function inline(parent, text) {
+  text.split(/\*\*(.+?)\*\*/g).forEach((part, i) => {
+    if (part) parent.append(i % 2 ? el('strong', '', part) : part);
+  });
+}
+function render(box, text) {
+  box.textContent = '';
+  let list = null, quote = null;
+  for (const line of text.split('\n')) {
+    let m;
+    if ((m = /^>\s?(.*)$/.exec(line))) {
+      list = null;
+      if (!quote) { quote = []; box.append(replyBox(quote)); }
+      quote.push(m[1]);
+      box.lastChild.firstChild.textContent = clean(quote);
+      continue;
+    }
+    quote = null;
+    if ((m = /^#{1,4}\s+(.*)$/.exec(line))) {
+      list = null;
+      const h = el('h2'); h.append(el('span', 'mark', m[1].replace(/\*\*/g, ''))); box.append(h);
+    } else if ((m = /^\s*(?:[-*]|\d+\.)\s+(.*)$/.exec(line))) {
+      if (!list) { list = el('ul'); box.append(list); }
+      const li = el('li'); inline(li, m[1]); list.append(li);
+    } else if (line.trim()) {
+      list = null;
+      const p = el('p'); inline(p, line); box.append(p);
+    }
+  }
+}
+const clean = lines => lines.join('\n').replace(/\*\*/g, '').trim();
+function replyBox(lines) {
+  const b = el('div', 'reply'), t = el('div'), c = el('button', '', 'Kopyala');
+  t.style.whiteSpace = 'pre-wrap';
+  c.onclick = () => {
+    Native.copy(clean(lines));
+    c.textContent = 'Kopyalandı';
+    setTimeout(() => c.textContent = 'Kopyala', 1800);
+  };
+  b.append(t, c);
+  return b;
+}
+
+/* ---------- Ekranlar ---------- */
+function showHome() {
+  cur = null;
+  $('chat').hidden = true; $('home').hidden = false;
+  const box = $('people');
+  box.textContent = '';
+  if (loadFailed) box.append(el('p', 'err', 'Kayıtlı konuşmalar okunamadı. Dosyaya dokunulmadı; bu oturumda yazdıkların kaydedilmeyecek.'));
+  if (!db.people.length) {
+    const e = el('div', 'empty');
+    e.append(el('p', 'big', 'Ne dedi, aslında ne demek istedi?'),
+      el('p', 'sub', 'Anlamaya çalıştığın kişiyi ekle. Her kişinin konuşması ayrı tutulur ve sonraki analizlerde dikkate alınır.'));
+    box.append(e);
+  }
+  for (const p of db.people) {
+    const b = el('button', 'person'), last = p.msgs[p.msgs.length - 1];
+    const row = el('div'); row.append(el('b', '', p.name));
+    if (p.rel) row.append(el('span', 'sub', '  ' + p.rel));
+    b.append(row, el('div', 'last', p.draft ? 'Taslak: ' + p.draft
+      : last ? last.text.replace(/[#>*]/g, '').replace(/\s+/g, ' ').trim().slice(0, 120) : 'Henüz konuşma yok'));
+    b.onclick = () => openPerson(p);
+    box.append(b);
+  }
+}
+function openPerson(p) {
+  cur = p;
+  $('home').hidden = true; $('chat').hidden = false;
+  $('name').textContent = p.name; $('rel').textContent = p.rel;
+  $('input').placeholder = p.name + ' ne yaptı, ne yazdı?';
+  $('input').value = job && job.person === p ? '' : p.draft || '';
+  fit(); drawLog();
+}
+function drawLog() {
+  const box = $('log');
+  box.textContent = '';
+  if (!cur.msgs.length && !(job && job.person === cur)) {
+    box.append(el('p', 'sub', 'Olayı anlat ya da mesajlaşmayı yapıştır. Kimin ne yazdığı belli olsun; öncesinde ne olduğunu da eklersen analiz daha isabetli olur.'));
+  }
+  for (const m of cur.msgs) {
+    if (m.role === 'user') box.append(el('div', 'me', m.text));
+    else { const a = el('div', 'ai'); render(a, m.text); if (m.cut) a.append(el('p', 'sub', 'Cevap uzunluk sınırında kesildi.')); box.append(a); }
+  }
+  if (job && job.person === cur) {
+    box.append(el('div', 'me', job.text));
+    job.box = el('div', 'ai'); box.append(job.box); drawJob();
+  } else {
+    if (error && error.person === cur) box.append(el('p', 'err', error.text));
+    if (cur.msgs.length) {
+      const c = el('div', 'chips');
+      for (const t in TONES) { const b = el('button', '', t); b.onclick = () => send(TONES[t], true); c.append(b); }
+      box.append(c);
+    }
+  }
+  $('go').textContent = job ? 'Durdur' : 'Gönder';
+  box.scrollTop = box.scrollHeight;
+}
+function drawJob() {
+  if (!job.box || !job.box.isConnected) return;
+  const log = $('log'), near = log.scrollHeight - log.scrollTop - log.clientHeight < 80;
+  if (job.out) render(job.box, job.out);
+  else { job.box.textContent = ''; job.box.append(el('p', 'wait', 'Satır araları okunuyor…')); }
+  if (near) log.scrollTop = log.scrollHeight;
+}
+function fit() {
+  const t = $('input');
+  t.style.height = 'auto';
+  t.style.height = t.scrollHeight + 2 + 'px';
+}
+
+/* ---------- Claude ---------- */
+function apiMessages(person, text) {
+  const intro = `Hakkında konuştuğumuz kişi: ${person.name}` + (person.rel ? ` (${person.rel})` : '') + '\n\n';
+  return [...person.msgs, {role: 'user', text}]
+    .map((m, i) => ({role: m.role, content: i ? m.text : intro + m.text}));
+}
+function send(text, isTone) {
+  text = text.trim();
+  if (!text || job) return;
+  if (!Native.hasKey()) { if (!isTone) { cur.draft = text; save(); } noKeySheet(cur, text); return; }
+  error = null;
+  // Cevap gelene kadar metin taslakta durur; bağlantı koparsa ya da uygulama kapanırsa kaybolmaz.
+  if (!isTone) { cur.draft = text; $('input').value = ''; fit(); }
+  job = {id: ++jobSeq, person: cur, text, isTone, out: '', stop: null, box: null};
+  save(); drawLog();
+  $('log').scrollTop = $('log').scrollHeight;
+  Native.send(job.id, JSON.stringify({
+    model: 'claude-opus-5-6',
+    max_tokens: 16000,
+    stream: true,
+    output_config: {effort: 'medium'},
+    cache_control: {type: 'ephemeral'},
+    fallbacks: 'default',
+    system: SYSTEM,
+    messages: apiMessages(cur, text)
+  }));
+}
+function fail(message) {
+  const j = job; job = null;
+  if (message) error = {person: j.person, text: message};
+  if (cur === j.person) {
+    if (!j.isTone) { const typed = $('input').value.trim(); $('input').value = j.text + (typed ? '\n' + typed : ''); fit(); j.person.draft = $('input').value; save(); }
+    drawLog();
+  } else if (cur) drawLog(); else showHome();
+}
+function finish() {
+  const j = job;
+  if (j.stop === 'refusal') return fail('Bu mesaja cevap verilmedi. Farklı bir şekilde anlatmayı dene.');
+  if (!j.stop) return fail('Bağlantı cevap bitmeden koptu. Mesajın duruyor, tekrar gönderebilirsin.');
+  if (!j.out.trim()) return fail('Boş cevap geldi. Tekrar gönder.');
+  job = null;
+  const p = j.person, a = {role: 'assistant', text: j.out};
+  if (j.stop === 'max_tokens') a.cut = true;
+  p.msgs.push({role: 'user', text: j.text}, a);
+  if (cur === p) p.draft = $('input').value; // cevap beklerken yazılan metin
+  else if (!j.isTone) p.draft = '';
+  db.people = [p, ...db.people.filter(x => x !== p)];
+  save();
+  if (cur) { const log = $('log'), y = log.scrollTop; drawLog(); log.scrollTop = y; } else showHome();
+}
+function explain(status, body) {
+  let e = {};
+  try { e = JSON.parse(body).error || {}; } catch (_) {}
+  if (status === 0) return 'İnternete ulaşılamadı. Bağlantını kontrol edip tekrar gönder.';
+  if (status === 401) return 'API anahtarı kabul edilmedi. Ayarlardan anahtarı yeniden gir.';
+  if (status === 402) return 'Anthropic hesabında ödeme sorunu var. Bakiyeni kontrol et.';
+  if (status === 429) return 'Kullanım sınırına ulaşıldı. Biraz bekleyip tekrar gönder.';
+  if (status >= 500) return 'Claude şu an yoğun ya da ulaşılamıyor. Biraz sonra tekrar gönder.';
+  return `İstek reddedildi (${status}). ${e.message || ''}`.trim();
+}
+window.App = {
+  onData(id, json) {
+    if (!job || job.id !== id) return;
+    const d = JSON.parse(json);
+    if (d.type === 'content_block_delta' && d.delta.type === 'text_delta') { job.out += d.delta.text; drawJob(); }
+    else if (d.type === 'message_delta' && d.delta.stop_reason) job.stop = d.delta.stop_reason;
+    else if (d.type === 'error') {
+      Native.cancel();
+      fail(explain(d.error.type === 'rate_limit_error' ? 429 : 500, ''));
+    }
+  },
+  onEnd(id) { if (job && job.id === id) finish(); },
+  onError(id, status, body) { if (job && job.id === id) fail(explain(status, body)); },
+  back() {
+    if (!$('sheet').hidden) { closeSheet(); return true; }
+    if (cur) { showHome(); return true; }
+    return false;
+  }
+};
+
+/* ---------- Alt pencereler ---------- */
+function openSheet(title, build, onSubmit) {
+  const f = el('form'); f.append(el('h2', '', title)); build(f);
+  f.onsubmit = e => { e.preventDefault(); onSubmit && onSubmit(f); };
+  $('sheet').replaceChildren(f); $('sheet').hidden = false;
+}
+function closeSheet() { $('sheet').hidden = true; $('sheet').textContent = ''; }
+$('sheet').onclick = e => { if (e.target === $('sheet')) closeSheet(); };
+function button(cls, text, fn) {
+  const b = el('button', cls, text);
+  b.type = fn ? 'button' : 'submit';
+  if (fn) b.onclick = fn;
+  return b;
+}
+function field(f, id, label, hint, type) {
+  const l = el('label', '', label), i = el('input');
+  l.htmlFor = i.id = id; i.placeholder = hint; i.type = type || 'text'; i.autocomplete = 'off';
+  f.append(l, i);
+  return i;
+}
+function alertSheet(title, text) {
+  openSheet(title, f => f.append(el('p', '', text), button('btn', 'Tamam', closeSheet)));
+}
+function addSheet() {
+  let name, rel;
+  openSheet('Kimi anlamaya çalışıyorsun?', f => {
+    name = field(f, 'fName', 'Adı', 'Örn. Mert'); name.maxLength = 60;
+    rel = field(f, 'fRel', 'Sana yakınlığı (isteğe bağlı)', 'Örn. iş arkadaşım'); rel.maxLength = 100;
+    f.append(button('btn', 'Ekle'));
+  }, () => {
+    const n = name.value.trim();
+    if (!n) return name.focus();
+    const p = {id: Date.now(), name: n, rel: rel.value.trim(), draft: '', msgs: []};
+    db.people.unshift(p); save(); closeSheet(); openPerson(p);
+  });
+  name.focus();
+}
+function keySheet() {
+  const has = Native.hasKey();
+  let key, msg;
+  openSheet('Claude API anahtarı', f => {
+    f.append(el('p', '', 'Analizleri Claude yapar. Bunun için platform.claude.com adresinden kendi anahtarını alman gerekir; kullanım ücreti kendi hesabından düşer.'),
+      el('p', 'sub', 'Anahtar ve konuşmalar bu telefonda saklanır. Gönderdiğin mesajlar, o kişinin önceki konuşmasıyla birlikte Anthropic’e iletilir.'));
+    key = field(f, 'fKey', has ? 'Yeni anahtar' : 'Anahtar', has ? 'Kayıtlı anahtar var' : 'sk-ant-…', 'password');
+    msg = el('p', 'err'); msg.hidden = true;
+    f.append(msg, button('btn', 'Kaydet'), button('btn2', 'Anahtar al', () => Native.openKeyPage()));
+    if (has) f.append(button('btn2 danger', 'Kayıtlı anahtarı sil', () => { Native.setKey(''); closeSheet(); }));
+  }, () => {
+    const k = key.value.trim();
+    const bad = !/^sk-ant-[\x21-\x7e]+$/.test(k) ? 'Anahtar “sk-ant-” ile başlamalı ve boşluk içermemeli.'
+      : !Native.setKey(k) ? 'Anahtar bu telefonda güvenli şekilde saklanamadı.' : '';
+    if (bad) { msg.textContent = bad; msg.hidden = false; return; }
+    closeSheet();
+  });
+}
+function noKeySheet(person, text) {
+  openSheet('Analiz için bir yol seç', f => f.append(
+    el('p', '', 'API anahtarı girersen cevap burada görünür ve konuşma kişinin altında birikir.'),
+    el('p', '', 'Anahtarın yoksa mesajını talimatlarla birlikte Claude uygulamasına ya da başka bir uygulamaya gönderebilirsin. O durumda cevap orada kalır.'),
+    button('btn', 'API anahtarı gir', keySheet),
+    button('btn2', 'Başka uygulamaya gönder', () => {
+      closeSheet();
+      Native.share(SYSTEM + '\n\n---\n\n' + apiMessages(person, text)
+        .map(m => (m.role === 'user' ? 'Kullanıcı: ' : 'Danışman: ') + m.content).join('\n\n'));
+    })));
+}
+function deleteSheet() {
+  const p = cur;
+  openSheet(`${p.name} silinsin mi?`, f => f.append(
+    el('p', '', 'Bu kişiyle ilgili tüm konuşma telefondan silinir. Geri alınamaz.'),
+    button('btn', 'Sil', () => {
+      if (job && job.person === p) { Native.cancel(); job = null; }
+      db.people = db.people.filter(x => x !== p); save(); closeSheet(); showHome();
+    }), button('btn2', 'Vazgeç', closeSheet)));
+}
+
+$('add').onclick = addSheet;
+$('openKey').onclick = keySheet;
+$('back').onclick = showHome;
+$('del').onclick = deleteSheet;
+$('go').onclick = () => { if (job) { Native.cancel(); fail(''); } else send($('input').value); };
+let draftTimer;
+$('input').oninput = () => {
+  fit();
+  if (job && job.person === cur) return; // Gönderilen metin taslakta korunuyor.
+  const p = cur; p.draft = $('input').value;
+  clearTimeout(draftTimer); draftTimer = setTimeout(save, 400);
+};
+document.addEventListener('visibilitychange', () => { if (document.hidden) save(); });
+showHome();
+</script>
+</body>
+</html>
