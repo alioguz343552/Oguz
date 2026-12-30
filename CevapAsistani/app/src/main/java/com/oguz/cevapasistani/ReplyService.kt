@@ -126,9 +126,11 @@ class ReplyService : AccessibilityService() {
             main.post {
                 if (id != requestId) return@post
                 busy = false
-                result.onSuccess { replies ->
+                result.onSuccess { suggestion ->
                     val title = if (chat.messages.last().fromMe) "Son mesaj senden. İstersen ekle:" else "Yazmak için birine dokun"
-                    showReplies(chat, title, replies) { askAi(chat, avoid + replies) }
+                    val meaning = suggestion.meaning.takeIf { it.isNotEmpty() }?.let { "Anladığım: $it" }
+                    val header = listOfNotNull(title, meaning, suggestion.note.ifEmpty { null }).joinToString("\n")
+                    showReplies(chat, header, suggestion.replies) { askAi(chat, avoid + suggestion.replies) }
                 }.onFailure { error ->
                     val reason = (error as? ReplyException)?.message ?: "Beklenmeyen hata: $error"
                     showReplies(chat, "$reason Hazır cevaplar:", quickReplies(chat)) { askAi(chat, avoid) }

@@ -146,7 +146,11 @@ class ReplyTest {
 
     @Test fun `sinir dolunca diger model denenir`() {
         val ok = response("```json\n{\"replies\":[\"Olur\"]}\n```")
-        val models = withServer(429 to "{}", 200 to ok) { assertEquals(listOf("olur"), it.suggest(chat, "", emptyList())) }
+        val models = withServer(429 to "{}", 200 to ok) { 
+            val suggestion = it.suggest(chat, "", emptyList())
+            assertEquals(listOf("olur"), suggestion.replies)
+            assertTrue("sınırı doldu" in suggestion.note)
+        }
         assertEquals(2, models.distinct().size)
     }
 
@@ -177,7 +181,7 @@ class ReplyTest {
     }
 
     @Test fun `cevaplar okunur, bozuk cikti anlasilir hata verir`() {
-        assertEquals(listOf("olur", "peki"), ReplyPrompt.parse(response("""{"replies":["Olur"," ","Peki","Olur"]}""")))
+        assertEquals(listOf("olur", "peki"), ReplyPrompt.parse(response("""{"anlam":"x","replies":["Olur"," ","Peki","Olur"]}""")).replies)
         for (bad in listOf("""{"replies":["Ol""", "```json\n{\"replies\":[\"Ol", """{"replies":[]}""", "")) {
             assertThrows(ReplyException::class.java) { ReplyPrompt.parse(response(bad)) }
         }

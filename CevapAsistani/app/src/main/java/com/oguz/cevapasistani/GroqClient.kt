@@ -10,16 +10,22 @@ import java.net.URL
 class GroqClient(private val key: String, private val baseUrl: String = "https://api.groq.com/openai/v1") {
     private class HttpError(val code: Int, val body: String) : IOException("HTTP $code")
 
-    fun suggest(chat: Chat, notes: String, avoid: List<String>): List<String> = friendly {
+    fun suggest(chat: Chat, notes: String, avoid: List<String>): Suggestion = friendly {
         var last: Exception? = null
+        var firstFailure = ""
         for (model in MODELS) {
             try {
-                return@friendly ReplyPrompt.parse(ask(ReplyPrompt.request(chat, notes, avoid), model))
+                val suggestion = ReplyPrompt.parse(ask(ReplyPrompt.request(chat, notes, avoid), model))
+                // Yedek modeller daha zayıftır; kullanıcı kalite düşüşünün nedenini görsün.
+                return@friendly if (firstFailure.isEmpty()) suggestion
+                else suggestion.copy(note = "Yedek model: ${model.substringAfter('/')} ($firstFailure)")
             } catch (e: HttpError) {
                 // 429: sınırlar model başınadır. 400/404: model kaldırılmış veya çıktısı bozuk olabilir.
                 if (e.code !in RETRY_WITH_NEXT) throw e
+                if (firstFailure.isEmpty()) firstFailure = if (e.code == 429) "ana modelin sınırı doldu" else "ana model hatası ${e.code}"
                 last = e
             } catch (e: ReplyException) {
+                if (firstFailure.isEmpty()) firstFailure = "ana model yarım cevap verdi"
                 last = e
             }
         }
@@ -33,7 +39,8 @@ class GroqClient(private val key: String, private val baseUrl: String = "https:/
 
     private fun ask(body: JSONObject, model: String) = call(
         "/chat/completions",
-        body.put("model", model).put("reasoning_effort", if (model == MODELS.first()) "high" else "medium").put("include_reasoning", false),
+        body.put("model", model).put("include_reasoning", false)
+            .apply { if ("gpt-oss" in model) put("reasoning_effort", "medium") }, // düzeyler modele göre değişir
     )
 
     private fun call(path: String, body: JSONObject?): String {
@@ -82,7 +89,7 @@ class GroqClient(private val key: String, private val baseUrl: String = "https:/
     }
 
     private companion object {
-        val MODELS = listOf("openai/gpt-oss-120b", "openai/gpt-oss-20b")
-        val RETRY_WITH_NEXT = setOf(400, 404, 413, 429)
+        val MODELS = listOf("openai/gpt-oss-120b", "qwen/qwen3.8-27b", "openai/gpt-oss-20b")
+        val RETRY_WITH_NEXT = setOf(400, 403, 404, 413, 429, 500, 502, 503)
     }
 }
