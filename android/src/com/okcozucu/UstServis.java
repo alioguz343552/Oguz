@@ -240,8 +240,8 @@ public class UstServis extends Service {
             int kalan = 0, yerinde = 0;
             for (int i = adim; i < n.length; i++) if (n[i] > 0) { kalan++; if (dolu[i] * 10 >= n[i] * 8) yerinde++; }
             if (kalan - yerinde > kalan / 20) return -1; // yerinden oynayan ok var
-            // Tamamı çizimin altında kalan ok (n=0) çıkmış sayılmaz; süre dolunca tahta baştan okunur
-            int t = teyit; while (t < adim && n[t] > 0 && dolu[t] == 0) t++;
+            // Tamamı çizimin veya düğmenin altında kalan ok (n=0) çıkmış sayılır
+            int t = teyit; while (t < adim && dolu[t] == 0) t++;
             return t;
         } catch (RuntimeException e) { return teyit; }
     }
@@ -326,7 +326,11 @@ public class UstServis extends Service {
         }
         /** Çizimin örttüğü ızgara noktaları (satır * 512 + sütun) */
         boolean[] ortulu() {
-            boolean[] o = new boolean[512 * 512]; if (s == null) return o;
+            boolean[] o = new boolean[512 * 512]; Cozucu.Sonuc z = plan; if (z == null) return o;
+            double p = z.izgara.p; int[] b = new int[2]; dugme.getLocationOnScreen(b); // düğmenin altı da görünmez
+            for (int r = (int) Math.floor((b[1] - z.izgara.y) / p); r <= (b[1] + dp.height - z.izgara.y) / p + 1; r++)
+                for (int c = (int) Math.floor((b[0] - z.izgara.x) / p); c <= (b[0] + dp.width - z.izgara.x) / p + 1; c++) isaret(o, new int[]{r, c}, 0);
+            if (s == null) return o;
             for (int[] q : iz) isaret(o, q, 0);
             for (int[] q : s.oklar.get(s.sira.get(bas)).yol) isaret(o, q, 0);
             for (int i = bas; i < Math.min(bas + hamle, s.sira.size()); i++) isaret(o, s.oklar.get(s.sira.get(i)).yol[0], i == bas ? 1 : 0);
