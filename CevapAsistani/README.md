@@ -17,7 +17,7 @@ Android 9 ve üzeri gerekir.
 - Öneriler, senin o kişiye nasıl yazdığına göre şekillenir; küçük harfle ve noktalamasız (soru işareti hariç) yazılır.
 - Uygulamada kendi hazır cevaplarını ekleyebilirsin. Her satır: `adres, konum = Merkez Mah. No 5 | Konum atıyorum`. Bunlar yerleşik cevaplardan önce gelir.
 - **Selam, teşekkür gibi mesajlara otomatik yaz** açıksa, o sohbet ekrandayken baştan sona selam, hâl hatır, teşekkür veya kutlama olan mesajların ve kendi eklediğin kelimelerin cevabı kutuya kendiliğinden yazılır. Başka mesajda bir şey yazılmaz. Sen göndermeden yeni mesaj gelirse otomatik yazılan cevap güncellenir veya silinir. Kutuda yazı varsa veya eski mesajlara kaydırıldıysa dokunulmaz.
-- Kartın üstündeki **Anladığım** satırı, yapay zekânın sohbeti nasıl anladığını gösterir. Ana model cevap veremezse hangi yedek modelin neden kullanıldığı da yazar.
+- Kartın üstündeki **Anladığım** satırı, yapay zekânın sohbeti nasıl anladığını gösterir. Gemini cevap veremezse hangi yedek modelin neden kullanıldığı da yazar.
 - **Yapay zekâdan başka cevap iste** yeni öneriler getirir. İnternet yoksa veya ücretsiz sınır dolduysa hazır cevaplar çıkar.
 
 ## Gizlilik

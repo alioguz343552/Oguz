@@ -20,6 +20,7 @@ class ReplyService : AccessibilityService() {
     /** Sohbet değişince veya yeni istek başlayınca artar; geç gelen eski cevaplar atılır. */
     private var requestId = 0
     private var busy = false
+    private val cooldowns = Cooldowns()
     private var checkPending = false
     private var currentContact: String? = null
 
@@ -112,7 +113,7 @@ class ReplyService : AccessibilityService() {
         }
     }
 
-    private fun aiClient() = AiClient(settings.geminiKey, settings.groqKey)
+    private fun aiClient() = AiClient(settings.geminiKey, settings.groqKey, cooldowns = cooldowns)
 
     private fun quickReplies(chat: Chat) = QuickReplies(settings.customReplies).suggest(chat).replies
 

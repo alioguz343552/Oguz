@@ -5,7 +5,22 @@ import org.json.JSONException
 import org.json.JSONObject
 import java.io.IOException
 import java.net.HttpURLConnection
+import java.net.SocketTimeoutException
 import java.net.URL
+
+/** Az önce cevap veremeyen modeller; her dokunuşta yeniden denenip vakit kaybettirmesinler. */
+class Cooldowns {
+    private val until = mutableMapOf<String, Pair<Long, String>>()
+
+    fun add(model: String, millis: Long, reason: String) {
+        until[model] = System.currentTimeMillis() + millis to reason
+    }
+
+    /** Model hâlâ bekletiliyorsa nedeni, değilse null. */
+    fun reason(model: String): String? = until[model]?.takeIf { it.first > System.currentTimeMillis() }?.second
+
+    fun clear() = until.clear()
+}
 
 /** Ücretsiz bulut yapay zekâları: önce Gemini, olmazsa Groq. Bütün çağrılar ağ kullanır; arka planda çağır. */
 class AiClient(
@@ -13,6 +28,7 @@ class AiClient(
     groqKey: String,
     geminiUrl: String = "https://generativelanguage.googleapis.com/v1beta/openai",
     groqUrl: String = "https://api.groq.com/openai/v1",
+    private val cooldowns: Cooldowns = Cooldowns(),
 ) {
     private class Provider(val name: String, val key: String, val url: String, val models: List<String>)
 
@@ -31,27 +47,42 @@ class AiClient(
     /** Her anahtarı uydurma bir sohbetle dener; gerçek sohbet göndermez. */
     fun check(): String = providers.joinToString("\n") { provider ->
         try {
-            "${provider.name} çalışıyor (${suggest(listOf(provider), SAMPLE, "", emptyList()).model})."
+            val start = System.currentTimeMillis()
+            val model = suggest(listOf(provider), SAMPLE, "", emptyList()).model
+            "${provider.name} çalışıyor ($model, ${(System.currentTimeMillis() - start + 500) / 1000} sn)."
         } catch (e: ReplyException) {
             e.message.orEmpty()
         }
     }
 
     private fun suggest(providers: List<Provider>, chat: Chat, notes: String, avoid: List<String>): Suggestion {
+        // Hepsi bekletiliyorsa beklemenin anlamı yok; yeniden denenir.
+        if (providers.all { provider -> provider.models.all { cooldowns.reason(it) != null } }) cooldowns.clear()
         val failures = mutableListOf<String>()
         for (provider in providers) {
             var failure = ""
             for (model in provider.models) {
+                val waiting = cooldowns.reason(model)
+                if (waiting != null) {
+                    if (failure.isEmpty()) failure = waiting
+                    continue
+                }
                 try {
                     val suggestion = ReplyPrompt.parse(ask(provider, model, ReplyPrompt.request(chat, notes, avoid)))
                     val reason = failures.firstOrNull() ?: failure
-                    // Yedek modeller daha zayıf olabilir; kullanıcı kalite düşüşünün nedenini görsün.
-                    val note = if (reason.isEmpty()) "" else "Yedek model: ${model.substringAfter('/')}. $reason"
+                    // Kullanıcı kalite düşüşünün nedenini görsün. Gemini modelleri birbirine yakındır, gerek yok.
+                    val note = if (reason.isEmpty() || provider.name == GEMINI) "" else "Yedek model: ${model.substringAfter('/')}. $reason"
                     return suggestion.copy(model = model.substringAfter('/'), note = note)
                 } catch (e: HttpError) {
                     if (failure.isEmpty()) failure = describe(provider, e)
                     if (e.isBadKey) break
+                    if (e.code == 429) cooldowns.add(model, 60_000, describe(provider, e))
+                    if (e.code == 404 || e.code >= 500) cooldowns.add(model, 5 * 60_000, describe(provider, e))
                     // Diğerleri modele özgü olabilir: sınırlar model başınadır, model kaldırılmış olabilir.
+                } catch (e: SocketTimeoutException) {
+                    if (failure.isEmpty()) failure = "${provider.name} çok yavaş kaldı."
+                    cooldowns.add(model, 60_000, failure)
+                    break
                 } catch (e: IOException) {
                     if (failure.isEmpty()) failure = "${provider.name}: bağlanılamadı, interneti kontrol et."
                     break
@@ -67,10 +98,18 @@ class AiClient(
     private fun ask(provider: Provider, model: String, body: JSONObject): String {
         body.put("model", model)
         if (provider.name == GEMINI) {
-            // Gemini tanımadığı alanı reddedebilir; düşünme ve sıcaklık için kendi varsayılanları kullanılır.
+            // Gemini tanımadığı alanı reddedebilir; sıcaklık için kendi varsayılanı kullanılır.
             body.remove("temperature")
             body.remove("max_completion_tokens")
             body.put("response_format", JSONObject().put("type", "json_object"))
+            body.put("reasoning_effort", "low") // kısa mesaj için uzun düşünmesi yalnızca bekletiyor
+            try {
+                return post(provider, body)
+            } catch (e: HttpError) {
+                // Düzeyler modele göre değişir; kabul etmeyen model kendi varsayılanıyla denenir.
+                if (e.code != 400 || e.isBadKey) throw e
+                body.remove("reasoning_effort")
+            }
         } else {
             body.put("include_reasoning", false)
             if ("gpt-oss" in model) body.put("reasoning_effort", "medium") // düzeyler modele göre değişir
@@ -82,7 +121,7 @@ class AiClient(
         val connection = URL(provider.url + "/chat/completions").openConnection() as HttpURLConnection
         try {
             connection.connectTimeout = 10_000
-            connection.readTimeout = 45_000
+            connection.readTimeout = 25_000
             connection.instanceFollowRedirects = false // anahtar başka adrese gitmesin
             connection.setRequestProperty("Authorization", "Bearer ${provider.key}")
             connection.setRequestProperty("User-Agent", "CevapAsistani")

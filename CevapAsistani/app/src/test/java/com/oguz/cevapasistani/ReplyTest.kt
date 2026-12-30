@@ -164,8 +164,22 @@ class ReplyTest {
         }
         assertEquals(listOf("gemini-3.6-flash", "openai/gpt-oss-120b"), models)
         withServer(400 to badKey, 200 to ok, gemini = true) {
-            assertEquals("Gemini anahtarı geçersiz, uygulamadan kontrol et.\nGroq çalışıyor (gpt-oss-120b).", it.check())
+            assertEquals("Gemini anahtarı geçersiz, uygulamadan kontrol et.\nGroq çalışıyor (gpt-oss-120b, 0 sn).", it.check())
         }
+    }
+
+    @Test fun `mesgul model kisa sure tekrar denenmez`() {
+        val ok = response("""{"anlam":"x","replies":["Olur","Peki"]}""")
+        val models = withServer(503 to "{}", 200 to ok, 200 to ok, gemini = true) { client ->
+            repeat(2) { assertEquals("", client.suggest(chat, "", emptyList()).note) }
+        }
+        assertEquals(listOf("gemini-3.6-flash", "gemini-flash-latest", "gemini-flash-latest"), models)
+    }
+
+    @Test fun `gemini dusunme duzeyini kabul etmezse onsuz denenir`() {
+        val ok = response("""{"anlam":"x","replies":["Olur","Peki"]}""")
+        val models = withServer(400 to "{}", 200 to ok, gemini = true) { it.suggest(chat, "", emptyList()) }
+        assertEquals(listOf("gemini-3.6-flash", "gemini-3.6-flash"), models)
     }
 
     @Test fun `gecersiz anahtar bir kez denenir ve anlasilir yazilir`() {
