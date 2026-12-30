@@ -1,0 +1,27 @@
+<resources>
+    <string name="app_name">Konum Seçici</string>
+    <string name="search_hint">Yer veya adres ara</string>
+    <string name="search">Ara</string>
+    <string name="start">Başlat</string>
+    <string name="move">Buraya taşı</string>
+    <string name="stop">Durdur</string>
+    <string name="save">Favoriye ekle</string>
+    <string name="favorites">Favoriler</string>
+    <string name="status_off">Kapalı: gerçek konumun kullanılıyor</string>
+    <string name="status_on">Açık: %1$s</string>
+    <string name="pin">Seçilen nokta</string>
+    <string name="attribution">© OpenStreetMap katkıcıları</string>
+    <string name="not_found">Sonuç bulunamadı</string>
+    <string name="search_failed">Arama yapılamadı. İnternetini kontrol et.</string>
+    <string name="no_favorites">Henüz favori yok</string>
+    <string name="favorite_name">Favorinin adı</string>
+    <string name="save_short">Kaydet</string>
+    <string name="cancel">Vazgeç</string>
+    <string name="delete">Sil</string>
+    <string name="delete_which">Hangisi silinsin?</string>
+    <string name="setup_title">Bir kerelik ayar gerekli</string>
+    <string name="setup_text">1. Ayarlar &gt; Telefon hakkında bölümünde \"Yapım numarası\"na 7 kez dokun.\n\n2. Ayarlar &gt; Geliştirici seçenekleri bölümünü aç.\n\n3. \"Sahte konum uygulamasını seç\" satırından Konum Seçici\'yi seç.\n\nSonra buraya dönüp tekrar Başlat\'a bas.</string>
+    <string name="open_settings">Ayarları aç</string>
+    <string name="channel">Seçilen konum</string>
+    <string name="notification_title">Seçilen konum açık</string>
+</resources>

@@ -1,0 +1,23 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'com.oguz.konum'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'com.oguz.konum'
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    // Mock location is the purpose of this app, in every build type.
+    lint { disable 'MockLocation', 'ProtectedPermissions' }
+}
+
+dependencies {
+    implementation 'org.osmdroid:osmdroid-android:6.1.20'
+}
