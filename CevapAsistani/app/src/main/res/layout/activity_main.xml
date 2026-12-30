@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:fillViewport="true" android:fitsSystemWindows="true">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:padding="24dp">
+
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="@string/app_name" android:textColor="#14201D" android:textSize="26sp" android:textStyle="bold" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" android:text="@string/privacy" android:textColor="#4A5753" android:textSize="14sp" />
+
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="24dp" android:text="1. Erişilebilirlik izni" android:textColor="#14201D" android:textSize="17sp" android:textStyle="bold" />
+        <TextView android:id="@+id/service_status" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="4dp" android:textColor="#4A5753" android:textSize="14sp" />
+        <Button android:id="@+id/open_accessibility" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" android:text="Erişilebilirlik ayarlarını aç" android:textAllCaps="false" />
+        <Button android:id="@+id/open_app_info" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="Uygulama bilgisini aç" android:textAllCaps="false" />
+
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="24dp" android:text="2. Yapay zekâ (Groq, ücretsiz)" android:textColor="#14201D" android:textSize="17sp" android:textStyle="bold" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="4dp" android:text="Hesap açıp anahtar al, kopyala, buraya yapıştır ve dene." android:textColor="#4A5753" android:textSize="14sp" />
+        <Button android:id="@+id/get_key" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="Anahtar al" android:textAllCaps="false" />
+        <EditText android:id="@+id/groq_key" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:hint="gsk_…" android:importantForAutofill="no" android:inputType="textPassword" android:minHeight="48dp" />
+        <Button android:id="@+id/test_key" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="Kaydet ve dene" android:textAllCaps="false" />
+        <TextView android:id="@+id/key_status" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="4dp" android:textColor="#4A5753" android:textSize="14sp" />
+        <EditText android:id="@+id/notes" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:hint="Nasıl yazsın? Örnek: Samimi yaz, abi de." android:importantForAutofill="no" android:inputType="textMultiLine|textCapSentences" android:minHeight="48dp" />
+
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="24dp" android:text="3. Saklanan mesajlar" android:textColor="#14201D" android:textSize="17sp" android:textStyle="bold" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="4dp" android:text="Baloncuğa dokunduğun sohbetlerin son 200 mesajı yalnızca bu telefonda tutulur. Groq'un da saklamaması için Groq ayarlarında Zero Data Retention'ı aç." android:textColor="#4A5753" android:textSize="14sp" />
+        <Button android:id="@+id/data_controls" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="Groq saklama ayarını aç" android:textAllCaps="false" />
+        <Button android:id="@+id/clear_history" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:text="Telefondaki mesajları sil" android:textAllCaps="false" />
+
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="24dp" android:text="4. Kendi hazır cevapların" android:textColor="#14201D" android:textSize="17sp" android:textStyle="bold" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="4dp" android:text="İsteğe bağlı. Her satıra: mesajda geçen kelime = cevap | başka cevap" android:textColor="#4A5753" android:textSize="14sp" />
+        <EditText android:id="@+id/custom_replies" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:gravity="top" android:hint="adres, konum = Merkez Mah. No 5 | Konum atıyorum" android:importantForAutofill="no"
+            android:inputType="textMultiLine|textCapSentences" android:minLines="3" />
+    </LinearLayout>
+</ScrollView>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Cevap Asistanı</string>
+    <string name="service_description">WhatsApp sohbeti açıkken ekrandaki mesajları okur, cevap önerir ve seçtiğin cevabı mesaj kutusuna yazar. Mesajı kendisi göndermez.</string>
+    <string name="privacy">WhatsApp\'ta sağdaki baloncuğa dokun ve cevaplardan birini seç; mesaj kutusuna yazılır, göndermek sana kalır. Baloncuğa dokunduğunda o sohbetin en çok son 30 mesajı cevap yazması için Groq\'a gönderilir. Özel konularda kullanma.</string>
+</resources>
