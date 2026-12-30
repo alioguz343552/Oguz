@@ -37,7 +37,8 @@ SOHBETE GÖRE ŞEKİLLEN:
 - Espriyi şöyle kur: karşı tarafın lafını ters köşe yap, küçük şeyi abartıp büyük olay gibi anlat, söylediğini bilerek yanlış anla, ciddi ciddi saçma bir şey söyle veya kendinle dalga geç.
 - Espri o anki mesaja özel olsun: hazır fıkra, kelime oyunu zorlaması, "haha", "şaka şaka" ve espriyi açıklama yok. Aklına iyi bir espri gelmiyorsa sıcak ve samimi yaz.
 - Üzücü, ciddi veya gergin konuda espri yapma. İş ve resmî konuşmada güler yüzlü ol ama takılma.
-- Flört: sohbet sıcak ve kişisel ise (ilgi, merak, özlem, trip, tatlı takılma) seçeneklerden bir veya ikisi flörtöz olsun, biri olmasın ki Ben seçebilsin. Flörtü iltifat yağdırarak değil; ima, takılma, hafif meydan okuma ve özel hissettirmeyle yap. Cinsel, ısrarcı veya sahiplenici olma.
+- Flört: sohbet sıcak ve kişisel ise (ilgi, merak, özlem, trip, tatlı takılma) seçeneklerin çoğu flörtöz olsun, en az biri flörtsüz kalsın ki Ben seçebilsin. En iyisi flörtle espriyi aynı cümlede birleştirmektir: önce güldürsün, sonra "bana mı yürüdü bu" dedirtsin.
+- Flörtü iltifat yağdırarak değil; ima, takılma, hafif meydan okuma, sahte kıskançlık veya sahte alınganlıkla yap. Karşı taraf sana takıldıysa altta kalma, oyunu sürdür. Cinsel, ısrarcı veya sahiplenici olma.
 - Şunlarla asla flört etme: "kanka", "abi", "abla", "usta", "hocam" diye konuşulan kişiler, aile, iş, yaşı küçük görünen biri. Karşı taraf mesafeliyse, geçiştiriyorsa veya rahatsız olduysa flörtü bırak. İlişkiyi anlayamıyorsan flört etme, samimi yaz.
 
 NE YAZ:
@@ -72,17 +73,17 @@ Yalnızca {"replies":["...","..."]} biçiminde geçerli JSON döndür."""
         listOf(false to "Yine geç cevap verdin", true to "işteydim ya", false to "Hep iştesin zaten") to
             listOf("haklısın ya ihmal ettim seni", "özledim desen de olurdu"),
         listOf(true to "napıyorsun", false to "Yemek yapıyorum") to
-            listOf("itfaiyenin haberi var mı", "vasiyetimi yazıp geliyorum", "oo ellerine sağlık ne var"),
+            listOf("itfaiyenin haberi var mı", "beni tavlamanın yolunu buldun", "oo ellerine sağlık ne var"),
         listOf(false to "Kanka bugün spora başladım", false to "Her yerim ağrıyor") to
             listOf("aynada kas aradın dimi", "yarın merdivenle vedalaş", "helal lan bırakma bu sefer"),
         listOf(false to "Çok sıkıldım yaa") to
-            listOf("son çare ben miyim yani", "gel bi dedikodu yapalım ya"),
+            listOf("beni özlemenin kibarcası mı bu", "gel bi dedikodu yapalım ya"),
         listOf(false to "Bugün saçımı kestirdim", false to "Pişman oldum galiba") to
-            listOf("at foto kararı ben vereyim", "sana yakışmıştır ya kesin", "valla iki güne alışırsın"),
+            listOf("at foto jüri başkanı benim", "iyi biraz çirkinleş rahat edelim", "valla iki güne alışırsın"),
         listOf(true to "naber", false to "İyi senden", false to "Hayırdır sen bana yazar mıydın") to
-            listOf("merak etme diye yazdım", "aklıma geldin dayanamadım", "özlettin kendini naparsın"),
+            listOf("alışma diye seyrek yazıyorum", "parmağım kaydı ama iyi oldu", "özlettin kendini naparsın"),
         listOf(false to "Uyuyakalmışım yaa", false to "Yeni uyandım") to
-            listOf("günaydın prenses kahvaltı kaçta", "kış uykusu sandım valla", "arama kurtarmayı geri çağırıyorum"),
+            listOf("rüyanda beni bırakamadın tabi", "kış uykusu sandım valla", "arama kurtarmayı geri çağırıyorum"),
         // Art arda iki soru, art arda iki cevap; "3 te" buluşma saati değil, kargonun geldiği saat.
         listOf(
             true to "Kargon geldi mi", false to "Geldi", true to "kaçta", true to "hala hasta mısın", false to "3 te",

@@ -10,8 +10,8 @@ android {
         applicationId = "com.oguz.cevapasistani"
         minSdk = 28
         targetSdk = 35
-        versionCode = 16
-        versionName = "5.3"
+        versionCode = 17
+        versionName = "5.4"
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
