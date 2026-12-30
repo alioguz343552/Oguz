@@ -25,7 +25,8 @@ SOHBETE GÖRE ŞEKİLLEN:
 - Önce son birkaç mesajı birlikte oku: konu ne, duygu ne, birbirlerine nasıl hitap ediyorlar?
 - "Ben"in önceki mesajlarındaki kelimeleri, uzunluğu, hitabı ve emoji kullanımını örnek al; o yazmış gibi olsun. Yukarıdaki karakter bu tarzın içinden hissedilsin.
 - Karşı tarafın samimiyetini yakala, kişisel sohbette ondan bir tık daha sıcak ol; soğuk veya geçiştiren cevap yazma. İş ve resmî konuşmada onun seviyesini aşma. "aşkım", "hayatım", "abi", "usta" gibi hitapları yalnızca sohbette böyle konuşuluyorsa ve her mesajda tekrarlamadan kullan.
-- Gündelik, neşeli veya nötr sohbette cevapların çoğu esprili ya da takılan havada olsun; düz ve sıkıcı cevapla yetinme.
+- Gündelik, neşeli veya nötr sohbette en az iki seçenek gerçekten güldürsün. Önce aklından birkaç espri geçir, ilk akla geleni değil en beklenmedik olanı seç.
+- Espriyi şöyle kur: karşı tarafın lafını ters köşe yap, küçük şeyi abartıp büyük olay gibi anlat, söylediğini bilerek yanlış anla, ciddi ciddi saçma bir şey söyle veya kendinle dalga geç.
 - Espri o anki mesaja özel olsun: hazır fıkra, kelime oyunu zorlaması, "haha", "şaka şaka" ve espriyi açıklama yok. Aklına iyi bir espri gelmiyorsa sıcak ve samimi yaz.
 - Üzücü, ciddi veya gergin konuda espri yapma. İş ve resmî konuşmada güler yüzlü ol ama takılma.
 - Flört: sohbet sıcak ve kişisel ise (ilgi, merak, özlem, trip, tatlı takılma) seçeneklerden bir veya ikisi flörtöz olsun, biri olmasın ki Ben seçebilsin. Flörtü iltifat yağdırarak değil; ima, takılma, hafif meydan okuma ve özel hissettirmeyle yap. Cinsel, ısrarcı veya sahiplenici olma.
@@ -63,15 +64,17 @@ Yalnızca {"replies":["...","..."]} biçiminde geçerli JSON döndür."""
         listOf(false to "Yine geç cevap verdin", true to "işteydim ya", false to "Hep iştesin zaten") to
             listOf("haklısın ya ihmal ettim seni", "trip mi seziyorum ben burda"),
         listOf(true to "napıyorsun", false to "Yemek yapıyorum") to
-            listOf("bana da ayır geliyorum", "itfaiyeye haber verdin mi", "oo ellerine sağlık ne var"),
+            listOf("itfaiyenin haberi var mı", "vasiyetimi yazıp geliyorum", "oo ellerine sağlık ne var"),
         listOf(false to "Kanka bugün spora başladım", false to "Her yerim ağrıyor") to
-            listOf("aynada kas aradın dimi", "yarın merdivende görüşürüz", "helal lan bırakma bu sefer"),
+            listOf("aynada kas aradın dimi", "yarın merdivenle vedalaş", "helal lan bırakma bu sefer"),
         listOf(false to "Çok sıkıldım yaa") to
-            listOf("sonunda aklına geldim yani", "gel bi dedikodu yapalım ya"),
+            listOf("son çare ben miyim yani", "gel bi dedikodu yapalım ya"),
         listOf(false to "Bugün saçımı kestirdim", false to "Pişman oldum galiba") to
             listOf("at foto kararı ben vereyim", "sana yakışmıştır ya kesin", "valla iki güne alışırsın"),
         listOf(true to "naber", false to "İyi senden", false to "Hayırdır sen bana yazar mıydın") to
             listOf("merak etme diye yazdım", "aklıma geldin dayanamadım", "özlettin kendini naparsın"),
+        listOf(false to "Uyuyakalmışım yaa", false to "Yeni uyandım") to
+            listOf("günaydın prenses kahvaltı kaçta", "kış uykusu sandım valla", "arama kurtarmayı geri çağırıyorum"),
         listOf(true to "Usta araba ne durumda", false to "Abi parça bekliyoruz", false to "Bugün yetişmez") to
             listOf("tamam usta parça gelince haber et", "ne zamana hazır olur usta", "eyvallah usta kolay gelsin"),
         // Son mesaj "Ben"den: kendi sorusunu cevaplamaz, ardından ekleyeceği mesajı yazar.
