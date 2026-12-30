@@ -81,6 +81,31 @@ class ReplyTest {
         assertTrue(quick("Selam", "Güzel bir araba").matched)
     }
 
+    private fun auto(vararg texts: String, custom: String = "") =
+        QuickReplies(custom).autoReply(Chat("x", texts.map { ChatMessage(false, it, "1") }))
+
+    @Test fun `otomatik yazma yalniz tamami anlasilan mesajda calisir`() {
+        assertEquals("aleyküm selam", auto("Selamın aleyküm kardeşim"))
+        assertEquals("iyiyim sen nasılsın?", auto("Selam kanka", "Nasılsın?"))
+        assertEquals("rica ederim", auto("Çok teşekkür ederimm 😊"))
+        assertEquals("dostlar sağ olsun", auto("Başın sağ olsun"))
+        assertEquals("sizin de bayramınız mübarek olsun", auto("İyi bayramlar"))
+        assertEquals("çok teşekkür ederim", auto("Doğum günün kutlu olsun canım"))
+        for (text in listOf(
+            "Vaktin var mı?", "Ne kadar güzel olmuş", "Güzel değil mi?", "Sınır kapısındayım", "Hala bizde", "Ödemeyi yaptım",
+            "Bu akşam gelir misin", "Bana 2 bin lira atabilir misin", "Tamam", "Sağ ol gelemem", "Selam babam hastanede", "😊", "?",
+        )) assertNull(text, auto(text))
+        assertNull(auto("Babam hastanede", "Selam"))
+        assertNull(auto("Selam", NON_TEXT_MESSAGE))
+        assertNull(auto())
+        assertEquals("Merkez Mah. No 5", auto("Kanka adres neydi", custom = "adres = Merkez Mah. No 5"))
+    }
+
+    @Test fun `yanlis kelime eslesmesi onerilmez`() {
+        for (text in listOf("Vaktin var mı?", "Ne kadar güzel olmuş", "Güzel değil mi?", "Sınır kapısındayım", "Hala bizde", "Ödemeyi yaptım", "Sana para gönderdim"))
+            assertFalse(text, quick(text).matched)
+    }
+
     @Test fun `kullanicinin cevabi once gelir, bozuk satir atlanir`() {
         val custom = "bozuk satır\n= boş\nAdres, fiyat = Listeyi atıyorum | Uğrayın\n"
         assertEquals("Listeyi atıyorum", quick("Fiyat nedir", custom = custom).replies.first())

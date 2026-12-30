@@ -22,7 +22,12 @@ class ReplyService : AccessibilityService() {
     private var busy = false
     private var checkPending = false
     private var currentContact: String? = null
-    private var handledKey: String? = null
+
+    /** Kişi başına, otomatik yazma için bakılmış son mesaj. */
+    private val handledKeys = mutableMapOf<String, String?>()
+
+    /** Kutuya kendiliğinden yazılan, henüz gönderilmemiş cevap ve kişisi. */
+    private var autoDraft: Pair<String, String>? = null
 
     private val check = Runnable(::checkScreen)
 
@@ -70,18 +75,25 @@ class ReplyService : AccessibilityService() {
         }
         overlay.showBubble()
         if (!busy && !overlay.isCardShown && settings.isAuto(screen.contact) &&
-            screen.isAtBottom && screen.isEntryEmpty
+            screen.isAtBottom
         ) {
-            val chat = screen.read()
-            val key = chat.pendingKey
-            if (key != null && key != handledKey) {
-                handledKey = key
-                val result = QuickReplies(settings.customReplies).suggest(chat)
-                if (result.matched) insert(chat, result.replies.first(), onlyIfEmpty = true)
-            }
+            autoWrite(screen)
         }
         // Servise yalnızca WhatsApp olayları geldiği için, uygulamadan çıkıldığını böyle anlarız.
         scheduleCheck(POLL_MS)
+    }
+
+    private fun autoWrite(screen: WhatsAppScreen) {
+        // Kullanıcının yazdığına dokunulmaz; kendi taslağımız ise yeni mesajla eskimiş olabilir.
+        val ownDraft = autoDraft == screen.contact to screen.entryText
+        if (!screen.isEntryEmpty && !ownDraft) return
+        val chat = screen.read()
+        val key = chat.pendingKey ?: return
+        if (handledKeys[chat.contact] == key) return
+        handledKeys[chat.contact] = key
+        val reply = QuickReplies(settings.customReplies).autoReply(chat)
+        if (reply == null && !ownDraft) return
+        if (screen.write(reply.orEmpty())) autoDraft = reply?.let { chat.contact to it }
     }
 
     private fun suggest() {
@@ -132,21 +144,20 @@ class ReplyService : AccessibilityService() {
             auto = settings.isAuto(chat.contact),
             onPick = { reply ->
                 overlay.hideCard()
-                insert(chat, reply, onlyIfEmpty = false)
+                insert(chat, reply)
             },
             onAutoChanged = { enabled ->
                 // Şu anki mesaj zaten cevaplandı; otomatik yazma bir sonrakinden başlar.
-                handledKey = chat.pendingKey
+                handledKeys[chat.contact] = chat.pendingKey
                 settings.setAuto(chat.contact, enabled)
             },
             onAnother = onAnother,
         )
 
     /** Cevap beklerken sohbet değiştiyse yanlış kişiye yazmamak için kontrol eder. */
-    private fun insert(chat: Chat, reply: String, onlyIfEmpty: Boolean) {
+    private fun insert(chat: Chat, reply: String) {
         val screen = screen()
         if (screen == null || screen.contact != chat.contact) return
-        if (onlyIfEmpty && !screen.isEntryEmpty) return
         if (!screen.write(reply)) Toast.makeText(this, "Mesaj kutusuna yazılamadı", Toast.LENGTH_SHORT).show()
     }
 

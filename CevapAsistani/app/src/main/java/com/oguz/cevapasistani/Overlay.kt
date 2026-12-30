@@ -131,7 +131,7 @@ class Overlay(private val context: Context, private val onBubbleTap: () -> Unit)
         }
         body.addView(
             Switch(context).apply {
-                text = "Bu sohbette hazır cevabı otomatik yaz"
+                text = "Selam, teşekkür gibi mesajlara otomatik yaz"
                 textSize = 14f
                 setTextColor(MUTED)
                 minHeight = dp(48)

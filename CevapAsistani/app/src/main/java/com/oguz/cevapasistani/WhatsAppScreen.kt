@@ -26,6 +26,12 @@ class WhatsAppScreen private constructor(
                 entry.text.toString() == entry.hintText?.toString()
         }
 
+    val entryText: String
+        get() {
+            entry.refresh()
+            return entry.text?.toString().orEmpty()
+        }
+
     private val lists get() = root.findAccessibilityNodeInfosByViewId("android:id/list").orEmpty()
 
     /** Geçmişe kaydırılmışsa ekrandaki son mesaj, sohbetin son mesajı değildir. */

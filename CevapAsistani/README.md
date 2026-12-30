@@ -16,7 +16,7 @@ Android 9 ve üzeri gerekir.
 - WhatsApp'ta bir sohbet aç, sağdaki baloncuğa dokun ve önerilerden birini seç.
 - Öneriler, senin o kişiye nasıl yazdığına göre şekillenir; küçük harfle ve noktalamasız (soru işareti hariç) yazılır.
 - Uygulamada kendi hazır cevaplarını ekleyebilirsin. Her satır: `adres, konum = Merkez Mah. No 5 | Konum atıyorum`. Bunlar yerleşik cevaplardan önce gelir.
-- **Bu sohbette hazır cevabı otomatik yaz** açıksa, o sohbet ekrandayken tanınan bir mesaj geldiğinde cevap kutuya kendiliğinden yazılır. Kutuda yazı varsa veya eski mesajlara kaydırıldıysa dokunulmaz.
+- **Selam, teşekkür gibi mesajlara otomatik yaz** açıksa, o sohbet ekrandayken baştan sona selam, hâl hatır, teşekkür veya kutlama olan mesajların ve kendi eklediğin kelimelerin cevabı kutuya kendiliğinden yazılır. Başka mesajda bir şey yazılmaz. Sen göndermeden yeni mesaj gelirse otomatik yazılan cevap güncellenir veya silinir. Kutuda yazı varsa veya eski mesajlara kaydırıldıysa dokunulmaz.
 - **Yapay zekâdan başka cevap iste** yeni öneriler getirir. İnternet yoksa veya ücretsiz sınır dolduysa hazır cevaplar çıkar.
 
 ## Gizlilik
