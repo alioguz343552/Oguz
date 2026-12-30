@@ -29,15 +29,33 @@ public class AnaEkran extends Activity {
         dugme = new Button(this); dugme.setAllCaps(false); dugme.setTextSize(18); dugme.setMinHeight(d * 5 / 2);
         dugme.setOnClickListener(v -> bas());
         l.addView(t); l.addView(yazi); l.addView(dugme);
-        setContentView(l);
+        TextView a = new TextView(this);
+        a.setText("Ayarlar"); a.setTextSize(22); a.setTextColor(0xFF2F1C04); a.setPadding(0, d * 3 / 2, 0, d / 4); l.addView(a);
+        for (Ayar x : Ayar.values()) l.addView(satir(x, d));
+        ScrollView s = new ScrollView(this); s.setFillViewport(true); s.addView(l);
+        setContentView(s);
         if (Build.VERSION.SDK_INT >= 33) requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 1);
+    }
+
+    /** Ad solda, seçenek sağda; dokununca sıradaki seçeneğe geçer. Açık servise hemen uygulanır. */
+    private android.view.View satir(Ayar x, int d) {
+        LinearLayout s = new LinearLayout(this); s.setGravity(Gravity.CENTER_VERTICAL);
+        TextView ad = new TextView(this); ad.setText(x.ad); ad.setTextSize(17); ad.setTextColor(0xFF2F1C04);
+        Button b = new Button(this); b.setAllCaps(false); b.setTextSize(16); b.setMinWidth(d * 9 / 2); b.setText(x.secenek[x.al(this)]);
+        b.setContentDescription(x.ad + ": " + b.getText());
+        b.setOnClickListener(v -> {
+            int i = (x.al(this) + 1) % x.secenek.length; x.ver(this, i);
+            b.setText(x.secenek[i]); b.setContentDescription(x.ad + ": " + x.secenek[i]);
+        });
+        s.addView(ad, new LinearLayout.LayoutParams(0, -2, 1)); s.addView(b);
+        return s;
     }
 
     @Override protected void onResume() { super.onResume(); yenile(); }
 
     private void yenile() {
         if (UstServis.acik) {
-            yazi.setText("Çözücü açık. Oyuna geç ve mavi ÇÖZ düğmesine dokun.\n\nDüğmeyi sürükleyerek taşıyabilirsin. Kapatmak için düğmeye uzun bas.");
+            yazi.setText("Çözücü açık. Oyuna geç ve mavi ÇÖZ düğmesine dokun.\n\nDüğmeyi sürükleyerek taşıyabilirsin. Uzun basınca menü açılır.");
             dugme.setText("Kapat");
         } else if (!Settings.canDrawOverlays(this)) {
             yazi.setText("Oyunun üstünde durabilmem için izin gerekiyor. Açılan listede Ok çözücü uygulamasını bulup izni aç, sonra buraya dön.");

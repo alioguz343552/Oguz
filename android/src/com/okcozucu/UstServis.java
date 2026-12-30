@@ -21,7 +21,11 @@ import java.nio.ByteBuffer;
 /** Oyunun üstünde duran düğme ve çözüm çizimi. Dokunuşlar çizimin içinden oyuna geçer. */
 public class UstServis extends Service {
     static volatile boolean acik;
-    private static final int DOLU = 10; // aynı anda numarası gösterilen hamle
+    private static final int[] HAMLE = {1, 5, 10, 20, 9999}, RENK = {0xFF0F7FDC, 0xFFE0218A, 0xFFE8590C, 0xFF7B3FE4}, BOY = {46, 58, 72};
+    private static final float[] BELIRGIN = {0.5f, 0.65f, 0.78f}; // Android 12+: 0.8 üstünde dokunuşlar oyuna geçmez
+    private int hamle, renk; private boolean oto, titre; private float yogun;
+    private WindowManager.LayoutParams cp; private View menu;
+    private android.content.SharedPreferences.OnSharedPreferenceChangeListener dinle;
 
     private final Handler ana = new Handler(Looper.getMainLooper());
     private HandlerThread is; private Handler arka;
@@ -34,7 +38,7 @@ public class UstServis extends Service {
     private Cozucu.Sonuc plan; private int adim; // plan.sira içinde sıradaki hamle
     private int teyit; // gerçekten çıktığı görülen hamle sayısı
     private long sonDokunus; private int bozuk;
-    private volatile int kareNo;
+    private volatile int kareNo; private int yoklanan = -1;
     private volatile Cozucu.Izgara izgara;
     private volatile int tur; // eski işlerin sonucunu yok saymak için
 
@@ -45,7 +49,7 @@ public class UstServis extends Service {
         NotificationManager nm = getSystemService(NotificationManager.class);
         nm.createNotificationChannel(new NotificationChannel("k", "Çözücü açık", NotificationManager.IMPORTANCE_LOW));
         Notification n = new Notification.Builder(this, "k").setSmallIcon(android.R.drawable.ic_menu_view)
-            .setContentTitle("Ok çözücü açık").setContentText("Kapatmak için ÇÖZ düğmesine uzun bas")
+            .setContentTitle("Ok çözücü açık").setContentText("Menü için ÇÖZ düğmesine uzun bas")
             .setContentIntent(PendingIntent.getActivity(this, 0, new Intent(this, AnaEkran.class), PendingIntent.FLAG_IMMUTABLE)).build();
         if (Build.VERSION.SDK_INT >= 29) startForeground(1, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROJECTION);
         else startForeground(1, n);
@@ -67,49 +71,102 @@ public class UstServis extends Service {
             sonKare = k; kareNo++;
         }, arka);
         ekran = yansit.createVirtualDisplay("cozucu", W, H, m.densityDpi, DisplayManager.VIRTUAL_DISPLAY_FLAG_AUTO_MIRROR, okuyucu.getSurface(), null, null);
-        pencereler(m.density);
+        yogun = m.density; pencereler(m.density);
+        dinle = (p, k) -> ayarla(); Ayar.depo(this).registerOnSharedPreferenceChangeListener(dinle);
         return START_NOT_STICKY;
     }
 
     private void pencereler(float d) {
         int tip = WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY;
         cizim = new Cizim();
-        WindowManager.LayoutParams cp = new WindowManager.LayoutParams(W, H, tip,
+        cp = new WindowManager.LayoutParams(W, H, tip,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
             | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS, PixelFormat.TRANSLUCENT);
         cp.gravity = Gravity.TOP | Gravity.LEFT;
-        cp.alpha = 0.78f; // Android 12+: 0.8 üstünde dokunuşlar oyuna geçmez
+        cp.alpha = BELIRGIN[Ayar.BELIRGIN.al(this)];
         if (Build.VERSION.SDK_INT >= 28) cp.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES;
         if (Build.VERSION.SDK_INT >= 30) cp.setFitInsetsTypes(0);
         wm.addView(cizim, cp);
 
         dugme = new TextView(this);
         dugme.setGravity(Gravity.CENTER); dugme.setTextColor(Color.WHITE); dugme.setTextSize(15); dugme.setTypeface(Typeface.DEFAULT_BOLD);
-        int b = (int) (58 * d);
+        int b = (int) (BOY[Ayar.BOY.al(this)] * d);
         dp = new WindowManager.LayoutParams(b, b, tip, WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
             | WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH | WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL, PixelFormat.TRANSLUCENT);
         dp.gravity = Gravity.TOP | Gravity.LEFT; dp.x = W - b - (int) (12 * d); dp.y = (int) (H * 0.17);
         dugme.setOnTouchListener(new Surukle(ViewConfiguration.get(this).getScaledTouchSlop()));
-        yaz(); wm.addView(dugme, dp);
+        ayarla(); wm.addView(dugme, dp);
     }
 
+    private void ayarla() {
+        hamle = HAMLE[Ayar.HAMLE.al(this)]; renk = RENK[Ayar.RENK.al(this)];
+        oto = Ayar.OTO.al(this) == 1; titre = Ayar.TITRE.al(this) == 1;
+        cp.alpha = BELIRGIN[Ayar.BELIRGIN.al(this)]; dp.width = dp.height = (int) (BOY[Ayar.BOY.al(this)] * yogun);
+        if (cizim.isAttachedToWindow()) wm.updateViewLayout(cizim, cp);
+        if (dugme.isAttachedToWindow()) wm.updateViewLayout(dugme, dp);
+        yaz(); cizim.invalidate();
+        if (etkin && plan == null) bekle();
+    }
+
+    private void menuKapat() { if (menu != null) { wm.removeView(menu); menu = null; } }
+
+    private void menuAc() {
+        menuKapat();
+        android.widget.LinearLayout l = new android.widget.LinearLayout(this); l.setOrientation(android.widget.LinearLayout.VERTICAL);
+        GradientDrawable g = new GradientDrawable(); g.setColor(0xFFF5EDDA); g.setCornerRadius(14 * yogun); g.setStroke((int) yogun, 0xFF2F1C04); l.setBackground(g);
+        secenek(l, "Tahtayı yeniden oku", () -> { etkin = true; yaz(); coz(true); });
+        secenek(l, "Bir hamle geri", () -> { if (plan != null && adim > 0) { ana.removeCallbacks(denetle); adim--; teyit = Math.min(teyit, adim); cizim.goster(plan, adim); yaz(); } });
+        secenek(l, "Ayarlar", () -> startActivity(new Intent(this, AnaEkran.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)));
+        secenek(l, "Uygulamayı kapat", this::stopSelf);
+        int en = (int) (220 * yogun), boy = (int) (208 * yogun);
+        WindowManager.LayoutParams p = new WindowManager.LayoutParams(en, WindowManager.LayoutParams.WRAP_CONTENT, WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE | WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH, PixelFormat.TRANSLUCENT);
+        p.gravity = Gravity.TOP | Gravity.LEFT;
+        p.x = Math.max(0, Math.min(W - en, dp.x + dp.width - en)); p.y = Math.max(0, Math.min(H - boy - dp.height, dp.y + dp.height));
+        l.setOnTouchListener((v, e) -> { if (e.getActionMasked() == MotionEvent.ACTION_OUTSIDE) ana.post(this::menuKapat); return false; });
+        menu = l; wm.addView(l, p);
+    }
+
+    private void secenek(android.widget.LinearLayout l, String ad, Runnable is) {
+        TextView t = new TextView(this); t.setText(ad); t.setTextSize(17); t.setTextColor(0xFF2F1C04); t.setGravity(Gravity.CENTER_VERTICAL);
+        t.setPadding((int) (18 * yogun), 0, (int) (18 * yogun), 0); t.setOnClickListener(v -> { menuKapat(); is.run(); });
+        l.addView(t, new android.widget.LinearLayout.LayoutParams(-1, (int) (52 * yogun)));
+    }
+
+    /** Plan yokken (seviye bitti, reklam, geçiş) arada bir ekrana bakar; yeni tahta gelince çözer. */
+    private final Runnable yokla = () -> {
+        if (!etkin || !oto || plan != null || mesgul) return;
+        final int t = tur;
+        if (kareNo == yoklanan) { bekle(); return; } // ekran değişmediyse pil harcama
+        yoklanan = kareNo;
+        arka.post(() -> {
+            boolean v = false;
+            try { int[] px = kare(); if (px != null) { Cozucu.Sonuc s = Cozucu.coz(px, W, H, null); v = tahtaMi(s) && s.oklar.size() >= 4; } } catch (RuntimeException e) { }
+            final boolean var = v; ana.post(() -> { if (t != tur || !etkin || plan != null || mesgul) return; if (var) coz(false); else bekle(); });
+        });
+    };
+    private void bekle() { ana.removeCallbacks(yokla); if (oto) ana.postDelayed(yokla, 2000); }
+    private static boolean tahtaMi(Cozucu.Sonuc s) { return s != null && !s.sira.isEmpty() && s.izgara.guc > 0.8 && s.atlanan <= s.oklar.size(); }
+
     private void yaz() {
-        dugme.setText(etkin ? "GİZLE" : "ÇÖZ"); dugme.setTextSize(etkin ? 13 : 16);
-        GradientDrawable g = new GradientDrawable(); g.setShape(GradientDrawable.OVAL); g.setColor(etkin ? 0xFF2F1C04 : 0xFF0F7FDC);
+        int kalan = plan == null ? 0 : plan.oklar.size() - adim;
+        float o = dp.width / (58 * yogun); // etkinken altta kalan ok sayısı yazar
+        dugme.setText(!etkin ? "ÇÖZ" : plan == null ? "GİZLE" : "GİZLE\n" + kalan); dugme.setTextSize((etkin ? 12 : 16) * o);
+        GradientDrawable g = new GradientDrawable(); g.setShape(GradientDrawable.OVAL); g.setColor(etkin ? 0xFF2F1C04 : renk);
         g.setStroke(4, Color.WHITE); dugme.setBackground(g);
     }
 
     private final class Surukle implements View.OnTouchListener {
         private final int esik; private float bx, by; private int px, py; private boolean suruk, uzun;
-        private final Runnable kapat = () -> { uzun = true; stopSelf(); };
+        private final Runnable kapat = () -> { uzun = true; dugme.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS); menuAc(); };
         Surukle(int e) { esik = e; }
         @Override public boolean onTouch(View v, MotionEvent e) {
             switch (e.getActionMasked()) {
                 case MotionEvent.ACTION_OUTSIDE: // oyuna dokunuldu
-                    if (etkin) dokunuldu();
+                    if (etkin && menu == null) dokunuldu();
                     return false;
                 case MotionEvent.ACTION_DOWN:
-                    bx = e.getRawX(); by = e.getRawY(); px = dp.x; py = dp.y; suruk = uzun = false; ana.postDelayed(kapat, 800); break;
+                    bx = e.getRawX(); by = e.getRawY(); px = dp.x; py = dp.y; suruk = uzun = false; ana.postDelayed(kapat, 500); break;
                 case MotionEvent.ACTION_MOVE:
                     if (!suruk && Math.hypot(e.getRawX() - bx, e.getRawY() - by) > esik) { suruk = true; ana.removeCallbacks(kapat); }
                     if (suruk) { dp.x = px + (int) (e.getRawX() - bx); dp.y = py + (int) (e.getRawY() - by); wm.updateViewLayout(dugme, dp); }
@@ -117,13 +174,14 @@ public class UstServis extends Service {
                 case MotionEvent.ACTION_CANCEL: ana.removeCallbacks(kapat); break;
                 case MotionEvent.ACTION_UP:
                     ana.removeCallbacks(kapat);
-                    if (!suruk && !uzun) { etkin = !etkin; yaz(); if (etkin) coz(true); else { tur++; mesgul = false; birak(); dugme.setVisibility(View.VISIBLE); } }
+                    if (menu != null && !uzun) { menuKapat(); break; }
+                    if (!suruk && !uzun) { etkin = !etkin; yaz(); if (etkin) coz(true); else { tur++; mesgul = false; birak(); dugme.setVisibility(View.VISIBLE); yaz(); } }
             }
             return true;
         }
     }
 
-    private void birak() { plan = null; tekrar = false; ana.removeCallbacks(denetle); ana.removeCallbacks(tazele); cizim.goster(null, 0); }
+    private void birak() { plan = null; tekrar = false; ana.removeCallbacks(denetle); ana.removeCallbacks(tazele); ana.removeCallbacks(yokla); cizim.goster(null, 0); }
 
     private final Runnable tazele = () -> { if (etkin) coz(false); };
 
@@ -136,7 +194,7 @@ public class UstServis extends Service {
         if (mesgul) { tekrar = true; return; }
         if (plan == null) { ana.removeCallbacks(tazele); ana.postDelayed(tazele, 500); return; }
         if (adim < plan.sira.size()) { adim++; bozuk = 0; }
-        cizim.goster(plan, adim);
+        cizim.goster(plan, adim); yaz();
         ana.removeCallbacks(denetle); ana.postDelayed(denetle, 150);
     }
 
@@ -152,7 +210,12 @@ public class UstServis extends Service {
         if (s >= 0) teyit = s;
         if (teyit == a && s >= 0) { if (a == p.sira.size()) { ana.removeCallbacks(tazele); ana.postDelayed(tazele, 300); } return; }
         // Tahta kaydı ya da ok çıkmadı: baştan oku
-        if (bozuk >= 3 || gecen > 1300) coz(false); else ana.postDelayed(denetle, 100);
+        if (bozuk >= 3 || gecen > 1300) {
+            if (titre && s >= 0) { // tahta yerinde ama ok çıkmadı: büyük olasılıkla başka yere dokunuldu
+                Vibrator v = getSystemService(Vibrator.class); if (v != null) v.vibrate(VibrationEffect.createOneShot(60, VibrationEffect.DEFAULT_AMPLITUDE));
+            }
+            coz(false);
+        } else ana.postDelayed(denetle, 100);
     }
 
     /**
@@ -216,11 +279,12 @@ public class UstServis extends Service {
     private void bitti(int t, boolean elle, Cozucu.Sonuc s, String hata) {
         if (t != tur || !acik) return;
         mesgul = false; dugme.setVisibility(View.VISIBLE);
-        boolean var = s != null && !s.sira.isEmpty() && s.izgara.guc > 0.8;
+        boolean var = tahtaMi(s);
         if (var) { izgara = s.izgara; plan = s; adim = teyit = bozuk = 0; cizim.goster(s, 0); }
+        if (elle && !var) etkin = false;
+        yaz(); if (etkin && !var) bekle();
         if (tekrar) { tekrar = false; ana.postDelayed(tazele, 300); }
         if (elle && !var) {
-            etkin = false; yaz();
             Toast.makeText(this, hata != null ? "Okunamadı: " + hata : s == null ? "Ekran görüntüsü alınamadı, tekrar dene" : "Bu ekranda çıkabilecek ok bulamadım", Toast.LENGTH_LONG).show();
         } else if (elle && s.sira.size() < s.oklar.size())
             Toast.makeText(this, (s.oklar.size() - s.sira.size()) + " ok çözülemedi. Tahtanın tamamı ekranda mı?", Toast.LENGTH_LONG).show();
@@ -241,6 +305,8 @@ public class UstServis extends Service {
     }
 
     @Override public void onDestroy() {
+        if (dinle != null) Ayar.depo(this).unregisterOnSharedPreferenceChangeListener(dinle);
+        if (menu != null) menuKapat();
         acik = false; tur++; ana.removeCallbacksAndMessages(null);
         if (dugme != null) { wm.removeView(dugme); wm.removeView(cizim); }
         if (ekran != null) ekran.release();
@@ -263,7 +329,7 @@ public class UstServis extends Service {
             boolean[] o = new boolean[512 * 512]; if (s == null) return o;
             for (int[] q : iz) isaret(o, q, 0);
             for (int[] q : s.oklar.get(s.sira.get(bas)).yol) isaret(o, q, 0);
-            for (int i = bas; i < Math.min(bas + DOLU, s.sira.size()); i++) isaret(o, s.oklar.get(s.sira.get(i)).yol[0], i == bas ? 1 : 0);
+            for (int i = bas; i < Math.min(bas + hamle, s.sira.size()); i++) isaret(o, s.oklar.get(s.sira.get(i)).yol[0], i == bas ? 1 : 0);
             return o;
         }
         private void isaret(boolean[] o, int[] q, int g) {
@@ -275,12 +341,12 @@ public class UstServis extends Service {
         @Override protected void onDraw(Canvas c) {
             if (s == null) return;
             getLocationOnScreen(yer); c.translate(-yer[0], -yer[1]);
-            float p = (float) s.izgara.p; int n = Math.min(DOLU, s.sira.size() - bas);
+            float p = (float) s.izgara.p; int n = Math.min(hamle, s.sira.size() - bas);
             for (int i = n - 1; i >= 0; i--) {
                 Cozucu.Ok o = s.oklar.get(s.sira.get(bas + i)); int[] b = o.bas(), d = o.yon();
                 k.setStyle(Paint.Style.STROKE); k.setStrokeJoin(Paint.Join.ROUND); k.setStrokeCap(Paint.Cap.ROUND);
                 if (i == 0) {
-                    k.setColor(0xFF0F7FDC); k.setStrokeWidth(p * 0.16f); k.setPathEffect(new DashPathEffect(new float[]{p * 0.3f, p * 0.45f}, 0));
+                    k.setColor(renk); k.setStrokeWidth(p * 0.16f); k.setPathEffect(new DashPathEffect(new float[]{p * 0.3f, p * 0.45f}, 0));
                     Path cik = new Path(); cik.moveTo(X(b[1]), Y(b[0]));
                     for (int[] q : iz) cik.lineTo(X(q[1]), Y(q[0])); // borudan geçiyorsa borunun içinden
                     k.setStrokeWidth(p * 0.2f); c.drawPath(cik, k); k.setPathEffect(null);
@@ -292,9 +358,9 @@ public class UstServis extends Service {
                     u.lineTo(x - d[1] * p * .15f - d[0] * p * .5f, yy - d[0] * p * .15f - d[1] * p * .5f); c.drawPath(u, k);
                 }
                 float x = X(o.yol[0][1]), y = Y(o.yol[0][0]), q = Math.max(p * 0.5f, W * (i == 0 ? 0.024f : 0.018f));
-                k.setStyle(Paint.Style.FILL); k.setColor(i == 0 ? 0xFF0F7FDC : 0xFFFFD23F); c.drawCircle(x, y, q, k);
+                k.setStyle(Paint.Style.FILL); k.setColor(i == 0 ? renk : 0xFFFFD23F); c.drawCircle(x, y, q, k);
                 k.setColor(i == 0 ? Color.WHITE : 0xFF2F1C04); k.setTextAlign(Paint.Align.CENTER); k.setTypeface(Typeface.DEFAULT_BOLD);
-                k.setTextSize(q * 1.4f); c.drawText(String.valueOf(i + 1), x, y + q * 0.5f, k);
+                k.setTextSize(q * (i < 9 ? 1.4f : i < 99 ? 1.2f : 0.95f)); c.drawText(String.valueOf(i + 1), x, y + q * 0.5f, k);
             }
         }
     }
