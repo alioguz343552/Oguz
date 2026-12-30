@@ -9,7 +9,7 @@ class Settings(context: Context) {
         prefs.edit().remove("api_key").apply() // 1.0 sürümünden kalan, artık kullanılmayan anahtar
         // Bir kez doldurulur; kullanıcı değiştirir veya silerse geri gelmez.
         if (!prefs.getBoolean("notes_filled", false)) {
-            if (notes.isBlank()) notes = DEFAULT_NOTES
+            if (prefs.getString("notes", "").isNullOrBlank()) prefs.edit().putString("notes", DEFAULT_NOTES).apply()
             prefs.edit().putBoolean("notes_filled", true).apply()
         }
     }
