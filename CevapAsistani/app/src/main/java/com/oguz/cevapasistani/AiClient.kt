@@ -36,7 +36,11 @@ class AiClient(
 
     /** Anahtarı girilmemiş hizmete hiçbir şey gönderilmez. */
     private val providers = listOf(
-        Provider(GEMINI, geminiKey, geminiUrl, listOf("gemini-3.6-flash", "gemini-flash-latest")),
+        Provider(
+            GEMINI, geminiKey, geminiUrl,
+            // Yoğunluk (503) model başınadır. Lite modeller daha hafiftir ama Groq'takilerden önce denenir.
+            listOf("gemini-3.6-flash", "gemini-flash-latest", "gemini-3.5-flash-lite", "gemini-flash-lite-latest"),
+        ),
         Provider(GROQ, groqKey, groqUrl, listOf("openai/gpt-oss-120b", "qwen/qwen3.8-27b", "openai/gpt-oss-20b")),
     ).filter { it.key.isNotEmpty() }
 
@@ -76,8 +80,8 @@ class AiClient(
                 } catch (e: HttpError) {
                     if (failure.isEmpty()) failure = describe(provider, e)
                     if (e.isBadKey) break
-                    if (e.code == 429) cooldowns.add(model, 60_000, describe(provider, e))
-                    if (e.code == 404 || e.code >= 500) cooldowns.add(model, 5 * 60_000, describe(provider, e))
+                    if (e.code == 429 || e.code >= 500) cooldowns.add(model, 60_000, describe(provider, e))
+                    if (e.code == 404) cooldowns.add(model, 60 * 60_000, describe(provider, e))
                     // Diğerleri modele özgü olabilir: sınırlar model başınadır, model kaldırılmış olabilir.
                 } catch (e: SocketTimeoutException) {
                     if (failure.isEmpty()) failure = "${provider.name} çok yavaş kaldı."
@@ -144,6 +148,7 @@ class AiClient(
     private fun describe(provider: Provider, e: HttpError): String = when {
         e.isBadKey -> "${provider.name} anahtarı geçersiz, uygulamadan kontrol et."
         e.code == 429 -> "${provider.name} ücretsiz sınırı şimdilik doldu."
+        e.code == 503 -> "${provider.name} şu an yoğun, birazdan tekrar dene."
         e.code in 500..599 -> "${provider.name} şu an çalışmıyor (${e.code})."
         else -> "${provider.name} isteği reddetti (${e.code}). ${detail(e.body)}".trim()
     }

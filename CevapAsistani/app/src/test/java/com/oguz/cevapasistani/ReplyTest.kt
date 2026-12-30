@@ -176,6 +176,16 @@ class ReplyTest {
         assertEquals(listOf("gemini-3.6-flash", "gemini-flash-latest", "gemini-flash-latest"), models)
     }
 
+    @Test fun `butun gemini modelleri mesgulse groq cevaplar`() {
+        val ok = response("""{"anlam":"x","replies":["Olur","Peki"]}""")
+        val busy = 503 to "{}"
+        val models = withServer(busy, busy, busy, busy, 200 to ok, gemini = true) {
+            assertTrue("Gemini şu an yoğun" in it.suggest(chat, "", emptyList()).note)
+        }
+        assertEquals("openai/gpt-oss-120b", models.last())
+        assertEquals(5, models.distinct().size)
+    }
+
     @Test fun `gemini dusunme duzeyini kabul etmezse onsuz denenir`() {
         val ok = response("""{"anlam":"x","replies":["Olur","Peki"]}""")
         val models = withServer(400 to "{}", 200 to ok, gemini = true) { it.suggest(chat, "", emptyList()) }
