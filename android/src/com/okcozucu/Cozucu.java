@@ -10,14 +10,22 @@ public final class Cozucu {
         public int[] bas() { return yol[yol.length - 1]; }
         public int[] yon() { int[] a = yol[yol.length - 2], b = bas(); return new int[]{b[0] - a[0], b[1] - a[1]}; }
     }
+    /** Yeşil boru. Sayılı ağızdan giren ok öbür uçtan çıkar; sayı kadar ok geçince boru kalkar. */
+    public static final class Boru {
+        public int[][] yol; // sayılı ağızdan çıkışa {satır, sütun}
+        public int sayi = 1;
+        public boolean okundu; // sayı güvenle okundu mu
+    }
     public static final class Sonuc {
+        public List<Boru> borular = new ArrayList<>();
         public List<Ok> oklar = new ArrayList<>();
         public List<Integer> sira = new ArrayList<>();
         public Izgara izgara;
         public int atlanan;
     }
 
-    private final byte[] m;
+    private final byte[] m, yesil;
+    private final int[] px;
     private final int W, H, y0, y1;
     private double[] hx, hy;
     private Izgara g;
@@ -27,7 +35,13 @@ public final class Cozucu {
         boolean tel = (double) H / W > 1.6;
         y0 = tel ? (int) Math.round(H * 0.16) : 0;
         y1 = tel ? (int) Math.round(H * 0.95) : H;
+        this.px = px;
         m = maskele(px);
+        yesil = new byte[W * H];
+        for (int y = y0; y < y1; y++) for (int x = 0; x < W; x++) if (yesilMi(px[y * W + x])) yesil[y * W + x] = 1;
+        // Boru pikselleri (iki piksellik kenarıyla) ok çizgisi sayılmasın
+        for (int y = y0 + 2; y < y1 - 2; y++) for (int x = 2; x < W - 2; x++) if (yesil[y * W + x] != 0)
+            for (int j = -2; j <= 2; j++) for (int i = -2; i <= 2; i++) m[(y + j) * W + x + i] = 0;
     }
 
     /** px: ARGB pikseller. onceki: az ok kaldığında kullanılacak son ızgara (null olabilir). */
@@ -40,8 +54,13 @@ public final class Cozucu {
             Sonuc t = c.oku(e);
             if (e.guc > 0.85 && t.oklar.size() >= s.oklar.size() && t.atlanan <= s.atlanan) s = t;
         }
-        s.sira = sirala(s.oklar, new int[]{0, 0});
+        s.sira = sirala(s.oklar, s.borular);
         return s;
+    }
+
+    private static boolean yesilMi(int q) {
+        int r = q >> 16 & 255, g = q >> 8 & 255, b = q & 255;
+        return g > 70 && g > r + 20 && g > b + 15;
     }
 
     private byte[] maskele(int[] d) {
@@ -168,33 +187,183 @@ public final class Cozucu {
             }
             Ok o = new Ok(); o.yol = yol.toArray(new int[0][]); s.oklar.add(o);
         }
+        s.borular = borulariOku();
         return s;
     }
 
-    /** Önü boş olanı çıkar, tekrarla. Çözüm varsa hep bulur; yakın oklar art arda gelir. */
-    static List<Integer> sirala(List<Ok> oklar, int[] son) {
-        Map<Long, Integer> yer = new HashMap<>(); int R = 0, C = 0, n = oklar.size();
-        for (int i = 0; i < n; i++) for (int[] p : oklar.get(i).yol) {
-            yer.put((long) p[0] << 32 | p[1], i); R = Math.max(R, p[0]); C = Math.max(C, p[1]);
-        }
-        List<Set<Integer>> on = new ArrayList<>();
-        for (Ok o : oklar) {
-            Set<Integer> s = new HashSet<>(); int[] d = o.yon(), b = o.bas();
-            for (int r = b[0] + d[0], c = b[1] + d[1]; r >= 0 && c >= 0 && r <= R && c <= C; r += d[0], c += d[1]) {
-                Integer k = yer.get((long) r << 32 | c); if (k != null) s.add(k);
+    private int yes(double dx, double dy) {
+        int x = (int) Math.floor(dx + 0.5), y = (int) Math.floor(dy + 0.5);
+        return x >= 0 && y >= y0 && x < W && y < y1 ? yesil[y * W + x] : 0;
+    }
+
+    /** İki nokta arasında kalın yeşil gövde var mı? */
+    private boolean boruBagli(int r, int c, int dr, int dc) {
+        for (double t = 0.35; t < 0.7; t += 0.1) {
+            int n = 0;
+            for (int a = -5; a <= 5; a++) {
+                double k = a * 0.05;
+                n += yes(g.x + (c + dc * t + dr * k) * g.p, g.y + (r + dr * t + dc * k) * g.p);
             }
-            on.add(s);
+            if (n < 9) return false;
         }
-        List<Integer> sira = new ArrayList<>(); Set<Integer> cik = new HashSet<>();
+        return true;
+    }
+
+    /** Sayının yazdığı koyu yeşil daire */
+    private boolean agizMi(int r, int c) {
+        int n = 0, koyu = 0, q = (int) Math.round(g.p * 0.25);
+        int cx = (int) Math.round(g.x + c * g.p), cy = (int) Math.round(g.y + r * g.p);
+        for (int y = cy - q; y <= cy + q; y++) for (int x = cx - q; x <= cx + q; x++) {
+            if (x < 0 || y < 0 || x >= W || y >= H || (x - cx) * (x - cx) + (y - cy) * (y - cy) > q * q) continue;
+            int k = px[y * W + x]; n++; if (yesilMi(k) && (k >> 8 & 255) < 115 && (k >> 16 & 255) < 70) koyu++;
+        }
+        return n > 0 && koyu > n * 0.3;
+    }
+
+    private List<Boru> borulariOku() {
+        int C = (int) Math.ceil(W / g.p) + 1, R = (int) Math.ceil(H / g.p) + 1;
+        int[][] yon = {{0, 1}, {1, 0}, {0, -1}, {-1, 0}};
+        boolean[][][] b = new boolean[R][C][4];
+        for (int r = 0; r < R; r++) for (int c = 0; c < C; c++) for (int k = 0; k < 2; k++) {
+            int e = r + yon[k][0], f = c + yon[k][1];
+            if (e < R && f < C && boruBagli(r, c, yon[k][0], yon[k][1])) b[r][c][k] = b[e][f][k + 2] = true;
+        }
+        List<Boru> l = new ArrayList<>();
+        for (int r = 0; r < R; r++) for (int c = 0; c < C; c++) {
+            int say = 0, k = 0;
+            for (int i = 0; i < 4; i++) if (b[r][c][i]) { say++; k = i; }
+            if (say != 1 || !agizMi(r, c)) continue;
+            List<int[]> yol = new ArrayList<>(); int e = r, f = c; yol.add(new int[]{e, f});
+            while (yol.size() < 500) {
+                e += yon[k][0]; f += yon[k][1]; yol.add(new int[]{e, f});
+                if (b[e][f][k]) continue; // borular üst üste geçerse düz git
+                int sol = (k + 3) % 4, sag = (k + 1) % 4;
+                if (b[e][f][sol] == b[e][f][sag]) break;
+                k = b[e][f][sol] ? sol : sag;
+            }
+            Boru x = new Boru(); x.yol = yol.toArray(new int[0][]);
+            int s = sayiOku(r, c); x.okundu = s > 0; x.sayi = Math.max(1, s); l.add(x);
+        }
+        return l;
+    }
+
+    // 0-9 rakamlarının 8x12 örnekleri
+    private static final String[] RAKAM = {
+        "016996100899998049811893793004979910019899000099990000999910019879300497498118930899997000699600",
+        "002799993799999999958999840079990000799900007999000079990000799900007999000079990000799900007999",
+        "027997202999999289600796882004980000059600002992000199500029960002996000299700008999999999999999",
+        "027997102999999169600795331005960000189300199940001789820000069844000399896007983999999303799720",
+        "000199700006997000199970006959700297297007922970297029707930297099999999888889980000297000002970",
+        "299999933999999349500000594000006957972079989992243007970000029944000299895007973999999102799710",
+        "005997200799999239921696694000338925873099799992998106979940019979400199498006970899999200699720",
+        "999999999999999900000797000019930000698000019930000598000009930000598000009930000598000009940000",
+        "016886101999999159700795694005953970189204999940189889817950059799200299895005983998899303799730",
+        "027996102999998079600894991004979910049979601899299997990378529833100496696129931999997002799500"};
+
+    /** Ağızdaki beyaz sayıyı örneklerle karşılaştırır; okunamazsa 0 */
+    private int sayiOku(int r, int c) {
+        int cx = (int) Math.round(g.x + c * g.p), cy = (int) Math.round(g.y + r * g.p), q = (int) (g.p * 0.3), n = 2 * q + 1;
+        double[][] v = new double[n][n]; boolean[] sut = new boolean[n + 1];
+        for (int y = 0; y < n; y++) for (int x = 0; x < n; x++) {
+            int X = cx - q + x, Y = cy - q + y; if (X < 0 || Y < 0 || X >= W || Y >= H) continue;
+            if ((x - q) * (x - q) + (y - q) * (y - q) > q * q) continue;
+            v[y][x] = Math.max(0, Math.min(1, ((px[Y * W + X] >> 16 & 255) - 60) / 170.0));
+            if (v[y][x] > 0.4) sut[x] = true;
+        }
+        int sayi = 0;
+        for (int x = 0, bas = -1; x <= n; x++) {
+            if (sut[x] && bas < 0) bas = x;
+            if (sut[x] || bas < 0) continue;
+            int ust = n, alt = -1;
+            for (int y = 0; y < n; y++) for (int i = bas; i < x; i++) if (v[y][i] > 0.4) { ust = Math.min(ust, y); alt = y; }
+            double w = x - bas, h = alt - ust + 1; int iyi = 1; double enAz = 1e9;
+            if (h < g.p * 0.2) { bas = -1; continue; }
+            if (w / h > 0.56) for (int k = 0; k < 10; k++) { // dar olan her zaman 1'dir
+                double fark = 0;
+                for (int a = 0; a < 96; a++) {
+                    double sx = bas + (a % 8 + 0.5) * w / 8 - 0.5, sy = ust + (a / 8 + 0.5) * h / 12 - 0.5;
+                    int ix = Math.max(0, Math.min(n - 2, (int) Math.floor(sx))), iy = Math.max(0, Math.min(n - 2, (int) Math.floor(sy)));
+                    double fx = Math.max(0, sx - ix), fy = Math.max(0, sy - iy);
+                    double o = (v[iy][ix] * (1 - fx) + v[iy][ix + 1] * fx) * (1 - fy) + (v[iy + 1][ix] * (1 - fx) + v[iy + 1][ix + 1] * fx) * fy;
+                    double z = o - (RAKAM[k].charAt(a) - '0') / 9.0; fark += z * z;
+                }
+                if (fark < enAz) { enAz = fark; iyi = k; }
+            }
+            sayi = sayi * 10 + iyi; bas = -1;
+        }
+        return sayi;
+    }
+
+    /** Tahtanın o anki durumu: çıkan oklar ve boruların kalan sayıları */
+    private static final class Tahta {
+        final List<Ok> oklar; final List<Boru> borular; final Map<Long, Integer> yer = new HashMap<>();
+        final Map<Long, List<Integer>> govde = new HashMap<>(); final int[] kalan; final boolean[] cikti; int R, C;
+        static long no(int r, int c) { return (long) r << 32 | c; }
+        Tahta(List<Ok> o, List<Boru> b) {
+            oklar = o; borular = b; kalan = new int[b.size()]; cikti = new boolean[o.size()];
+            for (int i = 0; i < o.size(); i++) for (int[] p : o.get(i).yol) { yer.put(no(p[0], p[1]), i); sinir(p); }
+            for (int i = 0; i < b.size(); i++) { kalan[i] = b.get(i).sayi;
+                for (int[] p : b.get(i).yol) { govde.computeIfAbsent(no(p[0], p[1]), k -> new ArrayList<>()).add(i); sinir(p); } }
+        }
+        private void sinir(int[] p) { R = Math.max(R, p[0]); C = Math.max(C, p[1]); }
+        /** null = yol kapalı, yoksa geçtiği borular. iz verilirse geçilen noktalar eklenir. */
+        List<Integer> yolu(int i, List<int[]> iz) {
+            int[] d = oklar.get(i).yon(), b = oklar.get(i).bas(); int r = b[0] + d[0], c = b[1] + d[1];
+            List<Integer> gecti = new ArrayList<>();
+            while (r >= 0 && c >= 0 && r <= R && c <= C) {
+                Integer k = yer.get(no(r, c)); if (k != null && k != i && !cikti[k]) return null;
+                List<Integer> g = govde.get(no(r, c)); int giren = -1; boolean engel = false;
+                if (g != null) for (int x : g) if (kalan[x] > 0) {
+                    int[][] y = borular.get(x).yol;
+                    if (y[0][0] == r && y[0][1] == c && y[1][0] - r == d[0] && y[1][1] - c == d[1] && !gecti.contains(x)) giren = x;
+                    else engel = true;
+                }
+                if (engel) return null;
+                if (iz != null) iz.add(new int[]{r, c});
+                if (giren >= 0) {
+                    gecti.add(giren); int[][] y = borular.get(giren).yol; if (iz != null) iz.addAll(Arrays.asList(y)); int[] s = y[y.length - 1], o = y[y.length - 2];
+                    d = new int[]{s[0] - o[0], s[1] - o[1]}; r = s[0]; c = s[1];
+                }
+                r += d[0]; c += d[1];
+            }
+            if (iz != null) iz.add(new int[]{r + d[0] * 60, c + d[1] * 60});
+            return gecti;
+        }
+        void cikar(int i, List<Integer> gecti) { cikti[i] = true; for (int x : gecti) kalan[x]--; }
+    }
+
+    /** Okun başından ekranın dışına kadar izleyeceği yol */
+    static List<int[]> cikisYolu(Sonuc s, int i) {
+        List<int[]> iz = new ArrayList<>(); iz.add(s.oklar.get(i).bas());
+        new Tahta(s.oklar, s.borular).yolu(i, iz); return iz;
+    }
+
+    /**
+     * Önü boş olanı çıkar, tekrarla; yakın oklar art arda gelir. Borular yüzünden sıra önemli
+     * olabilir: takılırsa başka sıralar dener, en çok ok çıkaranı döndürür.
+     */
+    static List<Integer> sirala(List<Ok> oklar, List<Boru> borular) {
+        List<Integer> iyi = dene(oklar, borular, null);
+        Random z = new Random(1); long son = System.nanoTime() + 700_000_000L;
+        for (int k = 0; k < 200 && !borular.isEmpty() && iyi.size() < oklar.size() && System.nanoTime() < son; k++) {
+            List<Integer> l = dene(oklar, borular, z); if (l.size() > iyi.size()) iyi = l;
+        }
+        return iyi;
+    }
+
+    private static List<Integer> dene(List<Ok> oklar, List<Boru> borular, Random z) {
+        Tahta t = new Tahta(oklar, borular); List<Integer> sira = new ArrayList<>(); int[] son = {0, 0};
         for (;;) {
-            int iyi = -1, u = Integer.MAX_VALUE;
-            for (int i = 0; i < n; i++) {
-                if (cik.contains(i) || !cik.containsAll(on.get(i))) continue;
-                int[] b = oklar.get(i).bas(); int k = Math.abs(b[0] - son[0]) + Math.abs(b[1] - son[1]);
-                if (k < u) { u = k; iyi = i; }
+            int iyi = -1, u = Integer.MAX_VALUE; List<Integer> yol = null;
+            for (int i = 0; i < oklar.size(); i++) {
+                if (t.cikti[i]) continue;
+                int[] b = oklar.get(i).bas();
+                int k = z != null ? z.nextInt(1 << 20) : Math.abs(b[0] - son[0]) + Math.abs(b[1] - son[1]);
+                if (k >= u) continue;
+                List<Integer> y = t.yolu(i, null); if (y != null) { u = k; iyi = i; yol = y; }
             }
             if (iyi < 0) return sira;
-            cik.add(iyi); sira.add(iyi); son = oklar.get(iyi).bas();
+            t.cikar(iyi, yol); sira.add(iyi); son = oklar.get(iyi).bas();
         }
     }
 }

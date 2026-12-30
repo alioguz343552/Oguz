@@ -13,3 +13,5 @@ Oyunun ekran görüntüsündeki okları okur ve hangi sırayla çıkacaklarını
 Oyunun üstünde duran sürüm. ÇÖZ düğmesine dokununca ekranı okur, sıradaki 10 hamleyi oyunun üstüne çizer. Oyuna her dokunuştan sonra kendini tazeler. Oyuna kendisi dokunmaz; internet izni yoktur.
 
 Derleme: `ANDROID_HOME=/yol/sdk android/derle.sh` (platform 34, build-tools 35). Çıktı: `android/cikti/ok-cozucu.apk`. İmza anahtarı `~/.ok-cozucu.keystore` dosyasında üretilir; güncellemenin eski sürümün üstüne kurulması için aynı anahtar gerekir.
+
+Yeşil borular (yalnızca Android sürümü): sayılı ağızdan giren ok öbür uçtan çıkar; sayı kadar ok geçince boru kalkar. O zamana kadar gövdesi diğer okları engeller. Kural Seviye 60 görüntüsünden çıkarıldı.

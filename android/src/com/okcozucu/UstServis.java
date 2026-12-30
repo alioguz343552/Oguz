@@ -134,7 +134,7 @@ public class UstServis extends Service {
         if (t != tur) return;
         int[] px = null; Cozucu.Sonuc s = null; String hata = null;
         try { px = kare(); } catch (RuntimeException e) { hata = String.valueOf(e); }
-        if (kac < 12 && !ayni(px, onceki)) { final int[] p = px; arka.postDelayed(() -> dene(t, elle, kac + 1, p), 130); return; }
+        if (kac < 25 && !ayni(px, onceki)) { final int[] p = px; arka.postDelayed(() -> dene(t, elle, kac + 1, p), 130); return; }
         ana.post(() -> { if (acik && t == tur) dugme.setVisibility(View.VISIBLE); });
         try { if (px != null) s = Cozucu.coz(px, W, H, izgara); } catch (RuntimeException e) { hata = String.valueOf(e); }
         final Cozucu.Sonuc r = s; final String h = hata;
@@ -159,6 +159,7 @@ public class UstServis extends Service {
             Toast.makeText(this, hata != null ? "Okunamadı: " + hata : s == null ? "Ekran görüntüsü alınamadı, tekrar dene" : "Bu ekranda çıkabilecek ok bulamadım", Toast.LENGTH_LONG).show();
         } else if (elle && s.sira.size() < s.oklar.size())
             Toast.makeText(this, (s.oklar.size() - s.sira.size()) + " ok çözülemedi. Tahtanın tamamı ekranda mı?", Toast.LENGTH_LONG).show();
+        if (elle && var) for (Cozucu.Boru b : s.borular) if (!b.okundu) { Toast.makeText(this, "Bir borunun sayısını okuyamadım, 1 saydım", Toast.LENGTH_LONG).show(); break; }
     }
 
     private int[] kare() {
@@ -185,7 +186,8 @@ public class UstServis extends Service {
     private final class Cizim extends View {
         private Cozucu.Sonuc s; private final Paint k = new Paint(Paint.ANTI_ALIAS_FLAG); private final int[] yer = new int[2];
         Cizim() { super(UstServis.this); }
-        void goster(Cozucu.Sonuc y) { s = y; invalidate(); }
+        private java.util.List<int[]> iz;
+        void goster(Cozucu.Sonuc y) { s = y; if (y != null) iz = Cozucu.cikisYolu(y, y.sira.get(0)); invalidate(); }
         private float X(double c) { return (float) (s.izgara.x + c * s.izgara.p); }
         private float Y(double r) { return (float) (s.izgara.y + r * s.izgara.p); }
 
@@ -198,7 +200,9 @@ public class UstServis extends Service {
                 k.setStyle(Paint.Style.STROKE); k.setStrokeJoin(Paint.Join.ROUND); k.setStrokeCap(Paint.Cap.ROUND);
                 if (i == 0) {
                     k.setColor(0xFF0F7FDC); k.setStrokeWidth(p * 0.16f); k.setPathEffect(new DashPathEffect(new float[]{p * 0.3f, p * 0.45f}, 0));
-                    c.drawLine(X(b[1]), Y(b[0]), X(b[1] + d[1] * 200), Y(b[0] + d[0] * 200), k); k.setPathEffect(null);
+                    Path cik = new Path(); cik.moveTo(X(b[1]), Y(b[0]));
+                    for (int[] q : iz) cik.lineTo(X(q[1]), Y(q[0])); // borudan geçiyorsa borunun içinden
+                    k.setStrokeWidth(p * 0.2f); c.drawPath(cik, k); k.setPathEffect(null);
                     k.setStrokeWidth(p * 0.42f);
                     Path y = new Path(); y.moveTo(X(o.yol[0][1]), Y(o.yol[0][0])); for (int[] q : o.yol) y.lineTo(X(q[1]), Y(q[0])); c.drawPath(y, k);
                     k.setStyle(Paint.Style.FILL); float x = X(b[1]), yy = Y(b[0]);
