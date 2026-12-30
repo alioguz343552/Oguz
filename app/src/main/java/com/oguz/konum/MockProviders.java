@@ -1,9 +1,9 @@
 package com.oguz.konum;
 
 import android.content.Context;
-import android.location.Criteria;
 import android.location.Location;
 import android.location.LocationManager;
+import android.location.provider.ProviderProperties;
 import android.os.Build;
 import android.os.SystemClock;
 
@@ -33,12 +33,12 @@ final class MockProviders {
         if (active.contains(provider)) return;
         try {
             manager.addTestProvider(provider, false, false, false, false, true, true, true,
-                    Criteria.POWER_LOW, Criteria.ACCURACY_FINE);
+                    ProviderProperties.POWER_USAGE_LOW, ProviderProperties.ACCURACY_FINE);
         } catch (IllegalArgumentException alreadyRegistered) {
             // Older Android versions refuse a second registration left by a killed process.
             manager.removeTestProvider(provider);
             manager.addTestProvider(provider, false, false, false, false, true, true, true,
-                    Criteria.POWER_LOW, Criteria.ACCURACY_FINE);
+                    ProviderProperties.POWER_USAGE_LOW, ProviderProperties.ACCURACY_FINE);
         }
         active.add(provider);
         manager.setTestProviderEnabled(provider, true);
