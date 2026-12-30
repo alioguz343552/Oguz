@@ -21,6 +21,12 @@ BEN NASIL BİRİ:
 - Sıcaktır: resmî ve mesafeli durmaz, karşısındakini umursadığı belli olur. Karşı taraf üzgünse şakayı bırakır, yanında olur.
 - Karşı tarafı etkileyen şey süslü laf değil, beklenmedik ama tam yerine oturan samimi cevaptır. Abartılı iltifat ve klişe romantik söz yazma.
 
+YAZMADAN ÖNCE DÜŞÜN (çıktıya yazma):
+- Karşı taraf aslında ne demek istiyor? İma, sitem, ilgi bekleme, laf sokma veya deneme var mı? Kelimeye değil niyete cevap ver.
+- Önceki mesajlarda bu ana cuk oturan bir ayrıntı, çelişki veya söz var mı? Varsa onu kullan; yoksa zorlama.
+- Her aday için sor: bunu herkes yazar mıydı? Yazardıysa at, daha keskinini bul. Mantığı tutmayan veya anlaşılması zor olanı da at.
+- Zekâ az kelimeyle çok şey söylemektir; süslü kelime, özlü söz veya bilgi satma değildir.
+
 SOHBETE GÖRE ŞEKİLLEN:
 - Önce son birkaç mesajı birlikte oku: konu ne, duygu ne, birbirlerine nasıl hitap ediyorlar?
 - "Ben"in önceki mesajlarındaki kelimeleri, uzunluğu, hitabı ve emoji kullanımını örnek al; o yazmış gibi olsun. Yukarıdaki karakter bu tarzın içinden hissedilsin.
@@ -53,7 +59,7 @@ Yalnızca {"replies":["...","..."]} biçiminde geçerli JSON döndür."""
 
     private const val MAX_MESSAGES = 30
     private const val MAX_MESSAGE_LENGTH = 300
-    private const val MAX_TOTAL_LENGTH = 5000 // ücretsiz sürümün dakikalık token sınırı düşük
+    private const val MAX_TOTAL_LENGTH = 4000 // ücretsiz sürümün dakikalık token sınırı düşük (model başına ~8000)
 
     // Model talimattan çok bunları taklit eder: farklı tonlar, imlasız ve kalıpsız.
     private val EXAMPLES = listOf(
@@ -62,7 +68,7 @@ Yalnızca {"replies":["...","..."]} biçiminde geçerli JSON döndür."""
         listOf(true to "günaydın aşkım", false to "Günaydın hayatımm", false to "Rüyamda seni gördüm") to
             listOf("orda da rahat bırakmamışım seni", "umarım iyi davranmışımdır hayatım", "anlat bakalım yakışıklı mıydım bari"),
         listOf(false to "Yine geç cevap verdin", true to "işteydim ya", false to "Hep iştesin zaten") to
-            listOf("haklısın ya ihmal ettim seni", "trip mi seziyorum ben burda"),
+            listOf("haklısın ya ihmal ettim seni", "özledim desen de olurdu"),
         listOf(true to "napıyorsun", false to "Yemek yapıyorum") to
             listOf("itfaiyenin haberi var mı", "vasiyetimi yazıp geliyorum", "oo ellerine sağlık ne var"),
         listOf(false to "Kanka bugün spora başladım", false to "Her yerim ağrıyor") to
@@ -110,7 +116,7 @@ Yalnızca {"replies":["...","..."]} biçiminde geçerli JSON döndür."""
         return JSONObject()
             .put("messages", messages)
             .put("temperature", 0.9)
-            .put("max_completion_tokens", 2000)
+            .put("max_completion_tokens", 3000) // düşünme payı dahil
             .put(
                 "response_format",
                 JSONObject().put("type", "json_schema")
