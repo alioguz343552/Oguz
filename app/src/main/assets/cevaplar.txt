@@ -1,0 +1,968 @@
+# Cevap bankası
+# @ karşı tarafın yazabileceği mesajlar ( | ile ayrılır)
+# = genel mesaj türü (tam eşleşme bulunamayınca kullanılır, türler Motor.kt içinde)
+# h Hazır Cevap   f Flört   e Espri   k Kaliteli   s Kurtarıcı
+
+# ---------- SELAM / GÜNLÜK ----------
+@ selam | merhaba | hey | selamlar | sa | selamün aleyküm
+h Selam, günün en iyi kararını verdin. | Selam, sıra sana gelmişti.
+f Selam, bugün güzel geçeceği belliydi. | Selam, ben de tam seni düşünmek için bahane arıyordum.
+e Selam, müşteri hizmetleri. Şikâyetiniz neydi? | Selam, sizi sıradaki temsilciye bağlıyorum: ben.
+k Selam, nasılsın? | Merhaba, seni görmek güzel.
+@ ne haber | naber | ne var ne yok | nasıl gidiyor | hayat nasıl
+h Haberler bende, reklamlardan sonra. | İyiydi, şimdi daha ilginç oldu.
+f Sen yazana kadar sıradandı. | İyi, ama yanımda olsan manşet olurdu.
+e Son dakika: Hâlâ harikayım. | Ne var: borç. Ne yok: para. | Hava durumu gibi: parçalı bulutlu.
+k İyidir, teşekkür ederim. Senden ne haber? | Her şey yolunda, sen nasılsın?
+@ nasılsın | iyi misin | keyfin nasıl
+h Gayet iyiyim, sana da bulaştırabilirim. | Sorana göre değişiyor, şu an iyiyim.
+f Mesajını görünce iyileştim. | Seninle bir kahve uzaklığında iyiyim.
+e Yüzde on iki şarjım kaldı ama idare ediyorum. | Fabrika ayarlarındayım.
+k İyiyim, sorduğun için teşekkür ederim. Sen nasılsın? | Gayet iyiyim, umarım sen de iyisindir.
+@ ne yapıyorsun | napıyorsun | şu an ne yapıyorsun | meşgul müsün
+h Seni bekletmiyorum, daha ne yapayım. | Önemli işler yapıyordum, neyse ki yazdın.
+f Sana ne yazsam diye düşünüyordum, işimi kolaylaştırdın. | Seninle buluşmak için boş vakit açıyorum.
+e Tavanla göz teması kuruyorum, o kazanıyor. | Yapılacaklar listesine bakıp kapatıyorum.
+k Biraz işlerimle ilgileniyorum. Sen ne yapıyorsun? | Müsaitim, seni dinliyorum.
+@ günaydın | hayırlı sabahlar | uyandın mı
+h Günaydın, sen yazınca resmen başladı gün. | Uyandım, dünya hazır mı bilmiyorum.
+f Günaydın, alarmdan daha güzel uyandırıyorsun. | Günaydın, kahveden önce sen iyi geldin.
+e Bedenim uyandı, ruhum yolda. | Günaydın diyorsun ama kanıtlayamazsın.
+k Günaydın, güzel bir gün olsun. | Günaydın, günün keyifli geçsin.
+@ iyi geceler | tatlı rüyalar | allah rahatlık versin | uyuyorum | ben yatıyorum
+h İyi geceler, rüyanda bana iyi davran. | İyi geceler, yarın kaldığımız yerden.
+f İyi geceler, rüyada yer ayırt bana. | İyi uykular, sabah ilk mesaj benden.
+e İyi geceler, telefon düşerse yüzüne geçmiş olsun. | Ben de uyuyorum, yani iki saat daha telefona bakacağım.
+k İyi geceler, güzelce dinlen. | İyi uykular, yarın konuşuruz.
+@ neredesin | nerdesin | geldin mi | nerede kaldın | yolda mısın | ne zaman gelirsin
+h Olmam gereken yere doğru geliyorum. | Beklenen yerdeyim: yolda.
+f Sana doğru geliyorum, acele ediyorum. | Yanında olmam gereken yerden biraz uzaktayım.
+e Yoldayım. Yani duştan çıkınca yoldayım. | Beş dakikaya oradayım, hangi beş dakika olduğunu söylemiyorum.
+k Yoldayım, yaklaşınca haber veririm. | Biraz gecikiyorum, beklettiğim için kusura bakma.
+s İyi şeyler zaman alır, ben de geliyorum. | Bekletmiyorum, heyecan yaratıyorum.
+@ yemek yedin mi | aç mısın | ne yedin | acıktım | karnım aç
+h Sen ısmarlıyorsan açım. | Doydum sanıyordum, sen sorunca acıktım.
+f Seninle yemek için yer ayırdım. | Yemek bahane, seninle otursak yeter.
+e Yedim ama tekrar yemeye engel değil. | Diyetteyim, iki öğün arasındaki üç öğünü bıraktım.
+k Yedim, teşekkür ederim. Sen yedin mi? | Birlikte bir şeyler yiyelim mi?
+@ ne içersin | kahve içer misin | çay içelim mi | kahve içelim mi | bir kahve ısmarla
+h Teklif güzel, hesap kimde? | Sen ısmarlarsan her şeyi içerim.
+f Sohbeti uzatan bir şey. | Kahve olur, ama bir fincan yetmez.
+e Kanımda kahve oranı düşmüş, acil geliyorum. | Çayı reddedenin vatandaşlığı düşüyormuş, geliyorum.
+k Çok isterim, ne zaman uygunsun? | Memnuniyetle, yeri sen seç.
+@ kahveni nasıl seversin | kahveyi nasıl içersin
+h Sohbeti boş olmayan biriyle.
+f Karşılıklı. | Sade, yanında sen.
+e Sıcak ve başkası yapmış halde.
+k Sade severim, sen nasıl içersin?
+@ müsait misin | konuşabilir miyiz | arayabilir miyim | bir dakikanı alabilir miyim | vaktin var mı
+h Konuya göre müsaitim. | Vaktim var, iyi değerlendir.
+f Bozuk yok, bir saat versem olur mu? | Sana her zaman müsaitim.
+e Randevu sistemimiz çöktü, buyurun direkt gelin.
+k Buyur, seni dinliyorum. | Şu an uygun değilim, müsait olunca ben dönerim.
+@ bir şey sorabilir miyim | sana bir şey soracağım | bir şey söyleyeceğim | sana bir şey diyeceğim
+h Sor, cevabı ağır gelirse karışmam. | Bu girişten sonra merak ettim, devam et.
+f Cevabım evet, soruyu sonra sorarsın. | Sor, ama gözlerimin içine bakarak.
+e Avukatım olmadan konuşmam. | Üç hakkın var, birini kullandın.
+k Tabii, seni dinliyorum. | Buyur, rahatça sorabilirsin.
+@ ne yapalım | bugün ne yapıyoruz | plan ne | akşam ne yapıyorsun | hafta sonu ne yapıyorsun
+h Planı yapan ısmarlar, sen başla. | Sen teklif et, ben beğenirsem gelirim.
+f Akşamım boş, doldurmak sana kalmış. | Seni görmek planın birinci maddesi.
+e Plan A yatmak, plan B yan dönmek.
+k Henüz planım yok, bir önerin var mı? | Müsaitim, birlikte bir şey planlayalım.
+@ buluşalım mı | görüşelim mi | dışarı çıkalım mı | ne zaman buluşuyoruz | kalkalım mı
+h İkna oldum bile, yer söyle. | Olur, beni pişman etme.
+f Beni heyecanlandıracak bir planın varsa neden olmasın. | Bugün erken mi, dün geç miydi?
+e Pijamadan çıkmaya değecek mi, onu söyle.
+k Güzel olur, sana hangi gün uyar? | İsterim, saati birlikte belirleyelim.
+@ yarın görüşürüz | sonra görüşürüz | görüşürüz | hoşça kal | bay bay | kendine iyi bak
+h Görüşürüz, özlemeye şimdiden başlayabilirsin. | Kaçış planın onaylandı.
+f Bugünün en sevdiğim cümlesi bu oldu. | Görüşürüz, günleri sayıyorum. Bir tane.
+e Görüşürüz, bizi tercih ettiğiniz için teşekkürler.
+k Görüşürüz, kendine iyi bak. | Seninle konuşmak güzeldi, görüşmek üzere.
+@ canım sıkılıyor | sıkıldım | çok sıkıcı
+h Bana yazdın, çözüldü say. | Sıkılmak lüks, tadını çıkar.
+f Yanıma gel, sıkılmaya vaktin kalmasın. | Bu cümle bir davet mi?
+e Çorap çekmeceni düzenle, bana dua edersin.
+k Biraz sohbet edelim, iyi gelir. | Dışarı çıkıp yürüyelim mi?
+@ yorgunum | çok yoruldum | çok bitkinim
+h Dünyayı sen mi taşıdın? Bana da biraz ver.
+f Omzum müsait, saat sınırı yok. | Bir kahveyle toparlarız seni.
+e Şarja takılma vaktin gelmiş.
+k Bugün çok çabaladın, biraz dinlen. | İstersen yarın konuşalım, sen dinlenmene bak.
+@ uyuyor musun | uyumadın mı | neden uyumadın | hala ayakta mısın
+h Uyku beni hak etmiyor. | Uyuyordum, bu mesajı rüyamda yazıyorum.
+f Aklımda biri var, uyku sırasını bekliyor. | Sen yazarsın diye bekledim.
+e Beynim gece mesaisine kaldı. | Yatak hazır, ben değilim.
+k Henüz uyumadım, bir şey mi oldu? | Birazdan yatacağım, seni dinliyorum.
+@ koltukta mı uyudun | niye koltukta uyudun
+e Yatağa kadar uyanık kalamadım.
+h Koltuk ısrar etti.
+@ spor yapıyor musun | spora gidiyor musun
+f Peşinden koşmak sayılır mı?
+e Asansör bozulunca düzenli yapıyorum. | Spor salonuna bağış yapıyorum, adına üyelik diyorlar.
+h Sabrımı çalıştırıyorum, gayet formda.
+k Düzenli yapmaya çalışıyorum, sen?
+@ son dilimi kim yiyecek | bunu kim yiyecek
+e Sorumluluktan kaçacak biri değilim.
+f Yarısı senin, yarısı benim.
+@ park yeri bulabildin mi | park ettin mi
+e Buldum, oradan taksiyle geldim.
+k Buldum, birazdan yanındayım.
+@ temizlik bitti mi | evi topladın mı | odanı topladın mı
+e Misafirlerin göreceği kısmı bitti. | Dolabın kapağı kapanıyorsa toplanmıştır.
+k Bitmek üzere, az kaldı.
+@ trafik var mı | trafik nasıl
+e Yok, topluca park ettik.
+k Biraz yoğun, on dakika gecikebilirim.
+@ sana da söyleyelim mi | sen de ister misin | sana da alayım mı
+e Israr etmedin ama kırmayayım.
+h Sorman yeterli, evet.
+k Çok naziksin, isterim.
+@ yüzün tanıdık geliyor | seni bir yerden tanıyorum | tanışıyor muyuz
+e Çok kullanıyorum, ondandır.
+f Rüyandan olabilir. | Tanışmıyoruz ama düzeltebiliriz.
+h İz bırakıyorum demek ki.
+@ hava çok sıcak | hava çok soğuk | hava nasıl | üşüdüm | yağmur yağıyor
+h Havadan konuşuyorsak ya konu bitti ya cesaret.
+f Üşüdüysen çözüm bende: iki kol, bir ceket. | Hava bahane, buluşalım.
+e Dolabın kapağını açtım, içinde yaşıyorum.
+k Kendine dikkat et, hasta olma.
+@ iyi bayramlar | bayramın kutlu olsun | bayramın mübarek olsun
+e İyi bayramlar, harçlık için IBAN atıyorum.
+f İyi bayramlar, en tatlısı senin mesajındı.
+k İyi bayramlar, sevdiklerinle nice bayramlara. | Senin de bayramın kutlu olsun.
+@ mutlu yıllar | yeni yılın kutlu olsun | iyi seneler
+e Mutlu yıllar, bu sene spora kesin başlıyorum. Seneye.
+f Mutlu yıllar, dileğimde sen de vardın.
+k Mutlu yıllar, sağlıklı ve huzurlu bir yıl olsun.
+@ doğum günün kutlu olsun | iyi ki doğdun | nice yıllara
+h Teşekkürler, hediye bölümü sağ tarafta.
+e Yaş almıyorum, sürüm güncelliyorum. | Teşekkürler, yaşım gizli bilgi kapsamında.
+f İyi ki doğmuşum, yoksa bu mesajı kaçırırdım.
+k Çok teşekkür ederim, hatırlaman çok değerli.
+
+# ---------- TEŞEKKÜR / ÖZÜR / ONAY ----------
+@ teşekkür ederim | teşekkürler | sağ ol | çok sağ ol | eyvallah
+h Rica ederim, faturayı sonra keserim. | Alışma, bugün iyi günümdeyim.
+f Teşekkür yetmez, bir kahve borçlusun. | Senin için yaparım.
+e Ödemeyi nakit veya çikolata alıyorum.
+k Rica ederim, yardımcı olduğuma sevindim. | Ne demek, her zaman.
+@ özür dilerim | kusura bakma | pardon | affet beni | beni affet
+h Kabul edildi, tekrarı ücretlidir. | Özür güzel, telafi daha güzel.
+f Bir kahveyle gönlümü alabilirsin. | Affettim, ama buluşunca hesaplaşırız.
+e Özrünüz sıraya alındı, tahmini bekleme süresi iki tatlı.
+k Önemli değil, söylemen yeterli. | Sorun yok, bunu konuştuğumuz iyi oldu.
+@ çok mu beklettim | geç mi kaldım | beklettim kusura bakma | geç cevap verdim
+h Beklettin ama değdiyse sorun yok.
+f Bir kahveyle gönlümü alabilirsin. | Beklenen sen olunca süre uzun gelmiyor.
+e Geldiğimde burası tarlaydı.
+k Önemli değil, geldiğine sevindim.
+@ haklısın | tamam haklısın | sen haklısın
+h Bunu yazılı aldım, silme. | Biliyorum ama senden duymak güzel.
+f Haklı olmak güzel, senin söylemen daha güzel.
+e Ekran görüntüsünü çerçeveletiyorum.
+k Anladığın için teşekkür ederim. | Önemli olan ortak noktada buluşmamız.
+@ haksızsın | yanlış düşünüyorsun | yanılıyorsun | katılmıyorum | saçmalıyorsun | saçmalama
+h Farklı düşünmek serbest, haklı olmak ayrı. | Sana ters geldiyse doğru yoldayım.
+f Seninle tartışmak bile keyifli, devam et.
+e Yanılmıyorum, gerçeği önden gösteriyorum.
+k Farklı düşünüyoruz, senin bakışını da duymak isterim. | Hangi noktaya katılmıyorsun?
+@ seni anlamıyorum | ne demek istiyorsun | anlamadım | ne diyorsun
+h Yavaş yavaş oku, acelem yok. | Altyazıyı unuttum, pardon.
+f Yüz yüze daha iyi anlatırım.
+e Ben de tam anlamadım ama güzel cümleydi.
+k Daha açık anlatayım. | Hangi kısmı açmamı istersin?
+@ sen bilirsin | nasıl istersen | fark etmez | keyfin bilir
+h Biliyorum, o yüzden karar benim. | Bu cümlenin altında bir şey yatıyor, uyandıralım mı?
+f Bana kalırsa seninle vakit geçiririz.
+e "Fark etmez" adında bir restoran açacağım, hep dolu olur.
+k Kararı birlikte verelim, senin fikrin de önemli.
+@ emin misin | gerçekten mi | ciddi misin | şaka mı | yok artık
+h Şaka yapsam gülerdin. | Eminim, sen alışmaya bak.
+f Senin konunda hep ciddiyim.
+e Yüzde yüz emin olmakla kahve arasında bir yerdeyim.
+k Evet, ciddiyim. | Eminim, istersen ayrıntısını anlatayım.
+@ söz mü | söz ver | söz veriyor musun
+h Benim "tamam"ım başkasının sözünden sağlam.
+f Söz, buluşunca tekrar ederim.
+e Söz, ama şahit isteme.
+k Söz veriyorum, elimden geleni yapacağım.
+@ kararsızım | bilmiyorum ki | karar veremiyorum
+h Kararsızlık da bir karar, kötüsü.
+f Beni seç, sonra gerisine bakarız.
+e Yazı tura at, tura gelirse ben haklıyım.
+k Seçenekleri birlikte değerlendirelim. | Acele etme, içine sinene kadar düşün.
+@ acele et | acele etsene | hadi çabuk ol | çabuk ol
+h Hız değil, varış önemli. | Kalite aceleye gelmez.
+f Bu kadar özlediysen koşayım.
+e İki vitesim var: yavaş ve dur.
+k Elimden geldiğince hızlanıyorum. | Birazdan hazırım.
+
+# ---------- HAZIR CEVAP: TARTIŞMA ----------
+@ seninle uğraşamam | seninle uğraşamayacağım | uğraştırma beni
+h Zaten boyunu aşan sularda yüzmemelisin. | Doğru karar, antrenmansız gelme.
+e Yedek kulübesine geçebilirsin.
+k İkimiz de sakinleşince konuşalım.
+@ beni tehdit mi ediyorsun | tehdit mi bu
+h Hayır, sadece ufkunun yetmediği ihtimalleri sıralıyorum. | Tehdit değil, hava tahmini.
+k Hayır, sadece düşüncemi net söylüyorum.
+@ bana ne yapabilirsin ki | ne yapacaksın | elinden ne gelir
+h Bunu senin hayal gücüne bırakıyorum. | Sürprizi bozmayayım.
+e Çok kötü şarkı söylerim, uyarıyorum.
+k Tartışmak yerine çözüm bulmayı tercih ederim.
+@ ben böyleyim işine gelirse | işine gelirse | işine gelmezse
+h İşime yaramayan şeyleri genelde çöpe atarım. | Gelmedi, sıradaki.
+k Seni olduğun gibi kabul ediyorum ama sınırlarım var.
+@ bir daha seninle konuşmayacağım | seninle konuşmuyorum | benimle konuşma | bir daha yazma | bana yazma
+h Sonunda mantıklı bir karar verebilmene sevindim. | Bunu söylemek için yazman ironik oldu.
+f Konuşma, yanımda sus yeter.
+e Sessiz moda aldım, titreşimde kaldın.
+k Kararına saygı duyuyorum. | İstersen sakinleşince konuşuruz.
+@ seninle uğraşmak çok zor | sen çok zorsun | zor birisin | çok zor bir insansın
+h Basit zihinler, güçlü karakterleri her zaman zor bulur. | Zor değilim, kullanma kılavuzunu okumamışsın.
+f Zorum ama değerim.
+e Zor değilim, son bölümüm.
+k Seni zorlayan şeyi söylersen birlikte çözeriz.
+@ seninle tartışmayacağım | tartışmak istemiyorum | tartışmayalım
+h Zaten zihinsel olarak silahsızsın. | Beyaz bayrağın yakıştı.
+f Tartışmayalım, barışma kısmına geçelim.
+k Ben de istemiyorum, sakin konuşalım.
+@ nasıl bu kadar hazır cevap olabiliyorsun | bu lafları nereden buluyorsun | her şeye bir cevabın var | her şeye cevabın var
+h Sen soruyorsun, ben sadece bitiriyorum. | Malzeme senden, işçilik benden.
+f Karşımda ilham veren biri olunca kolay oluyor.
+e Abonelik sistemi, ilk ay ücretsiz.
+k Sadece dikkatli dinliyorum.
+@ senin sorunun ne | derdin ne | senin derdin ne | problemin ne
+h Muhatabım olman. | Sorunum yoktu, sen yazana kadar.
+f Derdim sensin, dermanım da.
+e Liste uzun, alfabetik mi istersin?
+k Bir konu canımı sıktı, konuşabilir miyiz?
+@ ne bakıyorsun | neye bakıyorsun
+h İbret alıyorum. | Manzara umdum, bulamadım.
+f Baktığıma değdi.
+e Yükleniyor sandım, bekliyordum.
+@ beni yoruyorsun | yordun beni | yoruyorsun
+h Kondisyonun eksik. | Isınma turundaydık daha.
+f Yorulduysan yanımda dinlen.
+e Molan bitti, ikinci yarı başlıyor.
+k Yormak istemem, neyi farklı yapabilirim?
+@ çok basitsin | basitsin | basit birisin
+h Yine de çözemedin. | Basitim, sen yine de takıldın.
+k Bu sözün kırıcı oldu.
+@ benim gibi olamazsın | benim gibi olmak istersin
+h Kendime bunu yapmam. | Hedefim düşmek değildi.
+e Denedim, aynada durmadı.
+@ ben sana fazla geldim | ben sana fazlayım | sana fazlayım
+h Fazlalık olduğun doğru. | İade süresi geçmedi, değil mi?
+f Fazlası göz çıkarmaz, kal.
+@ seninle uğraşacak vaktim yok | sana ayıracak vaktim yok | vaktim yok
+h Kapasiten de yok. | Vakit bulup bunu yazman ince davranış.
+f Vakit bulunur, istek var mı?
+k Anlıyorum, uygun olduğunda konuşuruz.
+@ aptalca davranıyorsun | aptalsın | salaksın | gerizekalı | salak mısın | aptal mısın | mal mısın
+h Sana ayak uyduruyorum. | Seviyeni bozma diye iniyorum yanına.
+e Uzman görüşün için teşekkürler.
+k Bu üslupla konuşmayalım. | Hakaret etmeden de anlaşabiliriz.
+@ seni ben adam ettim | seni ben yarattım | benim sayemde
+h Önce kendinde deneseydin. | Eserine bu kadar güveniyorsan imzala.
+k Emeğin var, inkâr etmiyorum. Ama kendi çabam da var.
+@ kısa kes | uzatma | çok konuşuyorsun | çok konuştun | konuyu uzatma
+h Yani aklın kadar mı? | Özetini çıkarayım: haklıyım.
+f Sesimi duymaya alışsan iyi olur.
+e Reklam arasına giriyoruz, ayrılmayın.
+k Peki, kısaca söyleyeyim.
+@ sürekli hata yapıyorsun | hep hata yapıyorsun | yine hata yaptın
+h Seni tanımak en büyüğüydü. | Tutarlı biriyim.
+e Hata değil, deneme sürümü.
+k Haklısın, bunu düzelteceğim.
+s Eski hatalarım sıkıcı olmuştu, yenisini denedim.
+@ tansiyonumu çıkarıyorsun | sinirimi bozuyorsun | beni sinirlendiriyorsun | sinir ediyorsun | gıcıksın
+h Sayemde seviyen ilk kez yükseldi. | Kumandayı elime veren sensin.
+f Sinirliyken bile güzelsin, kusura bakma.
+e Üstüne tuzsuz ayran öneririm.
+k Seni kızdırmak istememiştim, neye kırıldın?
+@ istediğim gibi davranırım | istediğimi yaparım | kimse bana karışamaz | bana karışma
+h Sonuçlarına da katlanırsın. | Karışmıyorum, izliyorum.
+e Popcorn hazır, buyur.
+k Karar senin, ben sadece fikrimi söyledim.
+@ bana bulaşma | benden uzak dur | uzak dur | rahat bırak beni | beni rahat bırak | git başımdan
+h Merak etme, seçiciyim. | Mesafeyi ben çoktan koymuştum.
+k Peki, sana alan tanıyorum.
+@ beni kıskanıyorsun | kıskandın mı | kıskanıyor musun | beni kıskanıyor musun
+h Vizyonsuzluğunu mu? | Kıskanacak bir şey görürsem haber veririm.
+f Biraz. Ama belli etmiyorum sanıyordum.
+e Kıskanmıyorum, sadece dedektif lisansım var.
+k Kıskanmıyorum, sana güveniyorum.
+@ seni kimse çekemez | kimse sana katlanamaz | seni kimse sevmez | çekilmezsin
+h Kaliteyi herkes taşıyamaz zaten. | Herkes için üretilmedim, sınırlı seri.
+e Ağırlığım ondandır, diyetisyene sordum.
+k Bu söz kırıcı, düşünerek konuşalım.
+@ bana emir verme | emir verme | bana emretme
+h Anlayacağın dilden konuşuyorum. | Emir değil, kolaylık sağlıyorum.
+k Emir gibi geldiyse düzelteyim, ricam bu.
+@ ben hep böyleyim | ben böyleyim | ben doğuştan böyleyim | huyum bu
+h Gelişmediğin belli oluyor. | Bunca yıldır hiç mi ilerleme olmadı?
+f Böyle kal, ben alıştım.
+e Güncelleme gelmiyor mu size?
+k Seni olduğun gibi seviyorum, ama bunu konuşmamız gerek.
+@ biraz saygılı ol | saygılı ol | saygısızsın | terbiyesiz | saygısızlık yapma
+h Örnek ol da görelim. | Saygı ayna gibidir, bak bakalım.
+k Saygısızlık etmek istemedim, kırdıysam özür dilerim.
+@ bana ihtiyacın olacak | bana muhtaçsın | bensiz yapamazsın | ben olmadan yapamazsın
+h Kötü örnek gerektiğinde ararım. | Bensiz cümle kuramayan sensin.
+f Yaparım ama tadı olmaz.
+e Navigasyon olarak lazım olabilirsin.
+@ akıllı ol | aklını başına al | kendine gel
+h Aramızdaki fark daha da açılır. | Aklım başımda, sen adresi şaşırdın.
+e Kendime geldim, evde kimse yoktu.
+@ ben gidersem anlarsın | giderim bak | gidiyorum ben | ben gidiyorum | senden ayrılıyorum
+h Huzurun ne olduğunu mu? | Kapıyı çekersen sevinirim, cereyan yapıyor.
+f Git ama akşam yemeğine dön.
+e Giderken çöpü de alır mısın?
+k Gitmeden önce konuşalım isterim. | Kararına saygı duyarım.
+@ senin beynin durmuş | beyinsiz | kafan çalışmıyor | kafan basmıyor
+h Seninkini bekliyor. | Tasarruf modundaydı, sana gerek yoktu.
+k Bu üslup bize yakışmıyor.
+@ beni başkalarıyla kıyaslama | kıyaslama beni
+h Haklısın, onlara ayıp oluyor.
+f Kıyaslanacak biri yok ki.
+k Haklısın, bu doğru değildi.
+@ herkes arkandan konuşuyor | arkandan konuşuyorlar | hakkında konuşuyorlar | senin hakkında neler duydum
+h Sen de kuryeleri olmuşsun. | Önümden konuşacak cesaretleri olsa şaşardım.
+e Ücretsiz reklam, devam etsinler.
+k Bana doğrudan söylemelerini tercih ederim.
+@ lafımı kesme | sözümü kesme | lafımı bölme
+h Boş kısmını ayıklıyorum. | Bitti sandım, anlamlı yeri gelmeyince.
+k Haklısın, devam et, dinliyorum.
+@ bana yalvaracaksın | yalvaracaksın | pişman olacaksın | pişman olursun | çok pişman olacaksın
+h Susman için olabilir. | Pişmanlık listem dolu, sıraya gir.
+e Takvime not aldım, saat kaçta?
+k Kararımın sorumluluğunu alıyorum.
+@ sen kime akıl veriyorsun | bana akıl verme | akıl verme
+h Eksikliği en çok belli olana. | İhtiyaç sahibine öncelik veriyorum.
+e Vermiyorum, kiralıyorum.
+k Sadece fikrimi paylaştım, karar senin.
+@ tipin kayık | çirkinsin | çok çirkinsin | tipsizsin | tipe bak
+h Karakterin kadar değil. | Gözlerin kapalıyken konuşma.
+e Ayna da aynı şeyi söyledi, onu da değiştirdim.
+@ sana hesap soracağım | hesap ver | bunun hesabını vereceksin | hesabını soracağım
+h Matematiğin yetmez. | Hesabı ortadan bölelim.
+e Garson, hesap lütfen.
+k Merak ettiğini açıkça sor, cevaplayayım.
+@ senden korkmuyorum | korkmuyorum senden | benden kork
+h Cesaretin cehaletinden geliyor olmasın? | Korkma zaten, dikkat et yeter.
+f Korkma, sadece âşık olursun.
+@ söylediklerin hoşuma gitmedi | bu hoşuma gitmedi | hiç hoş değil | ayıp ediyorsun | çok ayıp
+h Gerçekler sivridir, üstüne düşmezsen batmaz. | Beğendirme garantisi vermemiştim.
+k Seni üzdüysem özür dilerim, niyetim o değildi.
+@ senden çekinmiyorum | senden çekinecek değilim
+h Demek ki tehlikeyi geç fark ediyorsun.
+@ benim gibisini zor bulursun | benim gibisini bulamazsın | benden iyisini bulamazsın
+h İçime su serptin. | Aramıyorum ki, rahat ol.
+f Bulmuşum işte, niye arayayım?
+e Garanti mi veriyorsun?
+@ ben kolay kolay kimseyi beğenmem | kimseyi beğenmem | ben zor beğenirim
+h Aynayla aran nasıl?
+f O zaman bu sohbeti iltifat sayıyorum.
+@ beni kaybetmekten korkmuyor musun | beni kaybedeceksin | beni kaybettin | kaybedersin beni
+h Bir kaybol da bakalım. | Kaybetmek için önce kazanmış olmak lazım.
+f Kaybolursan seni bulana kadar ararım.
+e Konumunu aç, tedbir alalım.
+k Varlığın benim için değerli.
+@ benim adımı ağzına alma | adımı ağzına alma | adımı anma
+h Ağzımın tadını neden bozayım?
+@ seninle insan gibi konuşuyorum | insan gibi konuş | adam gibi konuş | düzgün konuş
+h Zorlanıyorsan kendin gibi konuş. | Senin seviyene göre ayarlamıştım.
+k Haklısın, daha sakin konuşalım.
+@ sen kimsin | sen kim oluyorsun | kendini ne sanıyorsun | sen kendini ne zannediyorsun
+h Tanısan bu kadar rahat sormazdın. | Sanmıyorum, biliyorum.
+f Yakında çok merak edeceğin biri.
+e Kimlik fotoğrafım açıklamaya yetmiyor.
+k Fikrini söyleyen biriyim, seninkini de dinlerim.
+@ seni ilgilendirmez | sana ne | sana mı soracağım | ne karışıyorsun
+h İlgimi çekecek bir şey olsa zaten sorardım. | Haklısın, sıkıcıydı zaten.
+k Peki, özeline saygı duyuyorum.
+@ umurumda değilsin | umurumda değil | umrumda değil | takmıyorum | bana ne
+h Umursamadığını yazacak kadar umursamışsın.
+f Umurunda olmaya gelmiştim, vazgeçmem.
+e Bunu da umursamayanlar listesine ekledim.
+k Peki, benim için önemliydi, bilmeni istedim.
+@ senden nefret ediyorum | nefret ediyorum senden | senden tiksiniyorum
+h Bu kadar emek verme, alışırım. | Güçlü duygular beslemene sevindim.
+f Nefretle aşk arasında ince çizgi var, dikkatli yürü.
+k Bunu söyletecek ne yaptım, konuşalım mı?
+@ sus | kapa çeneni | konuşma artık | kes sesini
+h Doğrular sustukça büyür, sen bilirsin. | Sessizliğimi de kaldıramazsın.
+f Sustur bakalım.
+e Pil bitene kadar garantim var.
+k Bu şekilde konuşmayalım.
+@ yalan söylüyorsun | yalancısın | yalancı | bana yalan söyledin | inanmıyorum sana | sana inanmıyorum
+h Gerçeği kaldıramayınca adına yalan diyorsun. | İnanman gerekmiyor, doğru olması yetiyor.
+f Yalan olsa gözlerine bakarak söyleyemem, buluşalım.
+e Burnuma baktım, uzamamış.
+k Neyin sana yanlış geldiğini söyle, açıklayayım.
+s Eksik anlattım, yalan söylemedim. Tamamlayayım.
+@ değişmişsin | çok değiştin | sen böyle değildin | eskiden böyle değildin
+h Güncelleme aldım, sen eski sürümde kalmışsın. | Değişmedim, tahammülüm bitti.
+f Seni tanıyınca değişmek kolay oldu.
+e Yazılım güncellendi, hatalar aynı.
+k Zamanla hepimiz değişiyoruz, sende ne farklı geldi?
+@ çok egolusun | egoistsin | kendini beğenmiş | çok kibirlisin | havalısın | bencilsin
+h Özgüveni ego sanmak da bir bakış açısı. | Birinin beni beğenmesi lazımdı, ben başladım.
+f Kendimi değil, seni beğeniyorum.
+e Egom ayrı eve çıktı, sığmıyorduk.
+k Öyle göründüysem üzülürüm, niyetim o değildi.
+@ soğuksun | çok soğuk davranıyorsun | bana soğuk davranıyorsun | neden soğuksun
+h Soğuk değilim, ısınmaya değer bir şey bekliyorum.
+f Yanıma otur, ısınırım.
+e Buzdolabı kapağım açık kalmış.
+k Öyle hissettirdiysem üzgünüm, aklım biraz dolu.
+@ neden trip atıyorsun | trip atma | trip mi atıyorsun | naz yapma | küstün mü | küs müyüz | bana kızdın mı
+h Trip değil, sessiz sürüş modu. | Kızsam mesajı okuyamazdın.
+f Küsmedim, gönlümü almanı bekliyorum. | Nazım sana geçer.
+e Küsmedim, dramatik ara verdim.
+k Kızmadım, biraz düşünmeye ihtiyacım vardı. | Bir şeye kırıldım, konuşursak geçer.
+@ sen benim için bittin | benim için bittin | her şey bitti | ilişkimiz bitti
+h Hiç başlamamıştım ki. | Jenerik bile yazmadın, ayıp.
+k Üzücü ama kararına saygı duyuyorum.
+@ sıkıcısın | çok sıkıcı birisin | seninle konuşmak sıkıcı
+h Derinlik uzaktan durgun görünür. | Eğlence arıyorsan yanlış kattasın, burası üst kat.
+f Buluşalım, fikrin değişsin.
+e Heyecanlı sürümüm ücretli.
+@ çok komiksin | sen çok komiksin | beni güldürüyorsun | çok güldüm
+h Ciddi halimi görsen ne yaparsın. | Bilet kesmedim henüz.
+f Gülüşün için malzeme çok. | Yanımdayken duymak isterim o gülüşü.
+e Teşekkürler, haftaya da buradayım.
+k Seni güldürebildiğime sevindim.
+@ komik değil | hiç komik değil | espri mi bu | çok kötü espri
+h Espri yapmadım, seviyeyi ölçtüm. | Gülmek de bir yetenek, zorlama.
+e İade politikamız yok maalesef. | Üç gün sonra gülersin, geç açılıyor.
+k Haklısın, yersiz oldu.
+@ çocuk gibisin | büyü artık | çok çocukça | çocukça davranıyorsun
+h Büyüdüm de küçüldüm, sen ortada kalmışsın.
+f Çocuk gibi sevinirim seni görünce.
+e Büyürüm ama önce parka gidelim.
+k Haklı olabilirsin, daha olgun ele alalım.
+@ delisin sen | sen delisin | manyaksın | kafayı mı yedin
+h Akıllıların seni sıktığını biliyorum. | Raporum temiz, seninki nerede?
+f Deliysem sebebi belli.
+e Doktorum "ilginç vaka" dedi, gurur duydum.
+@ tembelsin | çok tembelsin | hiçbir şey yapmıyorsun
+h Tembel değilim, enerjimi doğru insana saklıyorum.
+e Tembelliği de yarım bırakıyorum, düşün.
+k Haklısın, bugün işe koyuluyorum.
+s Verimli dinleniyorum.
+@ başaramazsın | yapamazsın | beceremezsin | sen yapamazsın | senden bir şey olmaz
+h Bu cümleyi başarı konuşmamda kullanacağım. | Sınırlarını bana giydirme, dar geliyor.
+f İzle, sonra kutlamaya gelirsin.
+e Kendime de söyledim, dinlemedi.
+k Denemeden bilemeyiz, desteğin iyi gelirdi.
+@ şansın varmış | şanslısın | şanslı
+h Şans hazır olana uğruyor.
+f Seni tanıdığıma göre evet.
+e O kadar şanslıyım ki tost yağlı tarafına düşüyor.
+@ çok bilmişsin | ukalasın | her şeyi biliyorsun | her şeyi de biliyorsun
+h Her şeyi değil, senin bilmediklerini.
+f Bir tek numaranı bilmiyorum.
+e İnternetim hızlı, bütün sır bu.
+k Öyle geldiyse üzgünüm, sadece paylaşmak istedim.
+@ fakirsin | paran yok | cimrisin | çok cimrisin | pintisin
+h Harcanacak yeri bilirim, buraya harcamam.
+e Cimri değilim, cüzdanımla duygusal bağım var.
+k Bütçem şu an buna uygun değil.
+@ borç verir misin | para lazım | bana para gönder | borç para | paran var mı
+h Tam ben sana yazıyordum aynı konuda.
+e Cüzdanım dayanışma eylemi yapıyor, içi boş.
+k Bütçem şu an buna uygun değil. | Şu an yardımcı olamıyorum, anlayışın için teşekkürler.
+@ paramı ne zaman vereceksin | borcunu ne zaman ödeyeceksin | parayı gönder | borcun var
+s Unutmadım, faiz işlemesin diye konuyu açmamıştım. | Dostluğumuz uzun sürsün diye taksitlendirdim.
+e Paran bende güvende, merak etme.
+k Haklısın, cuma günü göndereceğim. | Kusura bakma, net bir tarih verip göndereyim.
+
+# ---------- FLÖRT ----------
+@ seni seviyorum | seni çok seviyorum | sana aşığım | aşığım sana
+h Zevkin hakkında yanılmamışım.
+f Bunu bir de yüzüme söyle. | Ben de seni, hem de senden önce başladım.
+e Ekran görüntüsü aldım, geri alamazsın.
+k Ben de seni seviyorum. | Bunu duymak çok güzel, bana iyi geliyorsun.
+@ beni seviyor musun | bana aşık mısın | aşık mısın
+h Soruyorsan cevabı hissetmişsin.
+f Henüz değil ama doğru yoldasın. | Belli etmemeye çalışıyordum, beceremedim.
+e Kargonun yola çıktığını görmüşsündür.
+k Sana değer veriyorum, bunu göstermeye çalışıyorum.
+@ beni ne kadar seviyorsun | ne kadar seviyorsun
+f Son dilimi sana verecek kadar. | Ölçecek alet bulamadım, yanında kalıp sayıyorum.
+e Şarjım yüzde birken sana cevap yazacak kadar.
+k Sözle anlatması zor, göstermek isterim.
+@ özledim | seni özledim | çok özledim | özledin mi beni | beni özledin mi
+h Özlenecek biriyim, anlıyorum.
+f Özlemek uzaktan olmaz, gel. | Ben seni konuşurken bile özlüyorum.
+e Özlem giderme servisi yola çıktı.
+k Ben de seni özledim, yakında görüşelim.
+@ çok güzelsin | güzelsin | çok yakışıklısın | yakışıklısın | çok tatlısın | tatlısın | çok hoşsun
+h Gözlerin iyi görüyor. | Biliyordum ama teyit güzel oldu.
+f Galiba aynaya bakarak yazdın bunu. | Sen böyle söyleyince daha da güzelleşiyorum.
+e Işık iyiydi, abartmayalım. Bir daha söyle ama.
+k Çok naziksin, teşekkür ederim.
+@ beni deli ediyorsun | deli ediyorsun beni | aklımı başımdan alıyorsun
+f En sevdiğim halin bu. | Daha başlamadım bile.
+h Zemin müsaitmiş.
+e Aklını emanete aldım, fişin var mı?
+@ neden ben | niye ben | neden beni seçtin
+f Çünkü zevkim çok iyi. | Kalabalıkta sadece seni gördüm.
+h Diğerleri mülakatı geçemedi.
+e Kura çektik, büyük ikramiye çıktı.
+@ yalnız mı geldin | buraya kiminle geldin | yalnız mısın | kiminle geldin
+f Girişte yalnızdım, çıkışta ne olacağına sen karar ver. | Seninle gitmek için yalnız geldim.
+e Egomla geldim, o arabada bekliyor.
+@ peçeten var mı | kalemin var mı
+f Numaranı yazmak için mi?
+@ benim tarzım değilsin | tipim değilsin | tipim değil
+f Tarzını değiştirmek için güzel bir gün. | Alışkanlıklar değişir, acelem yok.
+h Seçim hatanı düzeltmene fırsat veriyorum.
+k Dürüstlüğün için teşekkürler, saygı duyarım.
+@ seni daha önce buralarda görmedim | seni hiç görmedim
+f Bugün senin şanslı gününmüş.
+@ beni ne sandın | sen beni ne sandın | beni ne sanıyorsun
+f Vakit ayırmaya değer biri.
+h Yanılmış olabilirim, düzeltmek sende.
+@ benimle dans eder misin | dans edelim mi
+f Ayak uydurabileceksen neden olmasın.
+e Ayaklarına basarsam sigortan var mı?
+@ bu bir randevu mu | bu randevu mu | randevu mu bu
+f Senin cesaretine bağlı. | Öyle dersen gömleğimi ütülerim.
+@ bana güven vermiyorsun | sana güvenmiyorum | sana güvenemiyorum | güvenmiyorum sana
+f Güven değil, heyecan veriyorum.
+h Güvenmek cesaret ister, zorlamayayım.
+e Güven paketimiz iki hafta deneme sürümlü.
+k Güven zamanla oluşur, acele etmiyorum. | Güvenini neyin sarstığını konuşalım.
+@ senden etkilendim | senden hoşlanıyorum | sana karşı bir şeyler hissediyorum | hoşlanıyorum senden | beni etkiledin
+h Normal, ara sıra oluyor.
+f Bunu söylemene ne kadar sevindiğimi bilsen. | Güzel, tek taraflı kalmasından korkuyordum.
+e Belirtiler ne zaman başladı?
+k Bunu açıkça söylemen çok hoş, ben de seni tanımak isterim.
+@ numaramı ne diye kaydettin | beni ne diye kaydettin | beni nasıl kaydettin
+f Şimdilik adınla, gelişmelere açığım.
+e "Açma" yazıyordu, düzelttim.
+@ bana güzel bir şey söyle | güzel bir şey söyle | iltifat et | bana iltifat et
+f Birlikte gayet iyi görünüyoruz. | Mesajın gelince ekrana gülümsüyorum, çevrem şüpheleniyor.
+e İnternetin çeksin, faturan ödensin.
+h Benimle konuşuyorsun, daha ne olsun.
+@ ben ilk mesajı atmam | ilk mesajı ben atmam | hep ben yazıyorum | ilk sen yaz
+f İkinci mesaj konusunda nasılsın? | Bundan sonra günaydınlar bende.
+h Sıra kavgası yapmayız, sen yazınca ben zaten buradayım.
+k Haklısın, ben de daha çok yazacağım.
+@ senden çok iyi arkadaş olur | arkadaş kalalım | arkadaş olalım | seni arkadaş olarak görüyorum | seni kardeşim gibi görüyorum
+f Ben başka bir pozisyona başvurmuştum.
+h Arkadaş kontenjanım dolu, başka bölüm var.
+e CV'mi yanlış departmana göndermişsiniz.
+k Açık olduğun için teşekkür ederim, buna saygı duyuyorum.
+@ beni yakın arkadaşlarına eklemişsin | yakın arkadaş yapmışsın
+f Bir yerden yakınlaşmak gerekiyordu.
+@ sence en iyi özelliğim ne | en iyi özelliğim ne | bende en çok neyi seviyorsun | benim neyimi seviyorsun
+f Zevkin. Çünkü benimle buluştun. | Gülüşün, ama listeyi görmek istersen vaktin olsun.
+h Beni bulmuş olman.
+k Samimiyetin, yanında rahat hissediyorum.
+@ beni üç kelimeyle anlat | beni tek kelimeyle anlat | beni anlat | beni tarif et
+f Başımı derde sokacaksın. | Biraz daha kalsana.
+e Şarj aletini vermiyor.
+h Sabrımı sınayan güzellik.
+@ sevgilin var mı | hayatında biri var mı | bekar mısın | konuştuğun biri var mı
+h Neden, başvuru mu yapacaksın?
+f Pozisyon açık, mülakat bir kahve. | Şu an yok, ama umutluyum. Yazışıyoruz bile.
+e Uykuyla ciddi düşünüyoruz.
+k Hayatımda biri yok, neden sordun?
+@ sevgilim var | benim sevgilim var | nişanlıyım | evliyim | konuştuğum biri var
+h Mutluluklar, davetiye beklerim.
+e Tebrikler, düğünde pastaya geliyorum.
+k Mutluluklar dilerim, sınırına saygı duyuyorum.
+@ evlen benimle | benimle evlenir misin | evlenelim mi
+h Yüzükten önce menüyü konuşalım.
+f Önce kahve, sonra ömür.
+e Nikâh memuru meşgule düştü.
+@ aklımdan çıkmıyorsun | seni düşünüyorum | aklımdasın | hep seni düşünüyorum | beni düşünüyor musun
+h Kira ödüyor muyum orada?
+f İyi, ben de oradan çıkmak istemiyorum. | Karşılıklı işgal var o zaman.
+e Aklında yer varsa eşyalarımı da getireyim.
+k Bunu duymak içimi ısıttı.
+@ fotoğraf at | foto at | resmini at | bana fotoğraf gönder
+h Müzede sergileniyor, giriş biletli.
+f Canlısını görmek varken? Buluşalım.
+e Vesikalık var, uyarmadı deme.
+k Fotoğraf paylaşmayı tercih etmiyorum.
+@ gözlerin çok güzel | gözlerine bayılıyorum | gülüşün çok güzel | gülüşüne bayılıyorum
+f Sana bakınca böyle oluyor. | Sebebi karşımda yazıyor.
+h Doğru yere bakmışsın.
+e Fabrika çıkışı, ek paket yok.
+k Ne güzel söyledin, teşekkür ederim.
+@ beni unutma | beni unuttun | unuttun beni | beni unuttun mu
+h Unutulacak biri olsan hatırlatmazdın.
+f Unutmak için önce aklımdan çıkman lazım.
+e Beyin hafızam dolu ama sen sabitlenmişsin.
+k Unutmadım, sadece yoğundum. Seni sormak istiyordum.
+s Unutmadım, özlemen için süre tanıdım.
+@ utandım | utandırdın beni | utandırma beni
+f Utanınca daha da güzelsin. | Kızardıysan görevim tamam.
+h Daha iltifata yeni başlamıştım.
+@ hayal kurma | boşuna umutlanma | rüyanda görürsün | çok beklersin | boşuna bekleme
+f Rüyamda zaten evet demiştin. | Beklediğime değecek gibi duruyorsun.
+h Rüyamda daha seçiciyim.
+e Bekleme salonunda çay var mı?
+k Anladım, zorlamam.
+@ sen herkese böyle mi yazıyorsun | herkese aynı şeyi söylüyorsun | kaç kişiye yazıyorsun bunu | çapkınsın
+f Herkese yazsam sana vakit kalmazdı. | Özel sipariş bu, seri üretim yok.
+h Herkes bu kadar iyi cevap vermiyor.
+e Toplu mesajda indirim vardı, reddettim.
+@ burcun ne | hangi burçsun
+h Tahmin et, bilirsen kahve benden.
+f Seninkiyle uyumlu olan.
+e Yükselenim fatura, ay burcum uyku.
+k Söyleyeyim de yorum yap, inanır mısın burçlara?
+@ kaç yaşındasın | yaşın kaç
+h Sorgulayacak kadar büyük, eğlenecek kadar genç.
+f Seninle aynı masaya oturacak yaştayım.
+e Dizlerim ayrı, ruhum ayrı yaşta.
+k Söylerim, sen kaç yaşındasın?
+
+# ---------- KURTARICI ----------
+@ neden cevap vermiyorsun | neden cevap yazmadın | niye yazmıyorsun | neden yazmadın | cevap versene | mesajıma bakmadın
+s Güzel bir cevap için araştırma yapıyordum. | Cevap yazdım sandım, kafamın içinde göndermişim.
+h Heyecanı canlı tutuyorum.
+f Cevabı yüz yüze vermek istedim.
+e Telefonum değil ama ben sessizdeydim.
+k Kusura bakma, şimdi görebildim. | Yoğundum, seni ihmal etmek istemedim.
+@ görüldü attın | görüldü atma | bana görüldü atma | görüldü mü atıyorsun | gördün cevap vermedin | çevrimiçisin yazmıyorsun | mavi tık
+s Okudum, sindiriyorum. | Görüldü değil, "düşünüyor" o.
+h Gördüm, etkilendim, toparlanıyorum.
+f Mesajını iki kere okudum, ondan uzun sürdü.
+e Parmaklarım toplantıdaydı.
+k Gördüm ama düzgün cevap vermek için bekledim.
+@ neden telefonu açmıyorsun | telefonu aç | niye açmadın | aradım açmadın | telefonunu niye açmıyorsun
+s Telefon çaldı, ben de melodiyi beğendim. | Sesine hazırlanıyordum.
+e Telefonla küstük, arabulucu bekliyoruz.
+k Müsait değildim, şimdi arayabilirim. | Müsait olunca ben dönerim.
+@ geç kaldın | yine geç kaldın | neden geç kaldın | saat kaç oldu
+s Güzel girişler gecikmeyi sever. | Ben geç kalmadım, sen erken özlemişsin.
+h Beklenen kişi olmak kolay değil.
+e Saatim kendi ülkesinin saatinde.
+k Haklısın, beklettiğim için özür dilerim.
+@ doğum günümü unuttun | doğum günümü unutmuşsun | bugün ne günü biliyor musun | yıl dönümümüzü unuttun
+s Yaşlanmanı kabullenemedim. | Senin günün tek güne sığmaz diye yaymıştım.
+f Kutlamayı baş başa yapalım diye sakladım.
+k Çok haklısın, özür dilerim. Telafi etmek isterim.
+@ sözünü tutmadın | söz vermiştin | hani söz vermiştin
+s Sözümü tutuyorum hâlâ, bırakmadım ki.
+k Haklısın, sözümde duramadım. Telafi edeceğim.
+@ kiminle konuşuyorsun | kendi kendine mi konuşuyorsun | kime yazıyorsun
+s Uzman görüşüne ihtiyacım vardı.
+h Şu an seninle, tadını çıkar.
+f Seninle, gerisi gürültü.
+@ exine mi bakıyorsun | eski sevgiline mi bakıyorsun | eski sevgilini mi stalklıyorsun | onu mu takip ediyorsun
+s Eski hatalarımdan ders alıyorum.
+f Ona değil, sana neden değdiğine bakıyorum.
+k İçini rahatlatacaksa açıkça konuşalım.
+@ yaşını küçük söylemişsin | yaşın hakkında yalan söyledin
+s Yaşadığım her yılı saymaya değer bulmuyorum.
+@ fermuarın açık
+s Şeffaflıktan yanayım. | Havalandırma sistemi.
+@ kopya çekiyorsun | kopya mı çekiyorsun | ödevi benden aldın
+s Ekip çalışmasına inanıyorum. | Kaynak göstermeyi unuttum.
+@ yatakta çok kısa sürdü | erken bitti
+s Güzel şeyler bazen kısa sürer.
+@ kilo almışsın | şişmanlamışsın | göbek yapmışsın
+h Sen de nezaket kaybetmişsin.
+e Kilo değil, yedek depo.
+s Sevilecek alanı genişlettim.
+k Bu konuyu konuşmak istemiyorum.
+@ ödevini yaptın mı | işi bitirdin mi | bitti mi iş | hallettin mi | raporu gönderdin mi
+s Son rötuşlar, mükemmellik zaman istiyor.
+e Zihinsel olarak bitti, fiziksel kısmı kaldı.
+k Bitmek üzere, tamamlayınca haber veririm. | Ben hallediyorum, akşama hazır.
+@ onu niye beğendin | neden beğeni attın | fotoğrafını beğenmişsin | storysine bakmışsın
+s Parmağım kaydı, kalbim yerinde.
+f Beğenmek ayrı, sevmek ayrı. Ben ikinciyi sende kullandım.
+k Seni rahatsız ettiyse bunu konuşalım.
+
+# ---------- EK KONULAR ----------
+@ beni hiç sevmedin | beni sevmiyorsun | beni artık sevmiyorsun | sen beni sevmiyorsun
+h Sevmesem bu kadar cevap vermezdim.
+f Sevmiyorsam bu kalp kimin için fazla mesai yapıyor?
+e Papatyaya sordum, sonucu yalanladı.
+k Sana değer veriyorum, bunu hissettiremediysem konuşalım.
+@ seni sevmiyorum | seni artık sevmiyorum | sevmiyorum seni
+h Haber verdiğin için sağ ol, takvimime yazdım. | Zevkler değişir, benimki de değişti.
+f Yüzüme bakarak söyle, inanırım.
+k Dürüst olduğun için teşekkür ederim, kararına saygı duyuyorum.
+@ hep böylesin | sen hep böylesin | her zaman böylesin | hiç değişmeyeceksin
+h İstikrar az bulunan bir özellik. | Kaliteyi bozmuyorum.
+f Hep böyleyim, hep de buradayım.
+e Orijinal tarif, değiştirmiyoruz.
+k Seni rahatsız eden şeyi açıkça söyler misin?
+@ bir daha arama beni | beni arama | beni arayıp durma | arama beni bir daha
+h Numaranı yer açmak için silmiştim zaten. | Tamam, mesajla da aramıyorum.
+k Peki, saygı duyuyorum. Aramayacağım.
+@ neden geç yazıyorsun | hep geç yazıyorsun | geç cevap veriyorsun | saatlerdir yazmadın
+s Hızlı cevap ucuz, ben özenlisini yazıyorum. | Mesajını demledim, şimdi içime sindi.
+h Özlenmek için aralık bırakıyorum.
+f Seni düşünmekten yazmaya sıra gelmedi.
+e Tek parmakla yazıyorum, idare et.
+k Haklısın, yoğundum. Şimdi buradayım.
+@ kızgınım sana | sana kızgınım | sana çok kızdım | sana sinirliyim
+h Sıra numarası al, bekleyenler var.
+f Kızgınken bile bana yazdın, bu iyi işaret. | Söyle, gönlünü nasıl alayım?
+e Tatlıyla mı barışırsın, çiçekle mi?
+k Haklı olabilirsin, seni dinliyorum. | Seni kıran neydi, düzeltmek isterim.
+@ çok kabasın | kabasın | kaba davranıyorsun | odunsun
+h Dürüstlük ilk duyuşta böyle gelir.
+f Odunsam yontulurum, zaman ver.
+e Ambalajım sert, içim lokum.
+k Kaba olmak istemedim, kusura bakma.
+@ sen ne anlarsın | sen anlamazsın | hiçbir şeyden anlamıyorsun | anlamazsın sen
+h Anlatanın kalitesine göre anlıyorum. | Senden başlayarak çok şey çözdüm.
+f Gözlerinden anlıyorum, o bana yetiyor.
+e Kullanma kılavuzu gönder, çalışırım.
+k Anlamak isterim, anlatır mısın?
+@ kahveye gidelim mi | yemeğe gidelim mi | sinemaya gidelim mi | film izleyelim mi | gezelim mi | bir yerlere gidelim
+h Teklif kabul edildi, saat bekleniyor.
+f Seninle film izlenmez, filmi kaçırırım. | Yer fark etmez, yanım belli olsun.
+e Mısırı büyük boy alıyorsan evet.
+k Çok isterim, hangi gün uyar sana?
+@ seninle gurur duyuyorum | gurur duydum seninle | aferin sana | helal olsun | bravo
+h Haklı bir gurur, paylaşalım.
+f Alkış yetmez, bir sarılma alayım.
+e Teşekkürler, aileme ve kahveye borçluyum.
+k Çok teşekkür ederim, desteğin değerli.
+@ nerelisin | memleket nere | nerede yaşıyorsun | nerede oturuyorsun
+h Aslen kalplerden, ikametim değişken.
+f Konumum seninkine yakın olsun isterim.
+e Koltuğun sağ köşesinden, doğma büyüme.
+k Söyleyeyim, sen nerelisin?
+@ ne iş yapıyorsun | mesleğin ne | hangi okuldasın | ne okuyorsun | nerede çalışıyorsun
+h Gündüz sır, gece efsane.
+f Şu an tek işim seninle ilgilenmek.
+e Maaş gününü bekleme uzmanıyım.
+k Anlatayım, sen ne yapıyorsun?
+@ yalnız kalmak istiyorum | biraz yalnız kalayım | beni yalnız bırak | kafa dinlemek istiyorum
+k Anlıyorum, hazır olduğunda buradayım. | Tabii, kendine zaman ayır.
+f Tamam, ama özlersen bir mesaj uzaktayım.
+@ seni engelleyeceğim | engelliyorum seni | seni engelledim | seni sileceğim | seni siliyorum
+h Engel atlama konusunda iyiyimdir. | Haber verenden engel olmaz.
+f Engellersen günaydınları kim atacak?
+e Son bir isteğim var: çıkartmalarımı geri ver.
+k Kararına saygı duyarım.
+@ sen adam değilsin | adam değilsin | erkek değilsin | insan değilsin
+h Ölçü birimin bozuksa ben ne yapayım.
+k Bu sözle bir yere varamayız, sakin konuşalım.
+@ bana layık değilsin | beni hak etmiyorsun | beni hak etmedin | sen beni hak etmiyorsun
+h Doğru, bu kadar ceza hak etmedim.
+f Hak edene kadar çalışırım, mesai belli.
+e Dilekçe versem değerlendirir misin?
+k Böyle hissetmene üzüldüm, sebebini konuşalım.
+@ yarın gelecek misin | gelecek misin | geliyor musun | gelir misin | gelsene
+h Ben gelmeden başlamayın. | Teklifin içeriğine göre değişir.
+f Sen oradaysan gelirim. | Çağırman yeter.
+e Gelirim ama yemek varsa erken gelirim.
+k Gelmeye çalışacağım, kesinleşince yazarım. | Gelirim, saat kaçta?
+@ neden sessizsin | neden bu kadar sessizsin | sustun | niye konuşmuyorsun | bir şey desene | ses ver
+h Sessizlik de cevaptır, ama sen altyazı istiyorsun.
+f Seni dinlemek daha güzel.
+e Sessize almışım kendimi, açıyorum.
+k Biraz dalgınım, seninle ilgili değil.
+@ beni aldatıyor musun | başkası mı var | beni aldattın mı | hayatında başkası mı var
+f Aklımda tek kişi var, o da soruyu soran.
+h Seninle zor baş ediyorum, ikincisine gücüm yok.
+k Hayır. Bu düşünceye ne sebep oldu, konuşalım.
+@ bıktım senden | senden bıktım | senden sıkıldım | usandım senden | yeter artık
+h Abonelik iptali sol menüde. | Bıkmak için çok ilgilenmişsin.
+f Bir mola ver, sonra yine beni özle.
+e Son kullanma tarihim daha dolmadı.
+k Böyle hissetmene üzüldüm, ne değişsin istersin?
+@ bana ne aldın | hediyem nerede | bana hediye al | bana ne getirdin
+h Kendimi getirdim, paketlenmemiş hali.
+f Zamanımı, en değerlisi o.
+e Ağır bir şey: vicdan yükü.
+k Sürpriz olsun, yakında görürsün.
+@ beni üzdün | beni çok üzdün | kalbimi kırdın | beni kırdın | bana bunu nasıl yaparsın
+f Kırdığım yeri ben onarayım, izin ver.
+k Seni üzdüğüm için özür dilerim, niyetim bu değildi. | Haklısın, bunu nasıl telafi edebilirim? | Ne hissettiğini duymak istiyorum.
+@ seni arkadaşım olarak seviyorum | arkadaş olarak seviyorum | arkadaşça seviyorum
+f Ben başka bir pozisyona başvurmuştum.
+h Terfi ne zaman açılıyor?
+e Arkadaş indirimim var mı bari?
+k Açık sözlülüğün için teşekkürler, arkadaşlığın değerli.
+@ eski sevgilim yazdı | eskim yazdı | exim yazdı | eski sevgilim aradı
+h Geçmiş olsun, kronikleşmesin.
+f Söyle ona, o kadro doldu.
+e Nostalji haftası mı başladı?
+k Sen bu konuda ne hissediyorsun?
+@ hiç aramıyorsun | beni hiç aramıyorsun | hiç sormuyorsun | beni hiç sormuyorsun | hayırsız
+s Aramadım ki sesimin değeri düşmesin. | Tam arayacaktım, sen önce davrandın.
+f Aramıyorum çünkü aklımdan hiç çıkmıyorsun.
+e Kontörüm bitmişti. Evet, hâlâ kontör.
+k Haklısın, ihmal ettim. Bugün arayayım mı?
+@ kızma bana | kızma | sinirlenme | bana kızma
+h Kızmadım, sadece not aldım.
+f Sana kızmayı denedim, beceremedim.
+e Kızmadım, yüzümün duruşu böyle.
+k Kızmadım, merak etme.
+@ şaka yaptım | şakaydı | şaka yapıyorum | takılıyorum sana
+h Biliyorum, gülmeyerek belli ettim. | Şakanın altındaki gerçeği de okudum.
+f Bana takılman hoşuma gidiyor.
+e Mizahına müfettiş gönderiyorum.
+k Anladım, sorun yok.
+@ ben zenginim | param çok | ben çok akıllıyım | ben mükemmelim | en iyisi benim | ben harikayım
+h Tevazu da satın alınsa tam olacakmış.
+f Yanına ben de lazımım, tamamlansın.
+e Harika, hesaplar sende o zaman.
+k Kendine güvenmen güzel.
+@ hak ettin | oh olsun | beter ol | iyi olmuş sana
+h Sevincin bu kadar ucuz olmasın.
+e Destek ekibim mükemmel çalışıyor.
+k Bu söz kırıcı oldu.
+@ dedikodu var | sana bir şey anlatacağım | neler oldu bilsen | bil bakalım ne oldu
+h Kaynağı güvenilirse dinlerim.
+f Anlat, sesini duymaya bahane.
+e Çay koydum, baştan al.
+k Anlat, merak ettim.
+@ sınavım kötü geçti | sınavdan kaldım | sınavı geçemedim
+e Sınav seni hak etmemiş.
+k Üzülme, telafisi olur. Bir dahakine birlikte bakarız. | Çabanı biliyorum, bu tek başına bir şey belirlemez.
+@ sınavı geçtim | işe alındım | işi aldım | kazandım | başardım
+h Biliyordum, şaşıran sadece sensin.
+f Kutlamayı baş başa yapalım.
+e Zirvede bizi unutma, IBAN'ım değişmedi.
+k Tebrik ederim, sonuna kadar hak ettin. | Senin adına çok sevindim.
+@ bana yardım eder misin | yardım et | yardımın lazım | bir ricam var | bir şey rica edeceğim
+h Yaparım, ama efsanem anlatılacak.
+f Sen iste yeter.
+e Taşınma işiyse numaram değişti.
+k Tabii, nasıl yardımcı olabilirim? | Elimden geleni yaparım, anlat.
+@ sana güveniyorum | güveniyorum sana
+h Doğru yatırım, kur dalgalanmaz.
+f Kalbini sağlam yere bıraktın.
+k Bu benim için çok değerli, boşa çıkarmam.
+@ iyi ki varsın | iyi ki tanıdım seni | iyi ki hayatımdasın
+h Evrenin sana kıyağı diyelim.
+f İyi ki varsın diye varım biraz da.
+e Garanti süremi uzatalım o zaman.
+k Sen de iyi ki varsın.
+@ bana ismimle hitap et | bana canım deme | bana kanka deme | bana aşkım deme
+h Tamam, ünvan önerilerini alayım.
+f Peki, şimdilik adınla. Şimdilik.
+e Müşteri numaranla mı sesleneyim?
+k Tabii, nasıl istersen öyle hitap ederim.
+@ konum at | adresi at | adres ne
+h Hazineye haritasız gelinmiyor tabii.
+f Konum: aklının tam ortası.
+k Hemen gönderiyorum.
+@ çok kötü görünüyorsun | yorgun görünüyorsun | ne bu halin | bu ne hal
+h Sen bir de iyi günümde gör, gözün kamaşır.
+f Seni görünce düzelirim.
+e Bu halim makyajlı.
+k Biraz yorgunum, sorduğun için teşekkürler.
+@ kolay gelsin | iyi çalışmalar | hayırlı işler
+h Kolaysa ben niye buradayım?
+e Gelmedi, yine zor geldi.
+k Teşekkür ederim, sana da.
+@ afiyet olsun
+e Oldu bile, tatlıya geçtim.
+f Karşımda sen olsan daha afiyetli olurdu.
+k Teşekkür ederim.
+
+# ---------- GENEL TÜRLER ----------
+= hakaret
+h Seviyeyi ölçtüm, uzatma kablosu lazım. | Bunu yazarken içini görmüş oldum. | Kendini tanıtman gerekmiyordu.
+e Puanım: 3. Yaratıcılıktan kaybettin. | Müşteri memnuniyeti anketine yazarım.
+k Bu üslupla devam etmek istemiyorum. | Hakaret etmeden konuşursan dinlerim.
+= iltifat
+h Zevkine güvenebilirsin. | Biliyordum ama teyit güzel oldu.
+f Senden duyunca başka güzel. | Bunu bir de yüzüme söylesene.
+e Annem de öyle diyor, demek ki doğru.
+k Çok naziksin, teşekkür ederim. | Günümü güzelleştirdin.
+= gulme
+h Gülmen iyi, demek anladın. | Parayı gülünce alıyoruz.
+f Keşke o gülüşü canlı görsem. | Seni güldürmek günün en iyi işi.
+e Bilet almadan güldün, not ettim.
+k Seni güldürebildiysem ne mutlu.
+= onay
+h Bu kadar kolay ikna olacağını bilseydim daha büyük isterdim. | Anlaştık, imzaya gerek yok.
+f Bu kadar uyumlu olmamız şüpheli.
+e "Tamam"ın kaç çeşidi var, bu hangisi?
+k Anlaştık, teşekkür ederim. | Süper, haberleşiriz.
+= hayir
+h Hayırlısı buymuş. | Fikrin değişince sıraya baştan girersin.
+f "Hayır" güzel başlangıç, "belki"ye az kaldı.
+e Peki, kendime sarılırım.
+k Anladım, kararına saygı duyuyorum. | Tamam, sorun değil.
+= uzgun
+f Yanında olmak isterdim, istersen arayayım.
+k Üzüldüm, anlatmak istersen dinlerim. | Yanındayım, ne yapabilirim? | Zor bir gün geçirmişsin, acele etmeden konuşalım.
+= kizgin
+h Sinirin konuşuyor, seni bekliyorum.
+f Kızgınken bile yazıyorsun, umut var.
+e Derin nefes al, ben de çay koyayım.
+k Kızgın olduğunu anlıyorum, sakin konuşalım. | Seni kıran şeyi duymak isterim.
+= neden
+h Çünkü sıradan sebepler bana göre değil. | Sebebi var ama sen hazır değilsin.
+f Yanıma gel, uzun uzun anlatayım.
+e Bilim insanları da bunu araştırıyor.
+k Haklı bir soru, açıklayayım. | Bunu biraz düşünüp cevaplamak istiyorum.
+= nezaman
+h Doğru zaman gelince, yani ben hazır olunca.
+f Sen ne zaman dersen.
+e Takvime baktım, takvim de bana baktı.
+k Kontrol edip sana net bir zaman söyleyeyim. | Sana hangi saat uygun?
+= nerede
+h Aradığın yerde değil belli ki.
+f Yanında olmak istediğim yerden uzakta.
+e En son gördüğümde bıraktığım yerdeydi.
+k Birazdan net bilgi veririm.
+= kim
+h Bilsen şaşırırsın, o yüzden yavaş yavaş.
+f Merak mı, kıskançlık mı bu?
+e Şahidin ismini veremem.
+k Müsait olunca anlatırım.
+= nasil
+h Yetenek diyelim, uzatmayalım.
+f Buluşalım, göstereyim.
+e Adım adım yaptım, bazı adımları atladım.
+k Kısaca anlatayım. | İstersen birlikte bakalım.
+= nekadar
+h Tahmininden biraz fazla, hep öyle.
+f Senin için hesap tutmuyorum.
+e Hesap makinesi izinli.
+k Net rakamı kontrol edip söyleyeyim.
+= ne
+h Merakını biraz daha canlı tutalım. | Bunun cevabı bedava değil.
+f Yüz yüze anlatsam daha güzel olur.
+e Joker hakkımı kullanıyorum.
+k Güzel soru, biraz düşüneyim. | Bunu biraz daha açar mısın?
+= evethayir
+h Cevabı tahmin ettin, benden onay bekliyorsun. | Sence?
+f Seninle ilgiliyse evet. | Cevabım kahvenin yanında verilir.
+e Hem evet hem hayır, jüri dağıldı.
+k Olabilir, biraz düşüneyim. | Sen ne düşünüyorsun?
+= emir
+h Rica modunu da denesene. | Sihirli kelimeyi bekliyorum.
+f Böyle isteyince dayanamıyorum.
+e Talebiniz alındı, üç iş günü sürebilir.
+k Tamam, uygun olunca ilgilenirim. | Şu an uygun değilim, sonra bakarım.
+= genel
+h Not aldım, delil olarak kullanabilirim. | Bu cümlenin devamı var gibi. | Güzel girişti, finali merak ediyorum.
+f Seninle her konu ilginç oluyor. | Anlatmaya devam et, seni dinlemek güzel.
+e Bunu özlü sözler defterime yazdım. | Reklamlardan sonra devam ediyoruz.
+k Anlıyorum, biraz daha anlatır mısın? | Bunu paylaştığın için teşekkür ederim.
+= medya
+h Bunu yorumlamak için avukatımı arıyorum.
+f Güzelmiş ama seni görmeyi tercih ederim.
+e Müzeye başvurdum, cevap bekliyorum.
+k Çok güzelmiş, paylaştığın için teşekkürler.
+
+# ---------- CİDDİ (espri önerilmez) ----------
+= vefat
+k Başın sağ olsun, çok üzüldüm. | Allah rahmet eylesin, mekânı cennet olsun. | Yanındayım, bir şeye ihtiyacın olursa saat fark etmez, ara.
+= hastalik
+k Çok geçmiş olsun, nasıl oldun? | Geçmiş olsun, yapabileceğim bir şey var mı? | Umarım en kısa sürede toparlarsın, haber ver lütfen.
+= acil
+k Seni şimdi arıyorum, lütfen aç. | Bunu bana söylediğin için iyi yaptın, yanındayım. Şu an güvende misin? | Yalnız kalma, hemen konuşalım. Acil bir durum varsa 112'yi arayalım.

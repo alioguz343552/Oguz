@@ -1,0 +1,26 @@
+Sana mı soracağım?|Karar benim.
+Zorunda değilim.|Tercih etmiyorum.
+Git artık.|Bana müsaade eder misin?
+Seni ilgilendirmez.|Bu benim özelim.
+İşime karışma.|Ben hallediyorum.
+Ne alakası var şimdi?|Konudan sapmayalım.
+Acele etsene.|Biraz hızlanalım.
+İkide bir arama.|Müsait olunca ben dönerim.
+Ne diyeceksen de.|Buyur, seni dinliyorum.
+Bana laf sokma.|İmalı konuşmak yerine net olalım.
+Bana kızdın mı?|Her şey yolunda mı?
+Param yok.|Bütçem şu an buna uygun değil.
+Sen bilirsin.|Kararı sana bırakıyorum.
+Ne yapayım?|Çözüm önerin nedir?
+Bir şey sorabilir miyim?|Sana sormak istediğim bir şey var.
+Ne demek istiyorsun?|Bunu biraz daha açar mısın?
+Hiç önemli değil.|Rica ederim, yardımcı olduğuma sevindim.
+Kararsızım ya.|Seçenekleri değerlendiriyorum.
+Seni kaybetmekten korkuyorum.|Varlığın benim için değerli.
+Bağırma bana.|Sakin konuşursak daha iyi anlaşırız.
+Yanlış biliyorsun.|Ben biraz farklı biliyorum.
+Hep aynı şeyi yapıyorsun.|Bu durum beni yoruyor, çözelim mi?
+Unuttum ya.|Gözümden kaçmış, hemen ilgileniyorum.
+Beni ilgilendirmez.|Bu konuda karar vermesi gereken ben değilim.
+Olmaz.|Bu bana uymuyor, başka bir yol bulalım.
+Bilmiyorum.|Öğrenip sana dönerim.

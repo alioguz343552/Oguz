@@ -1,0 +1,9 @@
+<resources>
+    <color name="zemin">#17202B</color>
+    <style name="Tema" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/zemin</item>
+        <item name="android:statusBarColor">@color/zemin</item>
+        <item name="android:navigationBarColor">@color/zemin</item>
+        <item name="android:colorAccent">#FFC24B</item>
+    </style>
+</resources>

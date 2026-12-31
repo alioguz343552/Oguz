@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Laf Asistanı</string>
+    <string name="servis_aciklama">WhatsApp açıkken ekrandaki son gelen mesajı okur ve ona uygun cevaplar önerir. Seçtiğin cevabı mesaj kutusuna yazar, kendisi göndermez. Uygulamanın internet izni yoktur; mesajlar telefonundan çıkmaz ve kaydedilmez.</string>
+</resources>
