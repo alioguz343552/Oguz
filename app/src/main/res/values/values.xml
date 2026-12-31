@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Aşk Balonu</string>
+    <style name="AppTheme" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:colorAccent">#D81B60</item>
+        <item name="android:statusBarColor">#AD1457</item>
+    </style>
+</resources>
