@@ -14,6 +14,7 @@ import android.util.AtomicFile;
 import android.view.View;
 import android.view.WindowInsets;
 import android.webkit.JavascriptInterface;
+import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -49,6 +50,13 @@ public class MainActivity extends Activity {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 return true; // Sayfa uygulamanın dışına çıkamaz.
+            }
+
+            @Override
+            public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
+                // Bellek yetersizliğinde sayfa süreci kapanabilir; uygulama çökmesin, yeniden açılsın.
+                recreate();
+                return true;
             }
         });
 

@@ -346,7 +346,7 @@ window.App = {
 function openSheet(title, build, onSubmit) {
   const f = el('form'); f.append(el('h2', '', title)); build(f);
   f.onsubmit = e => { e.preventDefault(); onSubmit && onSubmit(f); };
-  $('sheet').replaceChildren(f); $('sheet').hidden = false;
+  $('sheet').textContent = ''; $('sheet').append(f); $('sheet').hidden = false;
 }
 function closeSheet() { $('sheet').hidden = true; $('sheet').textContent = ''; }
 $('sheet').onclick = e => { if (e.target === $('sheet')) closeSheet(); };
